@@ -122,7 +122,7 @@
         ic.innerHTML = window.slmIcon(icon);
         lbl.appendChild(ic);
       }
-      lbl.appendChild(document.createTextNode(' ' + label));
+      lbl.appendChild(EL('span', { text: label, 'data-i18n': label }));
       card.appendChild(lbl);
       card.appendChild(EL('div', { className: 'value num', text: fmtNum(value) }));
       return card;
@@ -141,8 +141,8 @@
   function buildLineageCard(lineage) {
     var card = EL('div', { className: 'card' });
     var ch = EL('div', { className: 'card-head' });
-    ch.appendChild(EL('h3', { text: 'Skill lineage' }));
-    ch.appendChild(EL('span', { className: 'sub', text: 'parent → child evolution' }));
+    ch.appendChild(EL('h3', { text: 'Skill lineage', "data-i18n": "Skill lineage" }));
+    ch.appendChild(EL('span', { className: 'sub', text: 'parent → child evolution', "data-i18n": "parent → child evolution" }));
     card.appendChild(ch);
     var cb = EL('div', { className: 'card-pad', style: 'overflow-x:auto' });
 
@@ -150,7 +150,7 @@
       cb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No skill lineage yet. Run an evolution cycle to generate skill versions.',
+        text: 'No skill lineage yet. Run an evolution cycle to generate skill versions.', "data-i18n": "No skill lineage yet. Run an evolution cycle to generate skill versions.",
       }));
       card.appendChild(cb);
       return card;
@@ -285,11 +285,12 @@
   function buildEngineCard(container, evolution) {
     var card = EL('div', { className: 'card' });
     var ch = EL('div', { className: 'card-head' });
-    ch.appendChild(EL('h3', { text: 'Evolution engine' }));
+    ch.appendChild(EL('h3', { text: 'Evolution engine', "data-i18n": "Evolution engine" }));
     ch.appendChild(EL('div', { className: 'spacer' }));
     var statusBadge = EL('span', { className: 'badge ' + (evolution.enabled ? 'ok' : 'warn') });
     statusBadge.appendChild(EL('span', { className: 'dot' }));
-    statusBadge.appendChild(document.createTextNode(evolution.enabled ? ' active' : ' idle'));
+    var statusLabel = evolution.enabled ? 'active' : 'idle';
+    statusBadge.appendChild(EL('span', { text: statusLabel, 'data-i18n': statusLabel }));
     ch.appendChild(statusBadge);
     card.appendChild(ch);
 
@@ -300,9 +301,9 @@
     function ctlRow(labelText, subText, right) {
       var row = EL('div', { className: 'ctl' });
       var info = EL('div');
-      info.appendChild(EL('b', { text: labelText }));
+      info.appendChild(EL('b', { text: labelText, 'data-i18n': labelText }));
       if (subText) {
-        info.appendChild(EL('div', { className: 'dim', style: 'font-size:12.5px', text: subText }));
+        info.appendChild(EL('div', { className: 'dim', style: 'font-size:12.5px', text: subText, 'data-i18n': subText }));
       }
       row.appendChild(info);
       row.appendChild(right);
@@ -314,7 +315,7 @@
       className: 'switch' + (evolution.enabled ? ' on' : ''),
       type: 'button',
     });
-    sw.setAttribute('aria-label', 'Toggle evolution engine');
+    sw.setAttribute('aria-label', 'Toggle evolution engine'); sw.setAttribute("data-i18n-aria-label", "Toggle evolution engine");
     sw.addEventListener('click', function () {
       var enabling = !sw.classList.contains('on');
       apiPost(enabling ? '/api/evolution/enable' : '/api/evolution/disable', {})
@@ -326,9 +327,10 @@
     });
     cb.appendChild(ctlRow('Enabled', 'Master switch (off by default)', sw));
 
-    var backend = EL('select', { 'aria-label': 'Evolution backend' });
+    var backend = EL('select', { 'aria-label': 'Evolution backend', "data-i18n-aria-label": "Evolution backend" });
     ['auto', 'claude', 'ollama', 'anthropic', 'openai'].forEach(function (value) {
       var option = EL('option', { text: value }); option.value = value;
+      if (value === 'auto') option.setAttribute('data-i18n', 'auto');
       if (value === (cfg.backend_setting || 'auto')) option.selected = true;
       backend.appendChild(option);
     });
@@ -338,15 +340,15 @@
       EL('span', { className: 'mono', text: String(cfg.max_per_cycle || 3) })));
 
     cb.appendChild(ctlRow('Mutation model', 'generator',
-      EL('span', { className: 'mono dim', text: cfg.mutation_model || '— (auto)' })));
+      EL('span', { className: 'mono dim', text: cfg.mutation_model || '— (auto)', ...(cfg.mutation_model ? {} : { 'data-i18n': '— (auto)' }) })));
 
     cb.appendChild(ctlRow('Verify model', 'blind verifier',
-      EL('span', { className: 'mono dim', text: cfg.verify_model || '— (auto)' })));
+      EL('span', { className: 'mono dim', text: cfg.verify_model || '— (auto)', ...(cfg.verify_model ? {} : { 'data-i18n': '— (auto)' }) })));
 
     cb.appendChild(ctlRow('Confirm model', 'yes/no gate',
-      EL('span', { className: 'mono dim', text: cfg.confirm_model || '— (auto)' })));
+      EL('span', { className: 'mono dim', text: cfg.confirm_model || '— (auto)', ...(cfg.confirm_model ? {} : { 'data-i18n': '— (auto)' }) })));
 
-    var saveBtn = EL('button', { className: 'btn ghost', type: 'button', text: 'Save engine config' });
+    var saveBtn = EL('button', { className: 'btn ghost', type: 'button', text: 'Save engine config', "data-i18n": "Save engine config" });
     saveBtn.addEventListener('click', function () {
       saveBtn.setAttribute('disabled', 'disabled');
       apiPost('/api/evolution/config', { backend: backend.value })
@@ -366,15 +368,15 @@
       className: 'btn primary',
       style: 'margin-top:16px;width:100%',
       type: 'button',
-      text: 'Run one evolution cycle',
+      text: 'Run one evolution cycle', "data-i18n": "Run one evolution cycle",
     });
     runBtn.addEventListener('click', function () {
-      runBtn.textContent = 'Running…';
+      runBtn.textContent = 'Running…'; runBtn.setAttribute("data-i18n", "Running…");
       runBtn.setAttribute('disabled', 'disabled');
       apiPost('/api/evolution/run', {})
         .then(function () { render(container); })
         .catch(function (err) {
-          runBtn.textContent = 'Run one evolution cycle';
+          runBtn.textContent = 'Run one evolution cycle'; runBtn.setAttribute("data-i18n", "Run one evolution cycle");
           runBtn.removeAttribute('disabled');
           if (window.console) window.console.error('[od-skills] run cycle:', err.message);
         });
@@ -391,8 +393,8 @@
   function buildPerformanceTable(perfAssertions, events) {
     var card = EL('div', { className: 'card', style: 'margin-top:16px' });
     var ch = EL('div', { className: 'card-head' });
-    ch.appendChild(EL('h3', { text: 'Skill performance' }));
-    ch.appendChild(EL('span', { className: 'sub', text: 'effective score · approximate' }));
+    ch.appendChild(EL('h3', { text: 'Skill performance', "data-i18n": "Skill performance" }));
+    ch.appendChild(EL('span', { className: 'sub', text: 'effective score · approximate', "data-i18n": "effective score · approximate" }));
     card.appendChild(ch);
     var cb = EL('div', { className: 'card-pad' });
 
@@ -402,6 +404,7 @@
         style: 'padding:16px;text-align:center;font-size:13px',
         text: 'No skill performance data yet. ' +
               'Performance assertions accumulate after consolidation runs with skill events present.',
+        'data-i18n': 'No skill performance data yet. Performance assertions accumulate after consolidation runs with skill events present.',
       }));
       card.appendChild(cb);
       return card;
@@ -471,9 +474,9 @@
         var nd = EL('td', { className: 'mono' });
         nd.appendChild(EL('b', { text: name }));
         tr.appendChild(nd);
-        tr.appendChild(EL('td', { className: 'muted', text: 'pending consolidation' }));
+        tr.appendChild(EL('td', { className: 'muted', text: 'pending consolidation', "data-i18n": "pending consolidation" }));
         var ctd = EL('td');
-        ctd.appendChild(EL('span', { className: 'badge neutral', text: 'pending' }));
+        ctd.appendChild(EL('span', { className: 'badge neutral', text: 'pending', "data-i18n": "pending" }));
         tr.appendChild(ctd);
         tr.appendChild(EL('td', { className: 'num', text: String(skillCounts[name]) }));
         tbody.appendChild(tr);
@@ -492,24 +495,24 @@
     container.replaceChildren();
     var w = EL('div', { style: 'padding:32px;text-align:center' });
     var spin = EL('div', { className: 'spinner-border text-primary', role: 'status' });
-    spin.appendChild(EL('span', { className: 'visually-hidden', text: 'Loading' }));
+    spin.appendChild(EL('span', { className: 'visually-hidden', text: 'Loading', "data-i18n": "Loading" }));
     w.appendChild(spin);
-    w.appendChild(EL('span', { className: 'text-muted ms-2', text: ' Loading Skill Evolution…' }));
+    w.appendChild(EL('span', { className: 'text-muted ms-2', text: ' Loading Skill Evolution…', "data-i18n": " Loading Skill Evolution…" }));
     container.appendChild(w);
   }
 
   function showError(container, err) {
     container.replaceChildren();
     var w = EL('div', { style: 'padding:24px' });
-    w.appendChild(EL('p', { className: 'text-danger fw-bold', text: 'Could not load Skill Evolution data.' }));
+    w.appendChild(EL('p', { className: 'text-danger fw-bold', text: 'Could not load Skill Evolution data.', "data-i18n": "Could not load Skill Evolution data." }));
     w.appendChild(EL('p', {
       className: 'text-muted',
-      text: 'The daemon may be starting up. Details in the browser console.',
+      text: 'The daemon may be starting up. Details in the browser console.', "data-i18n": "The daemon may be starting up. Details in the browser console.",
     }));
     var btn = EL('button', {
       className: 'btn btn-sm btn-outline-secondary',
       type: 'button',
-      text: 'Retry',
+      text: 'Retry', "data-i18n": "Retry",
     });
     btn.addEventListener('click', function () { render(container); });
     w.appendChild(btn);
@@ -549,7 +552,7 @@
       var events         = eventsData.events || [];
 
       var head = EL('div', { className: 'page-head' });
-      head.appendChild(EL('h2', { text: 'Skill evolution' }));
+      head.appendChild(EL('h2', { text: 'Skill evolution', "data-i18n": "Skill evolution" }));
       head.appendChild(EL('p', {
         text: 'Which skills perform, how they descend from one another, and the engine that ' +
               'proposes improvements — mutate, verify blind, confirm.',

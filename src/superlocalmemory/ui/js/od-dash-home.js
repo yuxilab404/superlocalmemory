@@ -15,6 +15,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -33,32 +34,42 @@
   function skeleton(node, lines) {
     node.textContent = '';
     var wrap = el('div', 'skel-rows');
-    wrap.setAttribute('aria-label', 'Loading');
+    wrap.setAttribute('aria-label', 'Loading'); wrap.setAttribute("data-i18n-aria-label", "Loading");
     for (var i = 0; i < (lines || 2); i++) wrap.appendChild(el('span', 'skel skel-line'));
     node.appendChild(wrap);
   }
 
   function retryButton(fn) {
-    var b = el('button', 'kpi-retry', 'Retry');
+    var b = el('button', 'kpi-retry', ['Retry']);
     b.type = 'button';
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
     return b;
   }
 
   // ----- KPI tiles -----
+  function setTileCopy(element, value, asLabel) {
+    if (!element) return;
+    if (!asLabel) { element.textContent = value; return; }
+    var message = Array.isArray(value) ? value : [value];
+    element.textContent = message[0].replace(/\{(\d+)\}/g, function (match, index) { return message[Number(index) + 1]; });
+    element.setAttribute('data-i18n', message[0]);
+    if (message.length > 1) element.setAttribute('data-i18n-args', JSON.stringify(message.slice(1)));
+    else element.removeAttribute('data-i18n-args');
+  }
+
   function tile(valueId, deltaId) {
     var v = $(valueId), d = $(deltaId);
     return {
       loading: function () {
-        if (v) { v.textContent = ''; var s = el('span', 'skel skel-num'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Loading'); v.appendChild(s); }
+        if (v) { v.textContent = ''; var s = el('span', 'skel skel-num'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Loading'); s.setAttribute("data-i18n-aria-label", "Loading"); v.appendChild(s); }
         if (d) d.textContent = ' ';
       },
-      value: function (text, delta, tone) {
-        if (v) { v.textContent = text; v.className = v.className.replace(/\s*tone-\w+/g, '') + (tone ? ' tone-' + tone : ''); }
-        if (d) d.textContent = delta || ' ';
+      value: function (text, delta, tone, literalDelta) {
+        if (v) { setTileCopy(v, text, true); v.className = v.className.replace(/\s*tone-\w+/g, '') + (tone ? ' tone-' + tone : ''); }
+        setTileCopy(d, delta || ' ', !literalDelta);
       },
       failed: function (retry) {
-        if (v) { v.textContent = ''; v.appendChild(el('span', 'kpi-unavailable', 'Unavailable')); }
+        if (v) { v.textContent = ''; v.appendChild(el('span', 'kpi-unavailable', ['Unavailable'])); }
         if (d) { d.textContent = ''; d.appendChild(retryButton(retry)); }
       }
     };
@@ -103,7 +114,7 @@
         var web = r[1] ? (r[1].connections || []).length : 0;
         var peers = r[2] ? (r[2].peers || []).length : 0;
         var total = apps + web;
-        t.value(String(total), peers + (peers === 1 ? ' peer' : ' peers') + ' on the mesh');
+        t.value(String(total), [peers === 1 ? '{0} peer on the mesh' : '{0} peers on the mesh', peers]);
         renderAppsCard();
       });
     });
@@ -136,13 +147,13 @@
         else if (open > 0) { label = 'Needs a look'; tone = 'warn'; }
         else if (enr.status && enr.status !== 'completed') { label = 'Working'; tone = ''; }
         else { label = 'Up to date'; tone = 'ok'; }
-        t.value(label, d.state || d.summary || '', tone);
+        t.value(label, d.state || d.summary || '', tone, true);
         renderHealthCard(d, open);
       });
     }).then(function () {
       if (body && body.querySelector('.skel-rows')) {
         body.textContent = '';
-        var message = el('p', 'muted', 'Memory health could not be read right now.');
+        var message = el('p', 'muted', ['Memory health could not be read right now.']);
         message.setAttribute('data-i18n', 'Memory health could not be read right now.');
         body.appendChild(message);
         body.appendChild(retryButton(healthTile));
@@ -154,7 +165,7 @@
     var body = $('dash-health-body');
     if (!body) return;
     body.textContent = '';
-    body.appendChild(el('p', 'dash-card-lead', d.state || 'Checked in the background.'));
+    body.appendChild(el('p', 'dash-card-lead', d.state || ['Checked in the background.']));
     if (d.summary) body.appendChild(el('p', 'muted', d.summary));
     var c = d.coverage || {};
     var bits = [];
@@ -183,10 +194,10 @@
       img.src = '/static/assets/mascot/peek-320.webp'; img.alt = ''; img.width = 72; img.height = 72; img.loading = 'lazy';
       empty.appendChild(img);
       var txt = el('div', 'slm-empty-body');
-      var heading = el('p', 'dash-card-lead', 'No apps connected yet');
+      var heading = el('p', 'dash-card-lead', ['No apps connected yet']);
       heading.setAttribute('data-i18n', 'No apps connected yet');
       txt.appendChild(heading);
-      var hint = el('p', 'muted', 'Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.');
+      var hint = el('p', 'muted', ['Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.']);
       hint.setAttribute('data-i18n', 'Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.');
       txt.appendChild(hint);
       empty.appendChild(txt);

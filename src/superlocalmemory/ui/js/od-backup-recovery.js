@@ -33,8 +33,8 @@
     var info = document.createElement('p');
     info.textContent = 'Verified backup from ' + data.created + '. Includes: ' + data.stores.join(', ') +
       '. Excludes: ' + data.omissions.join(', ') + '. Accounts, sessions and the sign-in setting stay as they are now. The daemon will stop and restart. Changes made since this backup may be lost. A safety copy is kept.';
-    var label = document.createElement('label'); label.textContent = 'Type RESTORE to confirm: ';
-    var input = document.createElement('input'); input.type = 'text'; input.setAttribute('aria-label', 'Type RESTORE to confirm'); label.appendChild(input);
+    var label = document.createElement('label'); label.textContent = 'Type RESTORE to confirm: '; label.setAttribute("data-i18n", "Type RESTORE to confirm: ");
+    var input = document.createElement('input'); input.type = 'text'; input.setAttribute('aria-label', 'Type RESTORE to confirm'); input.setAttribute("data-i18n-aria-label", "Type RESTORE to confirm"); label.appendChild(input);
     var restore = button('Restore this backup'); restore.disabled = true;
     input.addEventListener('input', function () { restore.disabled = input.value !== 'RESTORE'; });
     var status = document.createElement('p'); status.setAttribute('role', 'status');
@@ -53,7 +53,13 @@
     }).then(function (d) {
       if (!d || d.state === 'idle') return;
       var p = document.createElement('p'); p.setAttribute('role', 'status');
-      p.textContent = 'Last recovery: ' + d.state + '. ' + (d.message || 'Reopen this page after the daemon restarts.'); root.prepend(p);
+      var message = d.message
+        ? ['Last recovery: {0}. {1}', d.state, d.message]
+        : ['Last recovery: {0}. Reopen this page after the daemon restarts.', d.state];
+      p.setAttribute('data-i18n', message[0]);
+      p.setAttribute('data-i18n-args', JSON.stringify(message.slice(1)));
+      p.textContent = 'Last recovery: ' + d.state + '. ' + (d.message || 'Reopen this page after the daemon restarts.');
+      root.prepend(p);
     }).catch(function () {});
   }
   window.SLMBackupRecovery = {actions:actions, outcome:outcome};

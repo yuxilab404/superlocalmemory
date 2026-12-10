@@ -111,7 +111,7 @@ function renderLifecycleProgress(data) {
         var fallback = document.createElement('div');
         fallback.className = 'progress-bar bg-success';
         fallback.style.width = '100%';
-        fallback.textContent = 'All Active';
+        fallback.textContent = 'All Active'; fallback.setAttribute("data-i18n", "All Active");
         bar.appendChild(fallback);
     }
 }
@@ -124,7 +124,7 @@ function renderLifecycleAgeStats(data) {
         container.textContent = '';
         var empty = document.createElement('span');
         empty.className = 'text-muted';
-        empty.textContent = 'No age data available yet.';
+        empty.textContent = 'No age data available yet.'; empty.setAttribute("data-i18n", "No age data available yet.");
         container.appendChild(empty);
         return;
     }
@@ -186,7 +186,7 @@ function renderLifecycleTransitions(data) {
         container.textContent = '';
         var empty = document.createElement('span');
         empty.className = 'text-muted';
-        empty.textContent = 'No transitions yet. Memories start as Active and transition based on usage.';
+        empty.textContent = 'No transitions yet. Memories start as Active and transition based on usage.'; empty.setAttribute("data-i18n", "No transitions yet. Memories start as Active and transition based on usage.");
         container.appendChild(empty);
         return;
     }
@@ -246,7 +246,7 @@ async function compactDryRun() {
         var titleEl = document.getElementById('compaction-results-title');
         var contentEl = document.getElementById('compaction-results-content');
         resultsDiv.classList.remove('d-none');
-        titleEl.textContent = 'Compaction Preview (Dry Run)';
+        titleEl.textContent = 'Compaction Preview (Dry Run)'; titleEl.setAttribute("data-i18n", "Compaction Preview (Dry Run)");
         contentEl.textContent = '';
 
         if (data.recommendations === 0) {
@@ -337,19 +337,19 @@ async function compactExecute() {
 // ---- V3.4.11: Tier Management (pinning + evaluation) ----
 
 async function evaluateTiersNow() {
-    showToast('Evaluating tiers...');
+    showToast('Evaluating tiers...', undefined, true);
     try {
         var response = await fetch('/api/tiers/evaluate', { method: 'POST' });
         var data = await response.json();
         if (data.success) {
             var s = data.stats;
             var demoted = (s.demoted_to_warm || 0) + (s.demoted_to_cold || 0) + (s.demoted_to_archive || 0);
-            showToast('Tier evaluation: ' + demoted + ' facts demoted, ' + s.pinned_protected + ' pinned protected');
+            showToast('Tier evaluation: ' + demoted + ' facts demoted, ' + s.pinned_protected + ' pinned protected', undefined, ['Tier evaluation: {0} facts demoted, {1} pinned protected', demoted, s.pinned_protected]);
             loadTierStats();
             loadLifecycle();
         }
     } catch (error) {
-        showToast('Tier evaluation failed');
+        showToast('Tier evaluation failed', undefined, true);
     }
 }
 
@@ -362,11 +362,11 @@ async function pinFact(factId, reason) {
         });
         var data = await response.json();
         if (data.success) {
-            showToast('Fact pinned');
+            showToast('Fact pinned', undefined, true);
             loadTierStats();
         }
     } catch (error) {
-        showToast('Failed to pin fact');
+        showToast('Failed to pin fact', undefined, true);
     }
 }
 
@@ -378,10 +378,10 @@ async function unpinFact(factId) {
             body: JSON.stringify({ fact_id: factId })
         });
         if (response.ok) {
-            showToast('Fact unpinned');
+            showToast('Fact unpinned', undefined, true);
             loadTierStats();
         }
     } catch (error) {
-        showToast('Failed to unpin fact');
+        showToast('Failed to unpin fact', undefined, true);
     }
 }

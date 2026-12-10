@@ -47,8 +47,8 @@
             '</div>' +
             '<div style="display:flex;gap:8px">' +
               (enabled
-                ? '<button class="btn btn-sm btn-outline-success" data-act-click="trigger-evolution"><i class="bi bi-play-fill"></i> Run Now</button>'
-                : '<button class="btn btn-sm btn-outline-primary" data-act-click="enable-evolution"><i class="bi bi-power"></i> Enable</button>') +
+                ? '<button class="btn btn-sm btn-outline-success" data-act-click="trigger-evolution"><i class="bi bi-play-fill"></i> <span data-i18n="Run Now">Run Now</span></button>'
+                : '<button class="btn btn-sm btn-outline-primary" data-act-click="enable-evolution"><i class="bi bi-power"></i> <span data-i18n="Enable">Enable</span></button>') +
             '</div>' +
           '</div>';
 
@@ -63,16 +63,16 @@
             }).join('');
           };
           html += '<div style="margin-top:12px;border-top:1px solid var(--bs-border-color);padding-top:12px">' +
-            '<div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px">Evolution models ' +
-              '<span style="font-weight:400;color:var(--ng-text-tertiary,#888)">(lowest-cost by default)</span></div>' +
+            '<div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px"><span data-i18n="Evolution models">Evolution models</span> ' +
+              '<span style="font-weight:400;color:var(--ng-text-tertiary,#888)" data-i18n="(lowest-cost by default)">(lowest-cost by default)</span></div>' +
             '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">' +
-              '<label style="font-size:0.75rem">Generate<br><select id="evo-mutation-model" class="form-select form-select-sm">' + modelOpts(cfg.mutation_model) + '</select></label>' +
-              '<label style="font-size:0.75rem">Verify<br><select id="evo-verify-model" class="form-select form-select-sm">' + modelOpts(cfg.verify_model) + '</select></label>' +
-              '<label style="font-size:0.75rem">Confirm<br><select id="evo-confirm-model" class="form-select form-select-sm">' + modelOpts(cfg.confirm_model) + '</select></label>' +
-              '<label style="font-size:0.75rem">Max/cycle<br><input id="evo-max-cycle" type="number" min="1" max="50" value="' + (cfg.max_per_cycle || 3) + '" class="form-control form-control-sm" style="width:84px"></label>' +
-              '<button class="btn btn-sm btn-primary" data-act-click="save-evolution-config"><i class="bi bi-save"></i> Save</button>' +
+              '<label style="font-size:0.75rem"><span data-i18n="Generate">Generate</span><br><select id="evo-mutation-model" class="form-select form-select-sm">' + modelOpts(cfg.mutation_model) + '</select></label>' +
+              '<label style="font-size:0.75rem"><span data-i18n="Verify">Verify</span><br><select id="evo-verify-model" class="form-select form-select-sm">' + modelOpts(cfg.verify_model) + '</select></label>' +
+              '<label style="font-size:0.75rem"><span data-i18n="Confirm">Confirm</span><br><select id="evo-confirm-model" class="form-select form-select-sm">' + modelOpts(cfg.confirm_model) + '</select></label>' +
+              '<label style="font-size:0.75rem"><span data-i18n="Max/cycle">Max/cycle</span><br><input id="evo-max-cycle" type="number" min="1" max="50" value="' + (cfg.max_per_cycle || 3) + '" class="form-control form-control-sm" style="width:84px"></label>' +
+              '<button class="btn btn-sm btn-primary" data-act-click="save-evolution-config"><i class="bi bi-save"></i> <span data-i18n="Save">Save</span></button>' +
             '</div>' +
-            '<div style="font-size:0.7rem;color:var(--ng-text-tertiary,#888);margin-top:8px">' +
+            '<div style="font-size:0.7rem;color:var(--ng-text-tertiary,#888);margin-top:8px" data-i18n="⚠ Evolution makes background LLM calls during consolidation (capped 10/cycle, 3 cycles/day). “auto” picks the cheapest capable model for your backend; the verifier stays independent of the generator.">' +
               '⚠ Evolution makes background LLM calls during consolidation (capped 10/cycle, 3 cycles/day). ' +
               '“auto” picks the cheapest capable model for your backend; the verifier stays independent of the generator.' +
             '</div>' +
@@ -82,7 +82,7 @@
         // Evolution history (if any)
         if (data.recent && data.recent.length > 0) {
           html += '<div style="margin-top:12px;border-top:1px solid var(--bs-border-color);padding-top:12px">' +
-            '<div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px">Recent Evolution</div>';
+            '<div style="font-size:0.8125rem;font-weight:600;margin-bottom:8px" data-i18n="Recent Evolution">Recent Evolution</div>';
           data.recent.forEach(function(r) {
             var sColor = r.status === 'promoted' ? '#8F76FF' : r.status === 'rejected' ? '#ef4444' : '#f59e0b';
             html += '<div style="display:flex;justify-content:space-between;font-size:0.75rem;padding:4px 0;border-bottom:1px solid var(--bs-border-color)">' +
@@ -166,15 +166,15 @@
       '<div class="card" style="padding:12px 16px;margin-bottom:16px;border-left:3px solid #8b5cf6">' +
         '<div style="font-size:0.8125rem;color:var(--bs-body-color)">' +
           '<i class="bi bi-info-circle" style="color:#8b5cf6;margin-right:6px"></i>' +
-          '<strong>Skill Evolution</strong> currently tracks <strong>Claude Code</strong> skills. ' +
+          '<strong data-i18n="Skill Evolution">Skill Evolution</strong> <span data-i18n="currently tracks">currently tracks</span> <strong>Claude Code</strong> skills. ' +
           'The <code>/api/v3/tool-event</code> endpoint accepts events from any IDE client. ' +
           'Enhanced observation support available with ' +
           '<a href="https://github.com/affaan-m/everything-claude-code" target="_blank" style="color:#8b5cf6">Everything Claude Code (ECC)</a> ' +
-          'via <code>slm ingest --source ecc</code>.' +
+          '<span data-i18n="via">via</span> <code>slm ingest --source ecc</code>.' +
         '</div>' +
         '<div style="font-size:0.75rem;color:var(--bs-secondary-color);margin-top:8px">' +
-          '<a href="https://superlocalmemory.com/skill-evolution" target="_blank" style="color:#8b5cf6;margin-right:12px"><i class="bi bi-globe"></i> Learn more</a>' +
-          '<a href="https://github.com/qualixar/superlocalmemory/blob/main/docs/skill-evolution.md" target="_blank" style="color:#8b5cf6"><i class="bi bi-book"></i> Documentation</a>' +
+          '<a href="https://superlocalmemory.com/skill-evolution" target="_blank" style="color:#8b5cf6;margin-right:12px"><i class="bi bi-globe"></i> <span data-i18n="Learn more">Learn more</span></a>' +
+          '<a href="https://github.com/qualixar/superlocalmemory/blob/main/docs/skill-evolution.md" target="_blank" style="color:#8b5cf6"><i class="bi bi-book"></i> <span data-i18n="Documentation">Documentation</span></a>' +
         '</div>' +
       '</div>';
     el.innerHTML = noticeHtml + '<div id="skills-overview-inner"></div>';
@@ -206,7 +206,7 @@
 
       el.innerHTML = html;
     }).catch(function() {
-      el.innerHTML = '<div class="alert alert-warning">Could not load skill overview</div>';
+      el.innerHTML = '<div class="alert alert-warning" data-i18n="Could not load skill overview">Could not load skill overview</div>';
     });
   }
 
@@ -226,15 +226,15 @@
       var html = '';
 
       // Section 1: Skill Performance
-      html += '<h5 style="margin-bottom:16px"><i class="bi bi-lightning-charge" style="color:#8b5cf6"></i> Skill Performance</h5>';
+      html += '<h5 style="margin-bottom:16px"><i class="bi bi-lightning-charge" style="color:#8b5cf6"></i> <span data-i18n="Skill Performance">Skill Performance</span></h5>';
 
       if (perfAssertions.length === 0 && events.length === 0) {
         html += '<div class="card" style="padding:24px;text-align:center;color:var(--bs-secondary-color)">' +
           '<i class="bi bi-lightning-charge" style="font-size:2.5rem;display:block;margin-bottom:12px;opacity:0.3"></i>' +
-          '<div style="font-size:1rem;margin-bottom:4px;color:var(--bs-body-color)">No skill performance data yet</div>' +
+          '<div style="font-size:1rem;margin-bottom:4px;color:var(--bs-body-color)" data-i18n="No skill performance data yet">No skill performance data yet</div>' +
           '<div style="font-size:0.8125rem">' +
-            'Skill tracking starts automatically after the enriched hook captures data.<br>' +
-            'Use skills in your sessions — performance assertions will appear after consolidation.' +
+            '<span data-i18n="Skill tracking starts automatically after the enriched hook captures data.">Skill tracking starts automatically after the enriched hook captures data.</span><br>' +
+            '<span data-i18n="Use skills in your sessions — performance assertions will appear after consolidation.">Use skills in your sessions — performance assertions will appear after consolidation.</span>' +
           '</div>' +
         '</div>';
       } else if (perfAssertions.length > 0) {
@@ -278,7 +278,7 @@
 
       // Section 2: Skill Correlations
       if (corrAssertions.length > 0) {
-        html += '<h5 style="margin-top:32px;margin-bottom:16px"><i class="bi bi-link-45deg" style="color:#f59e0b"></i> Skill Correlations</h5>';
+        html += '<h5 style="margin-top:32px;margin-bottom:16px"><i class="bi bi-link-45deg" style="color:#f59e0b"></i> <span data-i18n="Skill Correlations">Skill Correlations</span></h5>';
         html += '<div class="row g-3">';
         corrAssertions.forEach(function(a) {
           html += '<div class="col-md-6"><div class="card" style="padding:12px">' +
@@ -389,14 +389,14 @@
           container.innerHTML =
             '<div class="card" style="padding:24px;text-align:center;color:var(--bs-secondary-color)">' +
               '<i class="bi bi-diagram-3" style="font-size:2.5rem;display:block;margin-bottom:12px;opacity:0.3"></i>' +
-              '<div style="font-size:1rem;margin-bottom:4px;color:var(--bs-body-color)">No skill lineage data yet</div>' +
-              '<div style="font-size:0.8125rem">' +
+              '<div style="font-size:1rem;margin-bottom:4px;color:var(--bs-body-color)" data-i18n="No skill lineage data yet">No skill lineage data yet</div>' +
+              '<div style="font-size:0.8125rem" data-i18n="Lineage appears after skills evolve. Run an evolution cycle to generate skill versions.">' +
                 'Lineage appears after skills evolve. Run an evolution cycle to generate skill versions.' +
               '</div>' +
             '</div>';
           return;
         }
-        var html = '<h5 style="margin-bottom:16px"><i class="bi bi-diagram-3" style="color:#8b5cf6"></i> Skill Lineage</h5>';
+        var html = '<h5 style="margin-bottom:16px"><i class="bi bi-diagram-3" style="color:#8b5cf6"></i> <span data-i18n="Skill Lineage">Skill Lineage</span></h5>';
         html += '<div class="card" style="padding:16px;margin-bottom:16px">';
         html += '<div id="lineage-dag-wrapper" style="max-height:400px;overflow:auto;position:relative"></div>';
         html += '</div>';
@@ -583,16 +583,16 @@
 
     var html = '<div class="card" style="padding:16px">' +
       '<div style="font-weight:600;font-size:0.9375rem;margin-bottom:12px">' +
-        '<i class="bi bi-table" style="color:#8b5cf6;margin-right:6px"></i>Lineage Details' +
+        '<i class="bi bi-table" style="color:#8b5cf6;margin-right:6px"></i><span data-i18n="Lineage Details">Lineage Details</span>' +
       '</div>' +
       '<div class="table-responsive"><table class="table table-sm table-hover" style="font-size:0.8125rem;margin-bottom:0">' +
       '<thead><tr>' +
-        '<th>Skill Name</th>' +
-        '<th>Type</th>' +
-        '<th>Parent</th>' +
-        '<th>Status</th>' +
-        '<th>Verified</th>' +
-        '<th>Created</th>' +
+        '<th data-i18n="Skill Name">Skill Name</th>' +
+        '<th data-i18n="Type">Type</th>' +
+        '<th data-i18n="Parent">Parent</th>' +
+        '<th data-i18n="Status">Status</th>' +
+        '<th data-i18n="Verified">Verified</th>' +
+        '<th data-i18n="Created">Created</th>' +
       '</tr></thead><tbody>';
 
     // Build a quick lookup for parent names

@@ -25,6 +25,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -93,7 +94,7 @@
     var box = el('div', 'truth-side');
     var head = el('div', 'truth-side-head');
     head.appendChild(el('span', 'dash-card-meta', 'Said ' + day(s.said_at)));
-    if (s.current) head.appendChild(el('span', 'chip-pill', 'Shown now'));
+    if (s.current) head.appendChild(el('span', 'chip-pill', ['Shown now']));
     box.appendChild(head);
     box.appendChild(el('p', 'truth-text', s.visible ? (s.content || '') : '(You cannot see this memory.)'));
     if (s.visible) box.appendChild(button('Keep this one', 'primary', function () { settle(row, dispute, s.fact_id); }));
@@ -128,7 +129,7 @@
       ? 'A memory came from a file that is gone.'
       : 'A memory came from a file that changed since it was saved.'));
     row.appendChild(el('p', 'truth-file', c.file || ''));
-    row.appendChild(el('p', 'dash-card-meta', 'Look at the file. If the memory still holds, say so.'));
+    row.appendChild(el('p', 'dash-card-meta', ['Look at the file. If the memory still holds, say so.']));
     var actions = el('div', 'truth-actions');
     if (c.state !== 'missing') {
       actions.appendChild(button('Still true', 'primary', function () {
@@ -181,7 +182,7 @@
     var head = el('div', 'truth-side-head');
     head.appendChild(el('span', 'dash-card-meta', 'From ' + day(v.began)));
     head.appendChild(el('span', 'chip-pill', v.current ? 'Shown now' : (STATE_WORDS[v.state] || v.state)));
-    if (v.this_memory) head.appendChild(el('span', 'chip-pill violet', 'This memory'));
+    if (v.this_memory) head.appendChild(el('span', 'chip-pill violet', ['This memory']));
     row.appendChild(head);
     row.appendChild(el('p', 'truth-text', v.visible ? (v.content || '') : '(You cannot see this memory.)'));
     return row;
@@ -217,7 +218,7 @@
     }
     if (o['class'] === 'unknown') {
       box.appendChild(el('p', 'dash-card-meta',
-        'SuperLocalMemory did not record where this came from, so it cannot say how far to trust it.'));
+        ['SuperLocalMemory did not record where this came from, so it cannot say how far to trust it.']));
     }
     return box;
   }
@@ -286,7 +287,7 @@
     // 4.2.30 WS-5 (D-16): signed memories and the audit log, in words (older servers send neither).
     var sig = data.signatures, audit = data.audit_chain;
     if (sig || audit) {
-      list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'Signed memories and the audit log'));
+      list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['Signed memories and the audit log']));
     }
     if (sig) {
       if (sig.modified) bad++;
@@ -306,7 +307,7 @@
     }
     var certs = data.certificates || [];
     var live = certs.filter(function (c) { return !c.voided_at; });
-    list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'Judges allowed to act on their own'));
+    list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['Judges allowed to act on their own']));
     if (!live.length) {
       list.appendChild(el('p', 'dash-card-meta', 'None yet. A judge earns this only from your ' +
         'answers to its audit questions, and loses it when they stop supporting it.'));
@@ -324,7 +325,7 @@
     });
     var second = data.second_opinions || [];
     if (second.length) {
-      list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'Second opinions'));
+      list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['Second opinions']));
       second.forEach(function (s) {
         var row = el('div', 'list-row');
         row.appendChild(el('span', 'truth-check-text', 'A stronger judge rechecked ' + s.pairs +
@@ -347,19 +348,19 @@
     card.id = 'od-truth-checks';
     card.style.marginTop = '16px';
     var head = el('div', 'card-head');
-    head.appendChild(el('h3', null, 'Truth checks'));
+    head.appendChild(el('h3', null, ['Truth checks']));
     card.appendChild(head);
     var pad = el('div', 'card-pad dash-kv');
-    pad.appendChild(el('p', 'dash-card-meta', 'Checks that the values SuperLocalMemory shows now, ' +
-      'and their history, are consistent. It only reads; nothing is changed.'));
+    pad.appendChild(el('p', 'dash-card-meta', ['Checks that the values SuperLocalMemory shows now, ' +
+      'and their history, are consistent. It only reads; nothing is changed.']));
     var list = el('div', 'truth-checks');
-    var run = button('Run checks', 'primary', function () {
+    var run = button(['Run checks'], 'primary', function () {
       run.disabled = true;
-      list.textContent = 'Checking…';
+      list.textContent = 'Checking…'; list.setAttribute("data-i18n", "Checking…");
       fetch('/api/truth/checks', { credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (d) { checkRows(list, d); },
-              function () { list.textContent = 'The checks could not run. Try again in a moment.'; })
+              function () { list.textContent = 'The checks could not run. Try again in a moment.'; list.setAttribute("data-i18n", "The checks could not run. Try again in a moment."); })
         .then(function () { run.disabled = false; });
     });
     pad.appendChild(run);

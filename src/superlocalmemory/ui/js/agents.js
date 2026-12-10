@@ -32,7 +32,7 @@ async function loadAgents() {
             empty.appendChild(emptyIcon);
             var emptyText = document.createElement('p');
             emptyText.className = 'mt-2';
-            emptyText.textContent = 'No agents registered yet. Agents appear automatically when they connect via MCP, CLI, or REST.';
+            emptyText.textContent = 'No agents registered yet. Agents appear automatically when they connect via MCP, CLI, or REST.'; emptyText.setAttribute("data-i18n", "No agents registered yet. Agents appear automatically when they connect via MCP, CLI, or REST.");
             empty.appendChild(emptyText);
             container.appendChild(empty);
             loadTrustOverview();
@@ -114,7 +114,7 @@ async function loadAgents() {
             container.textContent = '';
             var msg = document.createElement('small');
             msg.className = 'text-muted';
-            msg.textContent = 'Agent registry not available. This feature requires v2.5+.';
+            msg.textContent = 'Agent registry not available. This feature requires v2.5+.'; msg.setAttribute("data-i18n", "Agent registry not available. This feature requires v2.5+.");
             container.appendChild(msg);
         }
     }
@@ -160,7 +160,7 @@ async function loadTrustOverview() {
             var breakdownDiv = document.createElement('div');
             breakdownDiv.className = 'col-12 mt-3';
             var h6 = document.createElement('h6');
-            h6.textContent = 'Signal Breakdown';
+            h6.textContent = 'Signal Breakdown'; h6.setAttribute("data-i18n", "Signal Breakdown");
             breakdownDiv.appendChild(h6);
             var badgeWrap = document.createElement('div');
             badgeWrap.className = 'd-flex flex-wrap gap-2';
@@ -185,7 +185,7 @@ async function loadTrustOverview() {
             container.textContent = '';
             var msg = document.createElement('small');
             msg.className = 'text-muted';
-            msg.textContent = 'Trust scoring data will appear here once agents interact with memory.';
+            msg.textContent = 'Trust scoring data will appear here once agents interact with memory.'; msg.setAttribute("data-i18n", "Trust scoring data will appear here once agents interact with memory.");
             container.appendChild(msg);
         }
     }

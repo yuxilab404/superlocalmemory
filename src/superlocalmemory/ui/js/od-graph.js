@@ -75,16 +75,16 @@
         '<div class="graph-overlay">' +
           '<div class="graph-tools">' +
             '<div class="seg" id="odg-tier">' +
-              '<button data-tier="1" class="active">Communities</button>' +
-              '<button data-tier="2" class="active">Entities</button>' +
-              '<button data-tier="3" class="active">Episodes</button>' +
+              '<button data-tier="1" class="active" data-i18n="Communities">Communities</button>' +
+              '<button data-tier="2" class="active" data-i18n="Entities">Entities</button>' +
+              '<button data-tier="3" class="active" data-i18n="Episodes">Episodes</button>' +
             '</div>' +
             '<div class="seg" id="odg-layout">' +
-              '<button data-lay="fcose" class="active">Force</button>' +
-              '<button data-lay="concentric">By importance</button>' +
+              '<button data-lay="fcose" class="active" data-i18n="Force">Force</button>' +
+              '<button data-lay="concentric" data-i18n="By importance">By importance</button>' +
             '</div>' +
-            '<label class="chip" style="gap:8px" title="How many nodes to show">' +
-              '<span data-ic="filter"></span> Nodes ' +
+            '<label class="chip" style="gap:8px" title="How many nodes to show" data-i18n-title="How many nodes to show">' +
+              '<span data-ic="filter"></span> <span data-i18n="Nodes">Nodes</span> ' +
               /* step=10, not 20: the default budget is 50, and a step-20 grid
                  starting at min=20 only permits 20/40/60/... so the browser
                  silently snapped the control to 60 while the label beside it
@@ -93,14 +93,14 @@
               '<input id="odg-budget" type="range" min="20" max="2000" step="10" value="' + MAX_NODES + '" style="width:96px;accent-color:var(--violet)">' +
               '<span class="cnt" id="odg-budgetv">' + MAX_NODES + '</span>' +
             '</label>' +
-            '<button id="odg-showall" class="chip" style="padding:2px 10px;font-size:12px;cursor:pointer" title="Show all nodes (up to 2000)">All</button>' +
-            '<span class="badge neutral" id="odg-count">-- nodes</span>' +
+            '<button id="odg-showall" class="chip" style="padding:2px 10px;font-size:12px;cursor:pointer" title="Show all nodes (up to 2000)" data-i18n-title="Show all nodes (up to 2000)"><span data-i18n="All">All</span></button>' +
+            '<span class="badge neutral" id="odg-count"><span data-i18n="-- nodes">-- nodes</span></span>' +
           '</div>' +
           '<div class="graph-legend card glass" id="odg-legend"></div>' +
           '<div class="graph-zoom card">' +
-            '<button id="odg-zin" aria-label="Zoom in">+</button>' +
-            '<button id="odg-zout" aria-label="Zoom out">-</button>' +
-            '<button id="odg-zfit" aria-label="Fit" title="Fit to view">&#10562;</button>' +
+            '<button id="odg-zin" aria-label="Zoom in" data-i18n-aria-label="Zoom in">+</button>' +
+            '<button id="odg-zout" aria-label="Zoom out" data-i18n-aria-label="Zoom out">-</button>' +
+            '<button id="odg-zfit" aria-label="Fit" title="Fit to view" data-i18n-title="Fit to view" data-i18n-aria-label="Fit">&#10562;</button>' +
           '</div>' +
           /* odg-panel-toggle: below 1100 px the graph-shell collapses to a single
              column and the inspector / Ask-your-memory / Quick Insights stack below
@@ -110,8 +110,8 @@
              CSS hides it at >1100px where the panel is already beside the stage
              in the two-column grid (a permanent toggle there is clutter). */
           '<button id="odg-panel-toggle" ' +
-            'aria-label="Show inspector and Ask your memory panel">' +
-            'Details &amp; Chat &#x2193;' +
+            'aria-label="Show inspector and Ask your memory panel" data-i18n-aria-label="Show inspector and Ask your memory panel">' +
+            '<span data-i18n="Details &amp; Chat ↓">Details &amp; Chat &#x2193;</span>' +
           '</button>' +
         '</div>' +
       '</div>' +
@@ -125,12 +125,12 @@
            (same breakpoint). Appears at the very top of the stacked inspector so
            keyboard users can return to the graph stage without tabbing through all
            inspector content first. CSS hides it at >1100px. */
-        '<button class="odg-back-btn" aria-label="Back to graph canvas">' +
+        '<button class="odg-back-btn" aria-label="Back to graph canvas" data-i18n-aria-label="Back to graph canvas" data-i18n="↑ Graph">' +
           '&#x2191; Graph' +
         '</button>' +
         '<div class="inspector-scroll" id="odg-insp">' +
           '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div>' +
-          'Loading your knowledge graph…</div>' +
+          '<span data-i18n="Loading your knowledge graph…">Loading your knowledge graph…</span></div>' +
         '</div>' +
         // Quick Insight Actions — restored: 5 data-insight-action buttons + #insight-results.
         // quick-actions.js (global, non-IIFE) defines fetchInsight(action) which calls
@@ -139,32 +139,32 @@
         '<div id="odg-insights-panel" style="border-top:1px solid var(--border);' +
           'padding:10px 12px 8px">' +
           '<div style="font-size:10.5px;font-weight:600;color:var(--fg-2);' +
-            'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px">' +
+            'text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px" data-i18n="Quick Insights">' +
             'Quick Insights</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px">' +
             '<button class="chip" style="font-size:11px;padding:3px 9px;cursor:pointer" ' +
-              'data-insight-action="changed_this_week">Changed This Week</button>' +
+              'data-insight-action="changed_this_week" data-i18n="Changed This Week">Changed This Week</button>' +
             '<button class="chip" style="font-size:11px;padding:3px 9px;cursor:pointer" ' +
-              'data-insight-action="opinions">Opinions</button>' +
+              'data-insight-action="opinions" data-i18n="Opinions">Opinions</button>' +
             '<button class="chip" style="font-size:11px;padding:3px 9px;cursor:pointer" ' +
-              'data-insight-action="contradictions">Contradictions</button>' +
+              'data-insight-action="contradictions" data-i18n="Contradictions">Contradictions</button>' +
             '<button class="chip" style="font-size:11px;padding:3px 9px;cursor:pointer" ' +
-              'data-insight-action="health">Memory Health</button>' +
+              'data-insight-action="health" data-i18n="Memory Health">Memory Health</button>' +
             '<button class="chip" style="font-size:11px;padding:3px 9px;cursor:pointer" ' +
-              'data-insight-action="cross_project">Cross-Project</button>' +
+              'data-insight-action="cross_project" data-i18n="Cross-Project">Cross-Project</button>' +
           '</div>' +
           // #insight-results — quick-actions.js writes here via document.getElementById
           '<div id="insight-results" ' +
             'style="max-height:200px;overflow-y:auto;font-size:12px"></div>' +
         '</div>' +
         '<div class="ask">' +
-          '<div class="ask-head"><span data-ic="brain"></span> Ask your memory</div>' +
+          '<div class="ask-head"><span data-ic="brain"></span> <span data-i18n="Ask your memory">Ask your memory</span></div>' +
           '<div class="ask-log" id="odg-log">' +
-            '<div class="msg a">Ask a question and I’ll answer from your own memory — with the facts I used as citations.</div>' +
+            '<div class="msg a" data-i18n="Ask a question and I’ll answer from your own memory — with the facts I used as citations.">Ask a question and I’ll answer from your own memory — with the facts I used as citations.</div>' +
           '</div>' +
           '<div class="ask-input">' +
-            '<input id="odg-ask" placeholder="Ask over your memory…" autocomplete="off">' +
-            '<button id="odg-send" data-ic="send" aria-label="Send"></button>' +
+            '<input id="odg-ask" placeholder="Ask over your memory…" autocomplete="off" data-i18n-placeholder="Ask over your memory…">' +
+            '<button id="odg-send" data-ic="send" aria-label="Send" data-i18n-aria-label="Send"></button>' +
           '</div>' +
         '</div>' +
       '</aside>' +
@@ -460,7 +460,11 @@
   }
   function updateCount() {
     var c = q('#odg-count'); if (!c) return;
-    c.textContent = NODES.filter(visible).length + ' nodes · ' + LINKS.filter(visLink).length + ' edges';
+    var nodes = NODES.filter(visible).length;
+    var edges = LINKS.filter(visLink).length;
+    c.textContent = nodes + ' nodes · ' + edges + ' edges';
+    c.setAttribute('data-i18n', '{0} nodes · {1} edges');
+    c.setAttribute('data-i18n-args', JSON.stringify([nodes, edges]));
   }
 
   /* ---- dynamic legend: reflects what is actually on screen ---- */
@@ -495,9 +499,9 @@
     /* episodes -- single entry */
     if (tierVisible[3]) {
       if (lines.length) lines.push('<hr style="border:none;border-top:1px solid var(--border);margin:5px 0">');
-      lines.push('<div class="k"><b style="background:' + EPISODE_COLOR + '"></b> Episode</div>');
+      lines.push('<div class="k"><b style="background:' + EPISODE_COLOR + '"></b> <span data-i18n="Episode">Episode</span></div>');
     }
-    if (!lines.length) lines.push('<div class="k" style="opacity:0.5">No tiers visible</div>');
+    if (!lines.length) lines.push('<div class="k" style="opacity:0.5" data-i18n="No tiers visible">No tiers visible</div>');
     el.innerHTML = lines.join('');
   }
 
@@ -554,7 +558,7 @@
         '<span style="flex:1;font-size:12.5px">' + esc(o.label.replace('…', '')) + '</span>' +
         '<span class="badge neutral" style="font-size:10px">' + esc(l.rt) + '</span></div>';
     }).join('');
-    if (nb) h += '<div class="field"><div class="k" style="margin-bottom:4px">Relationships</div>' + nb + '</div>';
+    if (nb) h += '<div class="field"><div class="k" style="margin-bottom:4px" data-i18n="Relationships">Relationships</div>' + nb + '</div>';
     el.innerHTML = h;
   }
 
@@ -721,11 +725,16 @@
 
   function setInspectorEmpty() {
     var el = q('#odg-insp');
-    if (el) el.innerHTML = '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div>Click any node to inspect it.<br>Drag to reposition · scroll to zoom.</div>';
+    if (el) el.innerHTML = '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div><span data-i18n="Click any node to inspect it.">Click any node to inspect it.</span><br><span data-i18n="Drag to reposition · scroll to zoom.">Drag to reposition · scroll to zoom.</span></div>';
   }
   function setInspectorMsg(msg) {
     var el = q('#odg-insp');
-    if (el) el.innerHTML = '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div>' + esc(msg) + '</div>';
+    if (!el) return;
+    el.innerHTML = '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div></div>';
+    var span = document.createElement('span');
+    span.textContent = msg;
+    span.setAttribute('data-i18n', msg);
+    el.firstElementChild.appendChild(span);
   }
 
   /* drawLoading: paint a placeholder on the canvas while /api/graph is in-flight.
@@ -738,7 +747,8 @@
     ctx.font = '13px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Loading knowledge graph…', W / 2, H / 2);
+    var loading = 'Loading knowledge graph…';
+    ctx.fillText(window.slmTranslate ? window.slmTranslate(loading) : loading, W / 2, H / 2);
     ctx.restore();
   }
 

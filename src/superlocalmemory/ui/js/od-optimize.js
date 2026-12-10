@@ -100,10 +100,12 @@
 
   // ── Toast notifications ───────────────────────────────────────────────────
   // type: 'ok' (auto-dismisses 1.8s) | 'error' (auto-dismisses 4s)
-  function showToast(msg, type) {
+  function showToast(msg, type, localize) {
     var el = document.getElementById('od-opt-toast');
     if (!el) return;
     el.textContent  = msg;
+    if (localize) el.setAttribute('data-i18n', msg);
+    else el.removeAttribute('data-i18n');
     el.className    = type === 'error' ? 'err' : 'ok';
     el.style.display = 'block';
     clearTimeout(el._tid);
@@ -174,9 +176,9 @@
         // Page head
         '<div class="page-head">' +
           '<h2 data-i18n="Optimize">Optimize</h2>' +
-          '<p>SLM saves tokens three ways: a <b>KV Cache</b> (reuses repeated reads/' +
-            'searches — no proxy needed), <b>Compression</b> (reversible shrink of large' +
-            ' tool output), and an optional <b>Proxy</b> (auto-intercepts every LLM call' +
+          '<p><span data-i18n="SLM saves tokens three ways: a">SLM saves tokens three ways: a</span> <b data-i18n="KV Cache">KV Cache</b> (reuses repeated reads/' +
+            'searches — no proxy needed), <b data-i18n="Compression">Compression</b> (reversible shrink of large' +
+            ' tool output), and an optional <b data-i18n="Proxy">Proxy</b> (auto-intercepts every LLM call' +
             ' — requires restart). Cache is AES-256 encrypted at rest in' +
             ' <span style="font-family:var(--font-mono)">llmcache.db</span>.</p>' +
         '</div>' +
@@ -187,7 +189,7 @@
                   'border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;' +
                   'align-items:center;justify-content:space-between;gap:12px">' +
           '<span style="color:var(--warn-text);font-size:13.5px" id="od-opt-sav-err-msg">' +
-            'Service unavailable' +
+            '<span data-i18n="Service unavailable">Service unavailable</span>' +
           '</span>' +
           '<button id="od-opt-sav-retry"' +
             ' style="padding:5px 12px;font-size:12.5px;border-radius:var(--r-md);' +
@@ -204,9 +206,10 @@
           'padding:12px 14px;border:1px dashed var(--border);border-radius:var(--r-md);' +
           'font-size:13px;color:var(--fg-2);line-height:1.6">' +
           '<strong style="color:var(--fg)" data-i18n="Enabled, but nothing has used it yet.">Enabled, but nothing has used it yet.</strong> ' +
+          '<span data-i18n="Caching and compression are opt-in: your AI assistant has to ask for them. Turning them on here does not make savings happen by itself — the numbers below stay at zero until an assistant calls them.">' +
           'Caching and compression are opt-in: your AI assistant has to ask for ' +
           'them. Turning them on here does not make savings happen by itself — ' +
-          'the numbers below stay at zero until an assistant calls them.' +
+          'the numbers below stay at zero until an assistant calls them.</span>' +
         '</div>' +
 
         // KPI strip — 4 cards using .kpi-strip + .card.kpi classes
@@ -266,7 +269,7 @@
             '<div id="od-opt-cfg-err"' +
               ' style="display:none;padding:10px 20px;border-bottom:1px solid var(--border)">' +
               '<span style="color:var(--danger-text);font-size:13px" id="od-opt-cfg-err-msg">' +
-                'Could not load config' +
+                '<span data-i18n="Could not load config">Could not load config</span>' +
               '</span>' +
               '<button id="od-opt-cfg-retry"' +
                 ' style="margin-left:12px;padding:3px 10px;font-size:12px;' +
@@ -288,7 +291,7 @@
               '<div id="od-opt-restart-hint"' +
                 ' style="display:none;padding:8px 12px;background:var(--warn-soft);' +
                         'border-radius:var(--r-sm);font-size:12.5px;color:var(--warn-text);margin:6px 0">' +
-                'Restart required — run <code>slm restart</code> to apply this change.' +
+                '<span data-i18n="Restart required — run">Restart required — run</span> <code>slm restart</code> <span data-i18n="to apply this change.">to apply this change.</span>' +
               '</div>' +
 
               // Proxy — TCP listener bound at startup; needs restart to activate
@@ -335,7 +338,7 @@
               '</button>' +
               '<span id="od-opt-clear-msg"' +
                 ' style="display:none;margin-left:12px;font-size:12.5px;color:var(--ok)">' +
-                'Cleared.' +
+                '<span data-i18n="Cleared.">Cleared.</span>' +
               '</span>' +
             '</div>' +
           '</div>' +
@@ -506,7 +509,7 @@
       window.slmBars(barsEl, buckets);
     } else if (total === 0) {
       barsEl.innerHTML =
-        '<span style="color:var(--fg-3);font-size:12.5px;margin:auto">' +
+        '<span style="color:var(--fg-3);font-size:12.5px;margin:auto" data-i18n="No activity recorded yet">' +
           'No activity recorded yet' +
         '</span>';
       barsEl.style.alignItems = 'center';
@@ -629,15 +632,15 @@
     .then(function (r) {
       if (!r.ok) {
         loadConfig(); // revert toggles to server state on failure
-        showToast('Could not save — settings reverted', 'error');
+        showToast('Could not save — settings reverted', 'error', true);
       } else {
-        showToast('Saved', 'ok');
+        showToast('Saved', 'ok', true);
         loadConfig(); // re-read to confirm persistence
       }
     })
     .catch(function () {
       loadConfig();
-      showToast('Could not reach server', 'error');
+      showToast('Could not reach server', 'error', true);
     });
   }
 

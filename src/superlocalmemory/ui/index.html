@@ -7,7 +7,7 @@
          compares this to /api/version and hard-reloads + clears localStorage
          on mismatch, so the browser cannot show stale UI after an upgrade. -->
     <meta name="slm-version" content="__SLM_VERSION__">
-    <title>SuperLocalMemory — Dashboard</title>
+    <title data-i18n="SuperLocalMemory — Dashboard">SuperLocalMemory — Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 
     <!-- Bootstrap CSS (vendored locally v3.4.21 — no CDN calls, works offline) -->
@@ -45,8 +45,8 @@
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
       <div>
-        <div class="crumb" id="topbar-crumb">Overview</div>
-        <h1 id="topbar-heading">Dashboard</h1>
+        <div class="crumb" id="topbar-crumb"><span data-i18n="Overview">Overview</span></div>
+        <h1 id="topbar-heading" data-i18n="Dashboard">Dashboard</h1>
       </div>
       <div class="spacer"></div>
       <label class="search" for="q" style="display:none">
@@ -54,10 +54,10 @@
         <input id="q" placeholder="Search memories…" data-i18n-placeholder="Search memories…">
         <span class="kbd">⌘K</span>
       </label>
-      <span class="badge-local" title="Local-first memory; active mode and integrations determine network egress.">
-        <i class="bi bi-lock-fill" aria-hidden="true"></i> LOCAL-FIRST
+      <span class="badge-local" title="Local-first memory; active mode and integrations determine network egress." data-i18n-title="Local-first memory; active mode and integrations determine network egress.">
+        <i class="bi bi-lock-fill" aria-hidden="true"></i> <span data-i18n="LOCAL-FIRST">LOCAL-FIRST</span>
       </span>
-      <a class="star-cta" id="star-cta" href="https://github.com/qualixar/superlocalmemory" target="_blank" rel="noopener noreferrer" title="If SuperLocalMemory helps you, a GitHub star helps other developers find it">
+      <a class="star-cta" id="star-cta" href="https://github.com/qualixar/superlocalmemory" target="_blank" rel="noopener noreferrer" title="If SuperLocalMemory helps you, a GitHub star helps other developers find it" data-i18n-title="If SuperLocalMemory helps you, a GitHub star helps other developers find it">
         <span class="od-star-glyph" aria-hidden="true">&#9733;</span><span class="lbl" data-i18n="Star on GitHub">Star on GitHub</span>
       </a>
       <select id="slm-language" class="form-select form-select-sm w-auto"
@@ -113,7 +113,7 @@
                     <div class="stat-bg"></div>
                     <i class="bi bi-diagram-2 stat-icon text-info"></i>
                     <h3 class="mt-2 mb-0 stat-value" id="stat-nodes">-</h3>
-                    <small class="text-muted">Graph Nodes</small>
+                    <small class="text-muted" data-i18n="Graph Nodes">Graph Nodes</small>
                 </div>
             </div>
             <div class="col-md-3 col-6 mb-3">
@@ -121,7 +121,7 @@
                     <div class="stat-bg"></div>
                     <i class="bi bi-arrows-angle-expand stat-icon text-warning"></i>
                     <h3 class="mt-2 mb-0 stat-value" id="stat-edges">-</h3>
-                    <small class="text-muted">Connections</small>
+                    <small class="text-muted" data-i18n="Connections">Connections</small>
                 </div>
             </div>
         </div>
@@ -166,7 +166,7 @@
                      sizes="112px" width="112" height="112" alt="" decoding="async">
                 <div class="dash-hero-text">
                   <h2 data-i18n="Your memory, at a glance">Your memory, at a glance</h2>
-                  <p id="od-dash-subtitle" class="muted">Connecting to daemon...</p>
+                  <p id="od-dash-subtitle" class="muted"><span data-i18n="Connecting to daemon...">Connecting to daemon...</span></p>
                   <div class="dash-chips" aria-label="Current setup" data-i18n-aria-label="Current setup">
                     <span class="chip-pill violet" id="dash-chip-mode"><span class="skel skel-chip"></span></span>
                     <span class="chip-pill" id="dash-chip-profile"><span class="skel skel-chip"></span></span>
@@ -200,7 +200,7 @@
                 <div class="card kpi" data-goto="graph-pane" id="kpi-graph">
                   <div class="label"><i class="bi bi-diagram-2" aria-hidden="true"></i> <span data-i18n="Graph entities">Graph entities</span></div>
                   <div class="value num" id="k-nodes"><span class="skel skel-num" role="img" aria-label="Loading" data-i18n-aria-label="Loading"></span></div>
-                  <div class="delta"><span id="k-edges">&nbsp;</span> connections &middot; <span id="k-clu">&nbsp;</span> clusters</div>
+                  <div class="delta"><span id="k-edges">&nbsp;</span> <span data-i18n="connections ·">connections &middot;</span> <span id="k-clu">&nbsp;</span> <span data-i18n="clusters">clusters</span></div>
                   <div class="spark" id="sp-nodes"></div>
                   <div class="spark" id="sp-edges" hidden></div>
                   <div class="spark" id="sp-clu" hidden></div>
@@ -396,7 +396,7 @@
                     <div class="card-head">
                       <h3 data-i18n="Engine">Engine</h3>
                       <div class="spacer"></div>
-                      <span class="badge ok" id="od-sys-badge"><span class="dot"></span> Healthy</span>
+                      <span class="badge ok" id="od-sys-badge"><span class="dot"></span> <span data-i18n="Healthy">Healthy</span></span>
                     </div>
                     <div class="card-pad dash-kv">
                       <div class="list-row"><span class="muted" data-i18n="Mode">Mode</span><b id="dashboard-mode">...</b></div>
@@ -434,22 +434,22 @@
                 <div class="card p-3 mb-3">
                     <div class="row align-items-center mb-2">
                         <div class="col-md-8">
-                            <h5 class="mb-0">Interactive Knowledge Graph</h5>
-                            <small class="text-muted" id="graph-renderer-label">Zoom, pan, click nodes to explore • <span id="graph-engine-name">Sigma.js WebGL</span></small>
+                            <h5 class="mb-0" data-i18n="Interactive Knowledge Graph">Interactive Knowledge Graph</h5>
+                            <small class="text-muted" id="graph-renderer-label"><span data-i18n="Zoom, pan, click nodes to explore •">Zoom, pan, click nodes to explore •</span> <span id="graph-engine-name">Sigma.js WebGL</span></small>
                             <div id="graph-stats" class="mt-2"></div>
                         </div>
                         <div class="col-md-4 text-end">
-                            <button class="btn btn-sm btn-outline-primary" data-act-click="load-graph" aria-label="Refresh graph data">
-                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            <button class="btn btn-sm btn-outline-primary" data-act-click="load-graph" aria-label="Refresh graph data" data-i18n-aria-label="Refresh graph data">
+                                <i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span>
                             </button>
-                            <select class="form-select form-select-sm d-inline-block w-auto" id="graph-max-nodes" data-act-change="load-graph" aria-label="Select maximum number of nodes to display">
-                                <option value="50">50 nodes</option>
-                                <option value="100">100 nodes</option>
-                                <option value="200" selected>200 nodes</option>
-                                <option value="500">500 nodes</option>
-                                <option value="1000">1,000 nodes</option>
-                                <option value="2000">2,000 nodes</option>
-                                <option value="5000">All (5K+)</option>
+                            <select class="form-select form-select-sm d-inline-block w-auto" id="graph-max-nodes" data-act-change="load-graph" aria-label="Select maximum number of nodes to display" data-i18n-aria-label="Select maximum number of nodes to display">
+                                <option value="50" data-i18n="50 nodes">50 nodes</option>
+                                <option value="100" data-i18n="100 nodes">100 nodes</option>
+                                <option value="200" selected data-i18n="200 nodes">200 nodes</option>
+                                <option value="500" data-i18n="500 nodes">500 nodes</option>
+                                <option value="1000" data-i18n="1,000 nodes">1,000 nodes</option>
+                                <option value="2000" data-i18n="2,000 nodes">2,000 nodes</option>
+                                <option value="5000" data-i18n="All (5K+)">All (5K+)</option>
                             </select>
                         </div>
                     </div>
@@ -467,16 +467,16 @@
                                 <span class="input-group-text"><i class="bi bi-search"></i></span>
                                 <input type="text" class="form-control" id="sigma-search-input"
                                        placeholder="Search memories in graph..." aria-label="Search graph nodes"
-                                       data-act-input="sigma-search">
+                                       data-act-input="sigma-search" data-i18n-aria-label="Search graph nodes" data-i18n-placeholder="Search memories in graph...">
                                 <button class="btn btn-outline-secondary" type="button"
                                         data-act-click="sigma-clear-search">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-secondary" data-act-click="sigma-zoom-in" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
-                                <button class="btn btn-outline-secondary" data-act-click="sigma-zoom-out" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
-                                <button class="btn btn-outline-secondary" data-act-click="sigma-reset-view" title="Reset View"><i class="bi bi-arrows-angle-expand"></i></button>
+                                <button class="btn btn-outline-secondary" data-act-click="sigma-zoom-in" title="Zoom In" data-i18n-title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+                                <button class="btn btn-outline-secondary" data-act-click="sigma-zoom-out" title="Zoom Out" data-i18n-title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+                                <button class="btn btn-outline-secondary" data-act-click="sigma-reset-view" title="Reset View" data-i18n-title="Reset View"><i class="bi bi-arrows-angle-expand"></i></button>
                             </div>
                         </div>
                     </div>
@@ -486,46 +486,46 @@
                     <!-- LEFT PANEL: Legend + Communities + Stats -->
                     <div class="col-md-2" id="graph-left-panel">
                         <div class="card p-2" style="font-size:0.8rem; max-height:550px; overflow-y:auto;">
-                            <h6 class="mb-2"><i class="bi bi-palette"></i> Legend</h6>
-                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#667eea;"></span> Semantic</div>
-                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#9B82FF;"></span> Episodic</div>
-                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f093fb;"></span> Opinion</div>
-                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#4facfe;"></span> Temporal</div>
+                            <h6 class="mb-2"><i class="bi bi-palette"></i> <span data-i18n="Legend">Legend</span></h6>
+                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#667eea;"></span> <span data-i18n="Semantic">Semantic</span></div>
+                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#9B82FF;"></span> <span data-i18n="Episodic">Episodic</span></div>
+                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f093fb;"></span> <span data-i18n="Opinion">Opinion</span></div>
+                            <div class="mb-1"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#4facfe;"></span> <span data-i18n="Temporal">Temporal</span></div>
                             <hr class="my-2">
                             <h6 class="mb-2 d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-collection"></i> Communities</span>
-                                <div class="btn-group btn-group-sm" role="group" aria-label="Community source">
+                                <span><i class="bi bi-collection"></i> <span data-i18n="Communities">Communities</span></span>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Community source" data-i18n-aria-label="Community source">
                                     <input type="radio" class="btn-check" name="community-source" id="community-live" checked data-act-change="community-source" data-source="live">
-                                    <label class="btn btn-outline-secondary py-0 px-1" style="font-size:0.65rem;" for="community-live">Live</label>
+                                    <label class="btn btn-outline-secondary py-0 px-1" style="font-size:0.65rem;" for="community-live" data-i18n="Live">Live</label>
                                     <input type="radio" class="btn-check" name="community-source" id="community-backend" data-act-change="community-source" data-source="backend">
-                                    <label class="btn btn-outline-secondary py-0 px-1" style="font-size:0.65rem;" for="community-backend">Backend</label>
+                                    <label class="btn btn-outline-secondary py-0 px-1" style="font-size:0.65rem;" for="community-backend" data-i18n="Backend">Backend</label>
                                 </div>
                             </h6>
                             <div class="mb-1" id="community-resolution-container">
-                                <label class="form-label small mb-0">Resolution <span id="community-resolution-value" class="text-muted">1.0</span></label>
+                                <label class="form-label small mb-0"><span data-i18n="Resolution">Resolution</span> <span id="community-resolution-value" class="text-muted">1.0</span></label>
                                 <input type="range" class="form-range" id="community-resolution" min="0.1" max="3.0" step="0.1" value="1.0"
                                        data-act-input="handle-resolution-change">
                             </div>
                             <div id="community-list-panel">
-                                <div class="text-muted small">No communities detected yet.</div>
+                                <div class="text-muted small" data-i18n="No communities detected yet.">No communities detected yet.</div>
                                 <button class="btn btn-sm btn-outline-primary w-100 mt-1" data-act-click="run-community-detection">
-                                    <i class="bi bi-cpu"></i> Detect
+                                    <i class="bi bi-cpu"></i> <span data-i18n="Detect">Detect</span>
                                 </button>
                             </div>
                             <hr class="my-2">
-                            <h6 class="mb-2"><i class="bi bi-graph-up"></i> Stats</h6>
+                            <h6 class="mb-2"><i class="bi bi-graph-up"></i> <span data-i18n="Stats">Stats</span></h6>
                             <div id="sigma-stats-panel">
                                 <div class="text-muted" data-i18n="Loading...">Loading...</div>
                             </div>
                             <hr class="my-2">
-                            <h6 class="mb-2"><i class="bi bi-funnel"></i> Filter</h6>
+                            <h6 class="mb-2"><i class="bi bi-funnel"></i> <span data-i18n="Filter">Filter</span></h6>
                             <select class="form-select form-select-sm mb-1" id="sigma-category-filter"
                                     data-act-change="sigma-filter-by-category">
-                                <option value="">All types</option>
-                                <option value="semantic">Semantic</option>
-                                <option value="episodic">Episodic</option>
-                                <option value="opinion">Opinion</option>
-                                <option value="temporal">Temporal</option>
+                                <option value="" data-i18n="All types">All types</option>
+                                <option value="semantic" data-i18n="Semantic">Semantic</option>
+                                <option value="episodic" data-i18n="Episodic">Episodic</option>
+                                <option value="opinion" data-i18n="Opinion">Opinion</option>
+                                <option value="temporal" data-i18n="Temporal">Temporal</option>
                             </select>
                         </div>
                     </div>
@@ -536,16 +536,16 @@
                              role="application"
                              aria-label="Interactive knowledge graph"
                              aria-describedby="graph-stats"
-                             style="width:100%; height:550px; border:1px solid #dee2e6; border-radius:8px; background:#fafbfc;">
+                             style="width:100%; height:550px; border:1px solid #dee2e6; border-radius:8px; background:#fafbfc;" data-i18n-aria-label="Interactive knowledge graph">
                         </div>
                     </div>
 
                     <!-- RIGHT PANEL: Node detail -->
                     <div class="col-md-3" id="graph-right-panel">
                         <div class="card p-2" id="sigma-detail-panel" style="font-size:0.85rem; max-height:550px; overflow-y:auto;">
-                            <h6 class="mb-2"><i class="bi bi-info-circle"></i> Node Detail</h6>
+                            <h6 class="mb-2"><i class="bi bi-info-circle"></i> <span data-i18n="Node Detail">Node Detail</span></h6>
                             <div id="sigma-detail-content" class="text-muted">
-                                Click a node to see its details, connected memories, and trust score.
+                                <span data-i18n="Click a node to see its details, connected memories, and trust score.">Click a node to see its details, connected memories, and trust score.</span>
                             </div>
                         </div>
                     </div>
@@ -557,19 +557,19 @@
                         <div class="card p-2">
                             <div class="d-flex flex-wrap gap-1 mb-2">
                                 <button class="btn btn-sm btn-outline-info" data-insight-action="changed_this_week">
-                                    <i class="bi bi-clock-history"></i> Changed This Week
+                                    <i class="bi bi-clock-history"></i> <span data-i18n="Changed This Week">Changed This Week</span>
                                 </button>
                                 <button class="btn btn-sm btn-outline-warning" data-insight-action="opinions">
-                                    <i class="bi bi-lightbulb"></i> Opinions & Rationale
+                                    <i class="bi bi-lightbulb"></i> <span data-i18n="Opinions &amp; Rationale">Opinions & Rationale</span>
                                 </button>
                                 <button class="btn btn-sm btn-outline-danger" data-insight-action="contradictions">
-                                    <i class="bi bi-exclamation-triangle"></i> Contradictions
+                                    <i class="bi bi-exclamation-triangle"></i> <span data-i18n="Contradictions">Contradictions</span>
                                 </button>
                                 <button class="btn btn-sm btn-outline-success" data-insight-action="health">
-                                    <i class="bi bi-heart-pulse"></i> Memory Health
+                                    <i class="bi bi-heart-pulse"></i> <span data-i18n="Memory Health">Memory Health</span>
                                 </button>
                                 <button class="btn btn-sm btn-outline-primary" data-insight-action="cross_project">
-                                    <i class="bi bi-diagram-3"></i> Cross-Project Links
+                                    <i class="bi bi-diagram-3"></i> <span data-i18n="Cross-Project Links">Cross-Project Links</span>
                                 </button>
                             </div>
                             <div id="insight-results" style="max-height:300px; overflow-y:auto;"></div>
@@ -580,48 +580,48 @@
                 <!-- v3.4.1: Memory Timeline (D3.js) -->
                 <div id="memory-timeline-panel" class="mt-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0"><i class="bi bi-clock-history"></i> Memory Timeline</h6>
+                        <h6 class="mb-0"><i class="bi bi-clock-history"></i> <span data-i18n="Memory Timeline">Memory Timeline</span></h6>
                         <div class="btn-group btn-group-sm" role="group" id="timeline-zoom-group">
-                            <button type="button" class="btn btn-outline-secondary active" data-zoom="week">Week</button>
-                            <button type="button" class="btn btn-outline-secondary" data-zoom="day">Day</button>
-                            <button type="button" class="btn btn-outline-secondary" data-zoom="month">Month</button>
+                            <button type="button" class="btn btn-outline-secondary active" data-zoom="week" data-i18n="Week">Week</button>
+                            <button type="button" class="btn btn-outline-secondary" data-zoom="day" data-i18n="Day">Day</button>
+                            <button type="button" class="btn btn-outline-secondary" data-zoom="month" data-i18n="Month">Month</button>
                         </div>
                         <div class="btn-group btn-group-sm ms-2" role="group" id="timeline-group-by-group">
-                            <button type="button" class="btn btn-outline-info active" data-groupby="category">By Type</button>
-                            <button type="button" class="btn btn-outline-info" data-groupby="community">By Community</button>
+                            <button type="button" class="btn btn-outline-info active" data-groupby="category" data-i18n="By Type">By Type</button>
+                            <button type="button" class="btn btn-outline-info" data-groupby="community" data-i18n="By Community">By Community</button>
                         </div>
                     </div>
                     <div id="memory-timeline-chart" style="width:100%;height:280px;overflow:hidden;border:1px solid #dee2e6;border-radius:8px;background:#fafbfc;"></div>
                     <div class="d-flex gap-3 mt-1 small text-muted">
-                        <span><span class="badge" style="background:#198754">&nbsp;</span> High trust (>=0.7)</span>
-                        <span><span class="badge" style="background:#ffc107">&nbsp;</span> Medium (0.4-0.7)</span>
-                        <span><span class="badge" style="background:#dc3545">&nbsp;</span> Low (<0.4)</span>
-                        <span><span class="badge" style="background:#6c757d">&nbsp;</span> Unknown</span>
+                        <span><span class="badge" style="background:#198754">&nbsp;</span> <span data-i18n="High trust (&gt;=0.7)">High trust (>=0.7)</span></span>
+                        <span><span class="badge" style="background:#ffc107">&nbsp;</span> <span data-i18n="Medium (0.4-0.7)">Medium (0.4-0.7)</span></span>
+                        <span><span class="badge" style="background:#dc3545">&nbsp;</span> <span data-i18n="Low (&lt;0.4)">Low (<0.4)</span></span>
+                        <span><span class="badge" style="background:#6c757d">&nbsp;</span> <span data-i18n="Unknown">Unknown</span></span>
                     </div>
                 </div>
 
                 <!-- Skip link for keyboard users -->
-                <a href="#memories-pane" class="visually-hidden-focusable">Skip to Memories list</a>
+                <a href="#memories-pane" class="visually-hidden-focusable" data-i18n="Skip to Memories list">Skip to Memories list</a>
 
                 <!-- Domain 3 (v3.4.21): Clusters folded into Graph. Entity
                      Explorer was promoted back out to its own sidebar entry
                      under System (v3.4.21c) so it's independently reachable. -->
                 <div class="card p-3 mt-3">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0"><i class="bi bi-collection"></i> Knowledge Clusters</h5>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-clusters" title="Refresh clusters">
+                        <h5 class="mb-0"><i class="bi bi-collection"></i> <span data-i18n="Knowledge Clusters">Knowledge Clusters</span></h5>
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-clusters" title="Refresh clusters" data-i18n-title="Refresh clusters">
                             <i class="bi bi-arrow-clockwise"></i>
                         </button>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <label class="small text-muted mb-0">Sort</label>
+                            <label class="small text-muted mb-0" data-i18n="Sort">Sort</label>
                             <select class="form-select form-select-sm" id="clusters-sort" style="width: auto;">
-                                <option value="members-desc" selected>Member count (high \u2192 low)</option>
-                                <option value="members-asc">Member count (low \u2192 high)</option>
-                                <option value="recent-desc">Most recent</option>
+                                <option value="members-desc" selected data-i18n="Member count (high \u2192 low)">Member count (high \u2192 low)</option>
+                                <option value="members-asc" data-i18n="Member count (low \u2192 high)">Member count (low \u2192 high)</option>
+                                <option value="recent-desc" data-i18n="Most recent">Most recent</option>
                             </select>
-                            <label class="small text-muted mb-0 ms-2">Show</label>
+                            <label class="small text-muted mb-0 ms-2" data-i18n="Show">Show</label>
                             <select class="form-select form-select-sm" id="clusters-page-size" style="width: auto;">
                                 <option value="10">10</option>
                                 <option value="25" selected>25</option>
@@ -634,16 +634,16 @@
                     <div id="clusters-list">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading clusters...</div>
+                            <div data-i18n="Loading clusters...">Loading clusters...</div>
                         </div>
                     </div>
-                    <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Clusters pagination">
+                    <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Clusters pagination" data-i18n-aria-label="Clusters pagination">
                         <button class="btn btn-sm btn-outline-secondary" id="clusters-prev-btn" type="button">
-                            <i class="bi bi-chevron-left"></i> Prev
+                            <i class="bi bi-chevron-left"></i> <span data-i18n="Prev">Prev</span>
                         </button>
-                        <span class="small text-muted" id="clusters-page-detail">Page &mdash;</span>
+                        <span class="small text-muted" id="clusters-page-detail"><span data-i18n="Page —">Page &mdash;</span></span>
                         <button class="btn btn-sm btn-outline-secondary" id="clusters-next-btn" type="button">
-                            Next <i class="bi bi-chevron-right"></i>
+                            <span data-i18n="Next">Next</span> <i class="bi bi-chevron-right"></i>
                         </button>
                     </nav>
                 </div>
@@ -653,17 +653,17 @@
             <div class="tab-pane fade" id="entities-pane">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h3 class="mb-0"><i class="bi bi-person-badge"></i> Entity Explorer</h3>
-                        <small class="text-muted">Compiled truth per entity &mdash; PageRank + Louvain communities</small>
+                        <h3 class="mb-0"><i class="bi bi-person-badge"></i> <span data-i18n="Entity Explorer">Entity Explorer</span></h3>
+                        <small class="text-muted" data-i18n="Compiled truth per entity — PageRank + Louvain communities">Compiled truth per entity &mdash; PageRank + Louvain communities</small>
                     </div>
-                    <button class="btn btn-sm btn-outline-secondary" data-act-click="load-entity-explorer" title="Refresh entities">
-                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    <button class="btn btn-sm btn-outline-secondary" data-act-click="load-entity-explorer" title="Refresh entities" data-i18n-title="Refresh entities">
+                        <i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span>
                     </button>
                 </div>
                 <div id="entities-list" class="card p-3">
                     <div class="loading">
                         <div class="spinner-border text-primary" role="status"></div>
-                        <div>Loading entities...</div>
+                        <div data-i18n="Loading entities...">Loading entities...</div>
                     </div>
                 </div>
                 <div id="entity-detail-panel" class="mt-3" style="display:none"></div>
@@ -685,17 +685,17 @@
                      it; that legacy file is slated for deletion in the
                      final dead-code purge. -->
                 <div class="card p-3 mb-3">
-                    <h5 class="mb-2"><i class="bi bi-search-heart"></i> Search memories</h5>
-                    <p class="text-muted small mb-3">Per-channel score breakdown — see exactly which retrieval channel contributed to each result.</p>
+                    <h5 class="mb-2"><i class="bi bi-search-heart"></i> <span data-i18n="Search memories">Search memories</span></h5>
+                    <p class="text-muted small mb-3" data-i18n="Per-channel score breakdown — see exactly which retrieval channel contributed to each result.">Per-channel score breakdown — see exactly which retrieval channel contributed to each result.</p>
                     <div class="input-group mb-3">
-                        <input type="text" id="recall-lab-query" class="form-control form-control-lg" placeholder="Type a query...">
+                        <input type="text" id="recall-lab-query" class="form-control form-control-lg" placeholder="Type a query..." data-i18n-placeholder="Type a query...">
                         <select id="recall-lab-per-page" class="form-select" style="max-width:110px;" aria-label="Results per page" data-i18n-aria-label="Results per page">
-                            <option value="10" selected>10 / page</option>
-                            <option value="25">25 / page</option>
-                            <option value="50">50 / page</option>
+                            <option value="10" selected data-i18n="10 / page">10 / page</option>
+                            <option value="25" data-i18n="25 / page">25 / page</option>
+                            <option value="50" data-i18n="50 / page">50 / page</option>
                         </select>
                         <button class="btn btn-primary btn-lg" id="recall-lab-search">
-                            <i class="bi bi-search"></i> Search
+                            <i class="bi bi-search"></i> <span data-i18n="Search">Search</span>
                         </button>
                     </div>
                     <div id="recall-lab-meta" class="mb-3 text-muted small"></div>
@@ -704,29 +704,29 @@
 
                 <div class="card p-3 mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                        <h5 class="mb-0"><i class="bi bi-list-ul"></i> Browse atomic facts</h5>
+                        <h5 class="mb-0"><i class="bi bi-list-ul"></i> <span data-i18n="Browse atomic facts">Browse atomic facts</span></h5>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <div class="input-group input-group-sm" style="width: 280px;">
                                 <span class="input-group-text"><i class="bi bi-search"></i></span>
-                                <input type="search" class="form-control" id="search-query" placeholder="Search memories..." autocomplete="off">
+                                <input type="search" class="form-control" id="search-query" placeholder="Search memories..." autocomplete="off" data-i18n-placeholder="Search memories...">
                             </div>
                             <div class="dropdown export-dropdown">
                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-download"></i> Export
+                                    <i class="bi bi-download"></i> <span data-i18n="Export">Export</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="#" data-act-click="export-all" data-format="json">
-                                        <i class="bi bi-filetype-json"></i> Export All (JSON)
+                                        <i class="bi bi-filetype-json"></i> <span data-i18n="Export All (JSON)">Export All (JSON)</span>
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" data-act-click="export-all" data-format="jsonl">
-                                        <i class="bi bi-file-text"></i> Export All (JSONL)
+                                        <i class="bi bi-file-text"></i> <span data-i18n="Export All (JSONL)">Export All (JSONL)</span>
                                     </a></li>
                                     <li><a class="dropdown-item" href="#" data-act-click="export-all" data-format="csv">
-                                        <i class="bi bi-filetype-csv"></i> Export All (CSV)
+                                        <i class="bi bi-filetype-csv"></i> <span data-i18n="Export All (CSV)">Export All (CSV)</span>
                                     </a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="#" id="export-search-btn" data-act-click="export-search-results" style="display:none;">
-                                        <i class="bi bi-funnel"></i> Export Search Results
+                                        <i class="bi bi-funnel"></i> <span data-i18n="Export Search Results">Export Search Results</span>
                                     </a></li>
                                 </ul>
                             </div>
@@ -735,36 +735,36 @@
                     <div class="row g-2 mb-3">
                         <div class="col-md-5">
                             <select class="form-select" id="filter-category" data-act-change="search-memories">
-                                <option value="">All categories</option>
+                                <option value="" data-i18n="All categories">All categories</option>
                             </select>
                         </div>
                         <div class="col-md-5">
                             <select class="form-select" id="filter-project" data-act-change="search-memories">
-                                <option value="">All projects</option>
+                                <option value="" data-i18n="All projects">All projects</option>
                             </select>
                         </div>
                         <div class="col-md-2">
-                            <button class="btn btn-outline-secondary w-100" data-act-click="search-memories" title="Refresh list">
-                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            <button class="btn btn-outline-secondary w-100" data-act-click="search-memories" title="Refresh list" data-i18n-title="Refresh list">
+                                <i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span>
                             </button>
                         </div>
                     </div>
                     <!-- S9-DASH-07: learning-visibility filter pills -->
                     <div class="row g-2 mb-3">
                         <div class="col-12">
-                            <span class="text-muted small me-2">Learning lens:</span>
+                            <span class="text-muted small me-2" data-i18n="Learning lens:">Learning lens:</span>
                             <button type="button"
                                     class="btn btn-sm btn-outline-success mem-filter-pill"
                                     data-filter="high_reward"
                                     data-act-click="set-memory-filter" data-filter="high_reward"
-                                    title="Facts with reward ≥ 0.7 in last 30 days">
+                                    title="Facts with reward ≥ 0.7 in last 30 days" data-i18n-title="Facts with reward ≥ 0.7 in last 30 days" data-i18n="⭐ High-reward (30d)">
                                 ⭐ High-reward (30d)
                             </button>
                             <button type="button"
                                     class="btn btn-sm btn-outline-warning mem-filter-pill ms-2"
                                     data-filter="being_forgotten"
                                     data-act-click="set-memory-filter" data-filter="being_forgotten"
-                                    title="Archived or cold with no positive reward in 60 days">
+                                    title="Archived or cold with no positive reward in 60 days" data-i18n-title="Archived or cold with no positive reward in 60 days" data-i18n="🕯️ Being forgotten">
                                 🕯️ Being forgotten
                             </button>
                         </div>
@@ -772,18 +772,18 @@
                     <div id="memories-list" class="table-responsive">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading memories...</div>
+                            <div data-i18n="Loading memories...">Loading memories...</div>
                         </div>
                     </div>
                     <div id="memories-pagination"></div>
                 </div>
 
                 <div class="card p-3 mt-3">
-                    <h5 class="mb-3"><i class="bi bi-clock-history"></i> Memory creation timeline</h5>
+                    <h5 class="mb-3"><i class="bi bi-clock-history"></i> <span data-i18n="Memory creation timeline">Memory creation timeline</span></h5>
                     <div id="timeline-chart" class="timeline-chart">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading timeline...</div>
+                            <div data-i18n="Loading timeline...">Loading timeline...</div>
                         </div>
                     </div>
                 </div>
@@ -792,11 +792,11 @@
             <!-- Brain (v3.4.21 Living Brain Activation — unified Brain panel) -->
             <div class="tab-pane fade" id="brain-pane" role="tabpanel" aria-labelledby="brain-tab">
                 <div class="brain-header mb-3">
-                    <h3 class="mb-0"><i class="bi bi-lightbulb"></i> Brain</h3>
+                    <h3 class="mb-0"><i class="bi bi-lightbulb"></i> <span data-i18n="Brain">Brain</span></h3>
                 </div>
                 <div id="brain-content" aria-live="polite">
                     <div class="spinner-border text-primary" role="status" aria-label="Loading" data-i18n-aria-label="Loading"></div>
-                    <span class="text-muted ms-2">Loading Brain...</span>
+                    <span class="text-muted ms-2" data-i18n="Loading Brain...">Loading Brain...</span>
                 </div>
             </div>
 
@@ -812,7 +812,7 @@
                  keeps working without modification. -->
             <div class="tab-pane fade" id="health-pane">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="mb-0"><i class="bi bi-heart-pulse"></i> Health &amp; Operations</h3>
+                    <h3 class="mb-0"><i class="bi bi-heart-pulse"></i> <span data-i18n="Health &amp; Operations">Health &amp; Operations</span></h3>
                 </div>
 
                 <!-- Sub-nav: scroll-only. Health covers runtime/system
@@ -821,33 +821,33 @@
                      Operations pane. -->
                 <div class="card p-2 mb-3" id="health-subnav">
                     <div class="d-flex flex-wrap gap-1 small">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-daemon"><i class="bi bi-heart-pulse"></i> Daemon</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-events"><i class="bi bi-broadcast"></i> Events</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-agents"><i class="bi bi-robot"></i> Agents</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-ides"><i class="bi bi-plug"></i> IDEs</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-math"><i class="bi bi-calculator"></i> Math</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-daemon"><i class="bi bi-heart-pulse"></i> <span data-i18n="Daemon">Daemon</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-events"><i class="bi bi-broadcast"></i> <span data-i18n="Events">Events</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-agents"><i class="bi bi-robot"></i> <span data-i18n="Agents">Agents</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-ides"><i class="bi bi-plug"></i> <span data-i18n="IDEs">IDEs</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="health-section-math"><i class="bi bi-calculator"></i> <span data-i18n="Math">Math</span></button>
                     </div>
                 </div>
 
                 <!-- ===== SECTION: Daemon health ===== -->
                 <section id="health-section-daemon" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0"><i class="bi bi-heart-pulse"></i> Daemon health</h5>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-health-monitor"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                        <h5 class="mb-0"><i class="bi bi-heart-pulse"></i> <span data-i18n="Daemon health">Daemon health</span></h5>
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-health-monitor"><i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span></button>
                     </div>
                     <div id="health-overview"></div>
                     <div class="row g-3">
                         <div class="col-lg-8">
-                            <h6 class="mb-2"><i class="bi bi-cpu"></i> Worker Processes</h6>
+                            <h6 class="mb-2"><i class="bi bi-cpu"></i> <span data-i18n="Worker Processes">Worker Processes</span></h6>
                             <div id="health-processes">
                                 <div class="text-center py-3 text-muted">
                                     <div class="spinner-border spinner-border-sm"></div>
-                                    <div class="mt-1 small">Loading processes...</div>
+                                    <div class="mt-1 small" data-i18n="Loading processes...">Loading processes...</div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <h6 class="mb-2"><i class="bi bi-sliders"></i> Budget Rules</h6>
+                            <h6 class="mb-2"><i class="bi bi-sliders"></i> <span data-i18n="Budget Rules">Budget Rules</span></h6>
                             <div id="health-budget-rules">
                                 <div class="text-muted small" data-i18n="Loading...">Loading...</div>
                             </div>
@@ -859,34 +859,34 @@
                 <section id="health-section-events" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="mb-0"><i class="bi bi-broadcast"></i> Live event stream</h5>
-                            <small class="text-muted">Real-time memory operations as they happen</small>
+                            <h5 class="mb-0"><i class="bi bi-broadcast"></i> <span data-i18n="Live event stream">Live event stream</span></h5>
+                            <small class="text-muted" data-i18n="Real-time memory operations as they happen">Real-time memory operations as they happen</small>
                         </div>
                         <div>
-                            <span id="event-connection-status" class="badge bg-secondary me-2">Connecting...</span>
+                            <span id="event-connection-status" class="badge bg-secondary me-2"><span data-i18n="Connecting...">Connecting...</span></span>
                             <select class="form-select form-select-sm d-inline-block w-auto" id="event-type-filter" data-act-change="filter-events">
-                                <option value="">All events</option>
-                                <option value="memory.stored">Memory saved</option>
-                                <option value="memory.captured">Memory captured</option>
-                                <option value="memory.updated">Memory corrected</option>
-                                <option value="memory.deleted">Memory deleted</option>
+                                <option value="" data-i18n="All events">All events</option>
+                                <option value="memory.stored" data-i18n="Memory saved">Memory saved</option>
+                                <option value="memory.captured" data-i18n="Memory captured">Memory captured</option>
+                                <option value="memory.updated" data-i18n="Memory corrected">Memory corrected</option>
+                                <option value="memory.deleted" data-i18n="Memory deleted">Memory deleted</option>
                             </select>
                             <button class="btn btn-sm btn-outline-secondary ms-1" data-act-click="clear-event-stream">
-                                <i class="bi bi-trash"></i> Clear
+                                <i class="bi bi-trash"></i> <span data-i18n="Clear">Clear</span>
                             </button>
                         </div>
                     </div>
                     <div class="row g-2 mb-3" id="event-stats-row">
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-total">0</div><small class="text-muted">Total events</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-total">0</div><small class="text-muted" data-i18n="Total events">Total events</small></div></div>
                         <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-24h">0</div><small class="text-muted" data-i18n="Last 24h">Last 24h</small></div></div>
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-listeners">0</div><small class="text-muted">Listeners</small></div></div>
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-buffer">0</div><small class="text-muted">In buffer</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-listeners">0</div><small class="text-muted" data-i18n="Listeners">Listeners</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="event-stat-buffer">0</div><small class="text-muted" data-i18n="In buffer">In buffer</small></div></div>
                     </div>
                     <div id="event-stream" style="max-height: 400px; overflow-y: auto; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85rem; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: 8px; padding: 12px;">
                         <div class="text-muted text-center py-4">
                             <i class="bi bi-broadcast" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">Waiting for events...</p>
-                            <small>Events appear here in real-time as memories are created, updated, or deleted.</small>
+                            <p class="mt-2 mb-0" data-i18n="Waiting for events...">Waiting for events...</p>
+                            <small data-i18n="Events appear here in real-time as memories are created, updated, or deleted.">Events appear here in real-time as memories are created, updated, or deleted.</small>
                         </div>
                     </div>
                 </section>
@@ -895,21 +895,21 @@
                 <section id="health-section-agents" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="mb-0"><i class="bi bi-robot"></i> Connected agents</h5>
-                            <small class="text-muted">AI tools that interact with your memory</small>
+                            <h5 class="mb-0"><i class="bi bi-robot"></i> <span data-i18n="Connected agents">Connected agents</span></h5>
+                            <small class="text-muted" data-i18n="AI tools that interact with your memory">AI tools that interact with your memory</small>
                         </div>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-agents"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-agents"><i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span></button>
                     </div>
                     <div class="row g-2 mb-3" id="agent-stats-row">
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-total">0</div><small class="text-muted">Total agents</small></div></div>
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-active">0</div><small class="text-muted">Active (24h)</small></div></div>
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-writes">0</div><small class="text-muted">Total writes</small></div></div>
-                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-recalls">0</div><small class="text-muted">Total recalls</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-total">0</div><small class="text-muted" data-i18n="Total agents">Total agents</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-active">0</div><small class="text-muted" data-i18n="Active (24h)">Active (24h)</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-writes">0</div><small class="text-muted" data-i18n="Total writes">Total writes</small></div></div>
+                        <div class="col-md-3"><div class="border rounded p-2 text-center"><div class="fw-bold" id="agent-stat-recalls">0</div><small class="text-muted" data-i18n="Total recalls">Total recalls</small></div></div>
                     </div>
                     <div id="agents-list" class="table-responsive">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading agents...</div>
+                            <div data-i18n="Loading agents...">Loading agents...</div>
                         </div>
                     </div>
                 </section>
@@ -918,14 +918,14 @@
                 <section id="health-section-ides" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="mb-0"><i class="bi bi-plug"></i> IDE connections</h5>
-                            <small class="text-muted">Cursor / Antigravity / Copilot / Claude Code integration state</small>
+                            <h5 class="mb-0"><i class="bi bi-plug"></i> <span data-i18n="IDE connections">IDE connections</span></h5>
+                            <small class="text-muted" data-i18n="Cursor / Antigravity / Copilot / Claude Code integration state">Cursor / Antigravity / Copilot / Claude Code integration state</small>
                         </div>
-                        <button class="btn btn-sm btn-primary" id="ide-connect-all-btn"><i class="bi bi-link-45deg"></i> Connect all detected</button>
+                        <button class="btn btn-sm btn-primary" id="ide-connect-all-btn"><i class="bi bi-link-45deg"></i> <span data-i18n="Connect all detected">Connect all detected</span></button>
                     </div>
                     <div id="ide-list" class="table-responsive">
                         <table class="table table-sm">
-                            <thead><tr><th>IDE</th><th>Installed</th><th>Config path</th><th>Action</th></tr></thead>
+                            <thead><tr><th>IDE</th><th data-i18n="Installed">Installed</th><th data-i18n="Config path">Config path</th><th data-i18n="Action">Action</th></tr></thead>
                             <tbody id="ide-list-body"></tbody>
                         </table>
                     </div>
@@ -933,8 +933,8 @@
 
                 <!-- ===== SECTION: Math Health ===== -->
                 <section id="health-section-math" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
-                    <h5 class="mb-2"><i class="bi bi-calculator"></i> Mathematical layer health</h5>
-                    <p class="text-muted small mb-3">Status of mathematical scoring layers.</p>
+                    <h5 class="mb-2"><i class="bi bi-calculator"></i> <span data-i18n="Mathematical layer health">Mathematical layer health</span></h5>
+                    <p class="text-muted small mb-3" data-i18n="Status of mathematical scoring layers.">Status of mathematical scoring layers.</p>
                     <div class="row g-3" id="math-health-cards"></div>
                 </section>
             </div>
@@ -949,14 +949,14 @@
                  loadTrustDashboard, loadCompliance) keep working. -->
             <div class="tab-pane fade" id="operations-pane">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3 class="mb-0"><i class="bi bi-diagram-2"></i> Operations &amp; Governance</h3>
+                    <h3 class="mb-0"><i class="bi bi-diagram-2"></i> <span data-i18n="Operations &amp; Governance">Operations &amp; Governance</span></h3>
                 </div>
                 <div class="card p-2 mb-3" id="operations-subnav">
                     <div class="d-flex flex-wrap gap-1 small">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-ingestion"><i class="bi bi-cloud-download"></i> Ingestion</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-lifecycle"><i class="bi bi-hourglass-split"></i> Lifecycle</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-trust"><i class="bi bi-shield-check"></i> Trust</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-compliance"><i class="bi bi-shield-lock"></i> Compliance</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-ingestion"><i class="bi bi-cloud-download"></i> <span data-i18n="Ingestion">Ingestion</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-lifecycle"><i class="bi bi-hourglass-split"></i> <span data-i18n="Lifecycle">Lifecycle</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-trust"><i class="bi bi-shield-check"></i> <span data-i18n="Trust">Trust</span></button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="scroll-into" data-target="ops-section-compliance"><i class="bi bi-shield-lock"></i> <span data-i18n="Compliance">Compliance</span></button>
                     </div>
                 </div>
 
@@ -964,14 +964,14 @@
                 <section id="ops-section-ingestion" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
-                            <h5 class="mb-0"><i class="bi bi-cloud-download"></i> Ingestion status</h5>
-                            <small class="text-muted">Gmail, Calendar, Transcript adapters &mdash; all opt-in</small>
+                            <h5 class="mb-0"><i class="bi bi-cloud-download"></i> <span data-i18n="Ingestion status">Ingestion status</span></h5>
+                            <small class="text-muted" data-i18n="Gmail, Calendar, Transcript adapters — all opt-in">Gmail, Calendar, Transcript adapters &mdash; all opt-in</small>
                         </div>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-ingestion-status"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="load-ingestion-status"><i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span></button>
                     </div>
                     <div id="ingestion-overview"></div>
                     <div id="ingestion-adapters" class="mb-3"></div>
-                    <h6 class="mb-2"><i class="bi bi-journal-text"></i> Recent ingestion log</h6>
+                    <h6 class="mb-2"><i class="bi bi-journal-text"></i> <span data-i18n="Recent ingestion log">Recent ingestion log</span></h6>
                     <div id="ingestion-log">
                         <div class="text-center small text-muted py-3" data-i18n="Loading...">Loading...</div>
                     </div>
@@ -980,59 +980,59 @@
                 <!-- ===== SECTION: Lifecycle ===== -->
                 <section id="ops-section-lifecycle" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0"><i class="bi bi-hourglass-split text-warning"></i> Memory lifecycle</h5>
+                        <h5 class="mb-0"><i class="bi bi-hourglass-split text-warning"></i> <span data-i18n="Memory lifecycle">Memory lifecycle</span></h5>
                         <div>
                             <span class="badge bg-secondary me-2" id="lifecycle-profile-badge">default</span>
-                            <button class="btn btn-sm btn-outline-success" data-act-click="evaluate-tiers-now"><i class="bi bi-arrow-repeat"></i> Evaluate tiers</button>
-                            <button class="btn btn-sm btn-outline-info ms-1" data-act-click="compact-dry-run"><i class="bi bi-funnel"></i> Preview compaction</button>
-                            <button class="btn btn-sm btn-outline-warning ms-1" data-act-click="compact-execute"><i class="bi bi-lightning"></i> Compact now</button>
+                            <button class="btn btn-sm btn-outline-success" data-act-click="evaluate-tiers-now"><i class="bi bi-arrow-repeat"></i> <span data-i18n="Evaluate tiers">Evaluate tiers</span></button>
+                            <button class="btn btn-sm btn-outline-info ms-1" data-act-click="compact-dry-run"><i class="bi bi-funnel"></i> <span data-i18n="Preview compaction">Preview compaction</span></button>
+                            <button class="btn btn-sm btn-outline-warning ms-1" data-act-click="compact-execute"><i class="bi bi-lightning"></i> <span data-i18n="Compact now">Compact now</span></button>
                         </div>
                     </div>
                     <div class="row g-3 mb-3" id="lifecycle-states-row">
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-success fw-bold fs-4" id="lc-active-count">-</div><small class="text-muted">Active</small></div></div>
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-warning fw-bold fs-4" id="lc-warm-count">-</div><small class="text-muted">Warm</small></div></div>
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-info fw-bold fs-4" id="lc-cold-count">-</div><small class="text-muted">Cold</small></div></div>
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-secondary fw-bold fs-4" id="lc-archived-count">-</div><small class="text-muted">Archived</small></div></div>
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-danger fw-bold fs-4" id="lc-tombstoned-count">-</div><small class="text-muted">Tombstoned</small></div></div>
-                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="lc-total-count">-</div><small class="text-muted">Total</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-success fw-bold fs-4" id="lc-active-count">-</div><small class="text-muted" data-i18n="Active">Active</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-warning fw-bold fs-4" id="lc-warm-count">-</div><small class="text-muted" data-i18n="Warm">Warm</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-info fw-bold fs-4" id="lc-cold-count">-</div><small class="text-muted" data-i18n="Cold">Cold</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-secondary fw-bold fs-4" id="lc-archived-count">-</div><small class="text-muted" data-i18n="Archived">Archived</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="text-danger fw-bold fs-4" id="lc-tombstoned-count">-</div><small class="text-muted" data-i18n="Tombstoned">Tombstoned</small></div></div>
+                        <div class="col-md-2"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="lc-total-count">-</div><small class="text-muted" data-i18n="Total">Total</small></div></div>
                     </div>
-                    <h6 class="mb-2">State distribution</h6>
+                    <h6 class="mb-2" data-i18n="State distribution">State distribution</h6>
                     <div class="progress mb-3" style="height: 24px;" id="lifecycle-progress-bar"></div>
-                    <h6 class="mb-2">Average memory age by state</h6>
+                    <h6 class="mb-2" data-i18n="Average memory age by state">Average memory age by state</h6>
                     <div class="mb-3" id="lifecycle-age-content"><span class="text-muted" data-i18n="Loading...">Loading...</span></div>
-                    <h6 class="mb-2">Recent transitions</h6>
+                    <h6 class="mb-2" data-i18n="Recent transitions">Recent transitions</h6>
                     <div id="lifecycle-transitions-content"><span class="text-muted" data-i18n="Loading...">Loading...</span></div>
                     <div id="compaction-results" class="mt-3 d-none">
-                        <h6 id="compaction-results-title">Compaction preview</h6>
+                        <h6 id="compaction-results-title" data-i18n="Compaction preview">Compaction preview</h6>
                         <div id="compaction-results-content"></div>
                     </div>
                 </section>
 
                 <!-- ===== SECTION: Trust ===== -->
                 <section id="ops-section-trust" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
-                    <h5 class="mb-2"><i class="bi bi-shield-check"></i> Trust</h5>
-                    <p class="text-muted small mb-3">Bayesian trust scoring per agent and per fact.</p>
+                    <h5 class="mb-2"><i class="bi bi-shield-check"></i> <span data-i18n="Trust">Trust</span></h5>
+                    <p class="text-muted small mb-3" data-i18n="Bayesian trust scoring per agent and per fact.">Bayesian trust scoring per agent and per fact.</p>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="trust-agent-count">0</div><small class="text-muted">Total agents</small></div></div>
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="trust-avg-score">&mdash;</div><small class="text-muted">Avg trust score</small></div></div>
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4 text-danger" id="trust-burst-count">0</div><small class="text-muted">Burst alerts</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="trust-agent-count">0</div><small class="text-muted" data-i18n="Total agents">Total agents</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="trust-avg-score">&mdash;</div><small class="text-muted" data-i18n="Avg trust score">Avg trust score</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4 text-danger" id="trust-burst-count">0</div><small class="text-muted" data-i18n="Burst alerts">Burst alerts</small></div></div>
                     </div>
                     <div id="trust-overview" class="mb-3">
                         <div class="loading">
                             <div class="spinner-border spinner-border-sm"></div>
-                            <div class="small">Loading trust overview...</div>
+                            <div class="small" data-i18n="Loading trust overview...">Loading trust overview...</div>
                         </div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <label class="small text-muted mb-0">Sort</label>
+                            <label class="small text-muted mb-0" data-i18n="Sort">Sort</label>
                             <select class="form-select form-select-sm" id="trust-sort" style="width: auto;">
-                                <option value="score-desc" selected>Trust score (high \u2192 low)</option>
-                                <option value="score-asc">Trust score (low \u2192 high)</option>
-                                <option value="evidence-desc">Evidence count (high \u2192 low)</option>
-                                <option value="updated-desc">Last updated (recent first)</option>
+                                <option value="score-desc" selected data-i18n="Trust score (high \u2192 low)">Trust score (high \u2192 low)</option>
+                                <option value="score-asc" data-i18n="Trust score (low \u2192 high)">Trust score (low \u2192 high)</option>
+                                <option value="evidence-desc" data-i18n="Evidence count (high \u2192 low)">Evidence count (high \u2192 low)</option>
+                                <option value="updated-desc" data-i18n="Last updated (recent first)">Last updated (recent first)</option>
                             </select>
-                            <label class="small text-muted mb-0 ms-2">Show</label>
+                            <label class="small text-muted mb-0 ms-2" data-i18n="Show">Show</label>
                             <select class="form-select form-select-sm" id="trust-page-size" style="width: auto;">
                                 <option value="10">10</option>
                                 <option value="25" selected>25</option>
@@ -1044,17 +1044,17 @@
                     </div>
                     <div id="trust-agents-table" class="table-responsive">
                         <table class="table table-sm">
-                            <thead><tr><th>Agent/Fact</th><th data-i18n="Type">Type</th><th data-i18n="Trust score">Trust score</th><th data-i18n="Evidence">Evidence</th><th data-i18n="Status">Status</th></tr></thead>
+                            <thead><tr><th data-i18n="Agent/Fact">Agent/Fact</th><th data-i18n="Type">Type</th><th data-i18n="Trust score">Trust score</th><th data-i18n="Evidence">Evidence</th><th data-i18n="Status">Status</th></tr></thead>
                             <tbody id="trust-agents-body"></tbody>
                         </table>
                     </div>
-                    <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Trust pagination">
+                    <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Trust pagination" data-i18n-aria-label="Trust pagination">
                         <button class="btn btn-sm btn-outline-secondary" id="trust-prev-btn" type="button">
-                            <i class="bi bi-chevron-left"></i> Prev
+                            <i class="bi bi-chevron-left"></i> <span data-i18n="Prev">Prev</span>
                         </button>
-                        <span class="small text-muted" id="trust-page-detail">Page &mdash;</span>
+                        <span class="small text-muted" id="trust-page-detail"><span data-i18n="Page —">Page &mdash;</span></span>
                         <button class="btn btn-sm btn-outline-secondary" id="trust-next-btn" type="button">
-                            Next <i class="bi bi-chevron-right"></i>
+                            <span data-i18n="Next">Next</span> <i class="bi bi-chevron-right"></i>
                         </button>
                     </nav>
                 </section>
@@ -1062,38 +1062,38 @@
                 <!-- ===== SECTION: Compliance ===== -->
                 <section id="ops-section-compliance" class="card p-3 mb-3" style="scroll-margin-top: 80px;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="mb-0"><i class="bi bi-shield-lock text-success"></i> Compliance &amp; audit</h5>
+                        <h5 class="mb-0"><i class="bi bi-shield-lock text-success"></i> <span data-i18n="Compliance &amp; audit">Compliance &amp; audit</span></h5>
                         <span class="badge bg-secondary" id="compliance-profile-badge">default</span>
                     </div>
-                    <p class="text-muted small mb-3">Set retention policies and access controls. In Mode A nothing leaves your device, which is a control your compliance programme can rely on &mdash; it is not a compliance certification, and this product does not issue one.</p>
+                    <p class="text-muted small mb-3" data-i18n="Set retention policies and access controls. In Mode A nothing leaves your device, which is a control your compliance programme can rely on — it is not a compliance certification, and this product does not issue one.">Set retention policies and access controls. In Mode A nothing leaves your device, which is a control your compliance programme can rely on &mdash; it is not a compliance certification, and this product does not issue one.</p>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-audit-count">-</div><small class="text-muted">Audit events</small></div></div>
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-retention-count">-</div><small class="text-muted">Retention policies</small></div></div>
-                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-abac-count">-</div><small class="text-muted">Access policies</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-audit-count">-</div><small class="text-muted" data-i18n="Audit events">Audit events</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-retention-count">-</div><small class="text-muted" data-i18n="Retention policies">Retention policies</small></div></div>
+                        <div class="col-md-4"><div class="border rounded p-2 text-center"><div class="fw-bold fs-4" id="cp-abac-count">-</div><small class="text-muted" data-i18n="Access policies">Access policies</small></div></div>
                     </div>
-                    <h6 class="mb-2"><i class="bi bi-plus-circle"></i> Create retention policy</h6>
+                    <h6 class="mb-2"><i class="bi bi-plus-circle"></i> <span data-i18n="Create retention policy">Create retention policy</span></h6>
                     <div class="row g-2 mb-3">
-                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="cp-policy-name" placeholder="Policy name"></div>
-                        <div class="col-md-2"><input type="number" class="form-control form-control-sm" id="cp-retention-days" placeholder="Days" value="90"></div>
-                        <div class="col-md-2"><input type="text" class="form-control form-control-sm" id="cp-category" placeholder="Category (optional)"></div>
-                        <div class="col-md-2"><select class="form-select form-select-sm" id="cp-action"><option value="archive">Archive</option><option value="tombstone">Tombstone</option><option value="notify">Notify only</option></select></div>
-                        <div class="col-md-3"><button class="btn btn-sm btn-success w-100" data-act-click="create-retention-policy"><i class="bi bi-shield-plus"></i> Create policy</button></div>
+                        <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="cp-policy-name" placeholder="Policy name" data-i18n-placeholder="Policy name"></div>
+                        <div class="col-md-2"><input type="number" class="form-control form-control-sm" id="cp-retention-days" placeholder="Days" value="90" data-i18n-placeholder="Days"></div>
+                        <div class="col-md-2"><input type="text" class="form-control form-control-sm" id="cp-category" placeholder="Category (optional)" data-i18n-placeholder="Category (optional)"></div>
+                        <div class="col-md-2"><select class="form-select form-select-sm" id="cp-action"><option value="archive" data-i18n="Archive">Archive</option><option value="tombstone" data-i18n="Tombstone">Tombstone</option><option value="notify" data-i18n="Notify only">Notify only</option></select></div>
+                        <div class="col-md-3"><button class="btn btn-sm btn-success w-100" data-act-click="create-retention-policy"><i class="bi bi-shield-plus"></i> <span data-i18n="Create policy">Create policy</span></button></div>
                     </div>
-                    <h6 class="mb-2">Active retention policies</h6>
+                    <h6 class="mb-2" data-i18n="Active retention policies">Active retention policies</h6>
                     <div class="mb-3" id="compliance-policies-content"><span class="text-muted" data-i18n="Loading...">Loading...</span></div>
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="d-flex align-items-center gap-2">
-                            <h6 class="mb-0">Audit trail</h6>
+                            <h6 class="mb-0" data-i18n="Audit trail">Audit trail</h6>
                             <span id="cp-chain-integrity"></span>
                         </div>
                         <select class="form-select form-select-sm" id="cp-audit-filter" style="width: auto;" data-act-change="load-compliance">
-                            <option value="">All events</option>
-                            <option value="recall">Recall</option>
-                            <option value="remember">Remember</option>
-                            <option value="delete">Delete</option>
-                            <option value="lifecycle_transition">Lifecycle</option>
-                            <option value="access_denied">Access denied</option>
-                            <option value="retention_enforced">Retention</option>
+                            <option value="" data-i18n="All events">All events</option>
+                            <option value="recall" data-i18n="Recall">Recall</option>
+                            <option value="remember" data-i18n="Remember">Remember</option>
+                            <option value="delete" data-i18n="Delete">Delete</option>
+                            <option value="lifecycle_transition" data-i18n="Lifecycle">Lifecycle</option>
+                            <option value="access_denied" data-i18n="Access denied">Access denied</option>
+                            <option value="retention_enforced" data-i18n="Retention">Retention</option>
                         </select>
                     </div>
                     <div id="compliance-audit-content"><span class="text-muted" data-i18n="Loading...">Loading...</span></div>
@@ -1110,16 +1110,16 @@
             <div class="tab-pane fade" id="skills-pane">
                 <div class="ng-content-header">
                     <div>
-                        <div class="ng-content-title"><i class="bi bi-lightning-charge"></i> Skill Evolution</div>
-                        <div class="ng-content-subtitle">Track skill performance, evolution history, and health status</div>
+                        <div class="ng-content-title"><i class="bi bi-lightning-charge"></i> <span data-i18n="Skill Evolution">Skill Evolution</span></div>
+                        <div class="ng-content-subtitle" data-i18n="Track skill performance, evolution history, and health status">Track skill performance, evolution history, and health status</div>
                     </div>
-                    <button class="ng-btn" data-act-click="load-skill-evolution"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    <button class="ng-btn" data-act-click="load-skill-evolution"><i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span></button>
                 </div>
                 <div id="skills-overview-cards"></div>
                 <div id="skills-list" style="margin-top:24px">
                     <div class="text-center" style="padding:24px;color:var(--ng-text-tertiary)">
                         <div class="spinner-border" style="color:var(--ng-accent)"></div>
-                        <div style="margin-top:8px">Loading skill performance data...</div>
+                        <div style="margin-top:8px" data-i18n="Loading skill performance data...">Loading skill performance data...</div>
                     </div>
                 </div>
                 <div id="skill-lineage-container" class="mt-3"></div>
@@ -1138,25 +1138,25 @@
             <div class="tab-pane fade" id="mesh-pane">
                 <div class="ng-content-header">
                     <div>
-                        <div class="ng-content-title"><i class="bi bi-share"></i> Mesh Peers</div>
-                        <div class="ng-content-subtitle">P2P agent communication network — real-time status</div>
+                        <div class="ng-content-title"><i class="bi bi-share"></i> <span data-i18n="Mesh Peers">Mesh Peers</span></div>
+                        <div class="ng-content-subtitle" data-i18n="P2P agent communication network — real-time status">P2P agent communication network — real-time status</div>
                     </div>
-                    <button class="ng-btn" data-act-click="load-mesh-peers"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                    <button class="ng-btn" data-act-click="load-mesh-peers"><i class="bi bi-arrow-clockwise"></i> <span data-i18n="Refresh">Refresh</span></button>
                 </div>
                 <div id="mesh-status-cards"></div>
                 <div style="margin-top:24px">
-                    <h6 style="margin-bottom:16px"><i class="bi bi-people"></i> Connected Peers</h6>
+                    <h6 style="margin-bottom:16px"><i class="bi bi-people"></i> <span data-i18n="Connected Peers">Connected Peers</span></h6>
                     <div id="mesh-peers-list">
                         <div class="text-center" style="padding:24px;color:var(--ng-text-tertiary)">
                             <div class="spinner-border" style="color:var(--ng-accent)"></div>
-                            <div style="margin-top:8px">Connecting to mesh broker...</div>
+                            <div style="margin-top:8px" data-i18n="Connecting to mesh broker...">Connecting to mesh broker...</div>
                         </div>
                     </div>
                 </div>
                 <div class="row g-4" style="margin-top:16px">
                     <div class="col-lg-6">
                         <div class="ng-glass" style="padding:20px">
-                            <h6 style="margin-bottom:12px"><i class="bi bi-broadcast"></i> Recent Events</h6>
+                            <h6 style="margin-bottom:12px"><i class="bi bi-broadcast"></i> <span data-i18n="Recent Events">Recent Events</span></h6>
                             <div id="mesh-events-list">
                                 <div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem" data-i18n="Loading...">Loading...</div>
                             </div>
@@ -1164,7 +1164,7 @@
                     </div>
                     <div class="col-lg-6">
                         <div class="ng-glass" style="padding:20px">
-                            <h6 style="margin-bottom:12px"><i class="bi bi-database"></i> Shared State</h6>
+                            <h6 style="margin-bottom:12px"><i class="bi bi-database"></i> <span data-i18n="Shared State">Shared State</span></h6>
                             <div id="mesh-state-list">
                                 <div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem" data-i18n="Loading...">Loading...</div>
                             </div>
@@ -1179,70 +1179,70 @@
                 <!-- V3 Configuration -->
                 <div class="card mb-3">
                     <div class="card-header bg-primary text-white">
-                        <h6 class="mb-0"><i class="bi bi-gear-wide-connected"></i> Configuration</h6>
+                        <h6 class="mb-0"><i class="bi bi-gear-wide-connected"></i> <span data-i18n="Configuration">Configuration</span></h6>
                     </div>
                     <div class="card-body">
                         <!-- Current Mode Banner -->
                         <div id="settings-current-banner" class="alert alert-info mb-3">
                             <div class="d-flex justify-content-between align-items-center">
-                                <span>Active: <strong id="settings-current-mode">Loading...</strong></span>
+                                <span><span data-i18n="Active:">Active:</span> <strong id="settings-current-mode" data-i18n="Loading...">Loading...</strong></span>
                                 <span id="settings-current-detail" class="small"></span>
                             </div>
                         </div>
 
                         <!-- Step 1: Mode -->
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Step 1: Operating Mode</label>
+                            <label class="form-label fw-bold" data-i18n="Step 1: Operating Mode">Step 1: Operating Mode</label>
                             <div class="btn-group w-100" role="group">
                                 <input type="radio" class="btn-check" name="settings-mode-radio" id="mode-a-radio" value="a" checked>
                                 <label class="btn btn-outline-success" for="mode-a-radio">
-                                    <strong>Mode A</strong><br><small id="mode-a-card-note">Zero Cloud</small>
+                                    <strong data-i18n="Mode A">Mode A</strong><br><small id="mode-a-card-note" data-i18n="Zero Cloud">Zero Cloud</small>
                                 </label>
                                 <input type="radio" class="btn-check" name="settings-mode-radio" id="mode-b-radio" value="b">
                                 <label class="btn btn-outline-info" for="mode-b-radio">
-                                    <strong>Mode B</strong><br><small>Local Model (Ollama default)</small>
+                                    <strong data-i18n="Mode B">Mode B</strong><br><small data-i18n="Local Model (Ollama default)">Local Model (Ollama default)</small>
                                 </label>
                                 <input type="radio" class="btn-check" name="settings-mode-radio" id="mode-c-radio" value="c">
                                 <label class="btn btn-outline-warning" for="mode-c-radio">
-                                    <strong>Mode C</strong><br><small>Your Endpoint or Cloud</small>
+                                    <strong data-i18n="Mode C">Mode C</strong><br><small data-i18n="Your Endpoint or Cloud">Your Endpoint or Cloud</small>
                                 </label>
                             </div>
                         </div>
 
                         <!-- Step 2: Provider Config (Mode B/C only) -->
                         <div id="settings-provider-panel" style="display:none;" class="card p-3 mb-3 border-primary">
-                            <h6 class="mb-2">Step 2: LLM Configuration</h6>
+                            <h6 class="mb-2" data-i18n="Step 2: LLM Configuration">Step 2: LLM Configuration</h6>
 
                             <!-- Provider select -->
                             <div class="row mb-2">
                                 <div class="col-md-4">
                                     <label class="form-label small fw-bold" data-i18n="Provider">Provider</label>
                                     <select id="settings-provider" class="form-select form-select-sm">
-                                        <option value="">-- Select --</option>
-                                        <option value="ollama">Ollama (Local)</option>
+                                        <option value="" data-i18n="-- Select --">-- Select --</option>
+                                        <option value="ollama" data-i18n="Ollama (Local)">Ollama (Local)</option>
                                         <option value="openrouter">OpenRouter</option>
                                         <option value="openai">OpenAI</option>
                                         <option value="anthropic">Anthropic</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small fw-bold">Model <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold"><span data-i18n="Model">Model</span> <span class="text-danger">*</span></label>
                                     <select id="settings-model" class="form-select form-select-sm">
-                                        <option value="">Select provider first</option>
+                                        <option value="" data-i18n="Select provider first">Select provider first</option>
                                     </select>
                                     <small id="settings-model-hint" class="text-muted"></small>
                                 </div>
                                 <div class="col-md-4" id="settings-key-col" style="display:none;">
-                                    <label class="form-label small fw-bold">API Key <span class="text-danger">*</span></label>
-                                    <input type="password" id="settings-api-key" class="form-control form-control-sm" placeholder="sk-... or your key">
-                                    <small class="text-muted">Saved locally in ~/.superlocalmemory/</small>
+                                    <label class="form-label small fw-bold"><span data-i18n="API Key">API Key</span> <span class="text-danger">*</span></label>
+                                    <input type="password" id="settings-api-key" class="form-control form-control-sm" placeholder="sk-... or your key" data-i18n-placeholder="sk-... or your key">
+                                    <small class="text-muted" data-i18n="Saved locally in ~/.superlocalmemory/">Saved locally in ~/.superlocalmemory/</small>
                                 </div>
                             </div>
 
                             <!-- Endpoint (advanced) -->
                             <div class="row mb-2" id="settings-endpoint-row" style="display:none;">
                                 <div class="col-md-8">
-                                    <label class="form-label small">API Endpoint (advanced)</label>
+                                    <label class="form-label small" data-i18n="API Endpoint (advanced)">API Endpoint (advanced)</label>
                                     <input type="text" id="settings-endpoint" class="form-control form-control-sm" placeholder="https://...">
                                 </div>
                             </div>
@@ -1250,7 +1250,7 @@
                             <!-- Connection test -->
                             <div>
                                 <button class="btn btn-sm btn-outline-primary" id="settings-test-btn">
-                                    <i class="bi bi-lightning"></i> Test Connection
+                                    <i class="bi bi-lightning"></i> <span data-i18n="Test Connection">Test Connection</span>
                                 </button>
                                 <span id="settings-test-result" class="ms-2 small"></span>
                             </div>
@@ -1258,78 +1258,78 @@
 
                         <!-- Step 3: Embedding Configuration (V3.4.24) -->
                         <div class="mt-3 pt-3 border-top" id="settings-embedding-panel">
-                            <h6 class="text-muted"><i class="bi bi-cpu"></i> Step 3: Embedding Model</h6>
-                            <p class="small text-muted mb-2">
+                            <h6 class="text-muted"><i class="bi bi-cpu"></i> <span data-i18n="Step 3: Embedding Model">Step 3: Embedding Model</span></h6>
+                            <p class="small text-muted mb-2" data-i18n="Controls how text is converted to vectors for semantic search. Default: local model (768d). Custom: any OpenAI-compatible endpoint.">
                                 Controls how text is converted to vectors for semantic search.
                                 Default: local model (768d). Custom: any OpenAI-compatible endpoint.
                             </p>
                             <div class="row g-2 mb-2">
                                 <div class="col-md-4">
-                                    <label class="form-label small">Embedding Provider</label>
+                                    <label class="form-label small" data-i18n="Embedding Provider">Embedding Provider</label>
                                     <select class="form-select form-select-sm" id="settings-emb-provider">
-                                        <option value="default">Default (Local Model)</option>
-                                        <option value="openai">Custom Endpoint (OpenAI-compatible)</option>
+                                        <option value="default" data-i18n="Default (Local Model)">Default (Local Model)</option>
+                                        <option value="openai" data-i18n="Custom Endpoint (OpenAI-compatible)">Custom Endpoint (OpenAI-compatible)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4" id="settings-emb-model-col" style="display:none;">
                                     <label class="form-label small" data-i18n="Model Name">Model Name</label>
-                                    <input type="text" id="settings-emb-model" class="form-control form-control-sm" placeholder="e.g. Qwen3-Embedding">
+                                    <input type="text" id="settings-emb-model" class="form-control form-control-sm" placeholder="e.g. Qwen3-Embedding" data-i18n-placeholder="e.g. Qwen3-Embedding">
                                 </div>
                                 <div class="col-md-4" id="settings-emb-dim-col" style="display:none;">
-                                    <label class="form-label small">Dimension</label>
+                                    <label class="form-label small" data-i18n="Dimension">Dimension</label>
                                     <input type="number" id="settings-emb-dimension" class="form-control form-control-sm" placeholder="e.g. 1024" min="64" max="8192">
                                 </div>
                             </div>
                             <div class="row g-2 mb-2" id="settings-emb-endpoint-row" style="display:none;">
                                 <div class="col-md-8">
-                                    <label class="form-label small">Embedding Endpoint</label>
+                                    <label class="form-label small" data-i18n="Embedding Endpoint">Embedding Endpoint</label>
                                     <input type="text" id="settings-emb-endpoint" class="form-control form-control-sm" placeholder="http://localhost:8045/v1/embeddings">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small">API Key (optional)</label>
+                                    <label class="form-label small" data-i18n="API Key (optional)">API Key (optional)</label>
                                     <input type="password" id="settings-emb-key" class="form-control form-control-sm" placeholder="not-needed">
                                 </div>
                             </div>
                             <div id="settings-emb-locality-note" class="small text-warning mb-2" style="display:none;">
-                                If this endpoint is not on this computer or your local network, your
-                                memory text leaves this computer every time a memory is saved or recalled.
+                                <span data-i18n="If this endpoint is not on this computer or your local network, your memory text leaves this computer every time a memory is saved or recalled.">If this endpoint is not on this computer or your local network, your
+                                memory text leaves this computer every time a memory is saved or recalled.</span>
                             </div>
                             <div id="settings-emb-test-row" style="display:none;">
                                 <button class="btn btn-sm btn-outline-info" id="settings-emb-test-btn">
-                                    <i class="bi bi-lightning"></i> Test Embedding
+                                    <i class="bi bi-lightning"></i> <span data-i18n="Test Embedding">Test Embedding</span>
                                 </button>
                                 <span id="settings-emb-test-result" class="ms-2 small"></span>
                             </div>
                         <div id="settings-emb-info" class="small text-muted mt-1">
-                                Using local <strong>nomic-embed-text-v1.5</strong> (768d)
+                                <span data-i18n="Using local">Using local</span> <strong>nomic-embed-text-v1.5</strong> (768d)
                             </div>
                         </div>
 
                         <!-- Step 4: Scope defaults (shared/global remain opt-in) -->
                         <div class="mt-3 pt-3 border-top" id="settings-scope-panel">
-                            <h6 class="text-muted"><i class="bi bi-shield-lock"></i> Step 4: Memory Visibility</h6>
-                            <p class="small text-muted mb-2">
+                            <h6 class="text-muted"><i class="bi bi-shield-lock"></i> <span data-i18n="Step 4: Memory Visibility">Step 4: Memory Visibility</span></h6>
+                            <p class="small text-muted mb-2" data-i18n="Personal-only is the privacy-safe default. Enable broader visibility deliberately.">
                                 Personal-only is the privacy-safe default. Enable broader visibility deliberately.
                             </p>
                             <div class="row g-2 align-items-end">
                                 <div class="col-md-4">
                                     <label class="form-label small" for="settings-default-scope" data-i18n="Default write scope">Default write scope</label>
                                     <select class="form-select form-select-sm" id="settings-default-scope">
-                                        <option value="personal">Personal (recommended)</option>
-                                        <option value="shared">Shared</option>
-                                        <option value="global">Global</option>
+                                        <option value="personal" data-i18n="Personal (recommended)">Personal (recommended)</option>
+                                        <option value="shared" data-i18n="Shared">Shared</option>
+                                        <option value="global" data-i18n="Global">Global</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="settings-recall-shared">
-                                        <label class="form-check-label small" for="settings-recall-shared">Include shared memories by default</label>
+                                        <label class="form-check-label small" for="settings-recall-shared" data-i18n="Include shared memories by default">Include shared memories by default</label>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" id="settings-recall-global">
-                                        <label class="form-check-label small" for="settings-recall-global">Include global memories by default</label>
+                                        <label class="form-check-label small" for="settings-recall-global" data-i18n="Include global memories by default">Include global memories by default</label>
                                     </div>
                                 </div>
                             </div>
@@ -1339,7 +1339,7 @@
                         <!-- Save button -->
                         <div class="mt-3">
                             <button class="btn btn-primary" id="settings-save-all">
-                                <i class="bi bi-check-circle"></i> Save Configuration
+                                <i class="bi bi-check-circle"></i> <span data-i18n="Save Configuration">Save Configuration</span>
                             </button>
                             <span id="settings-save-status" class="ms-2" style="display:none;"></span>
                         </div>
@@ -1373,15 +1373,15 @@
                             </div>
                         </div>
                         <hr>
-                        <h6>Migration &amp; Database</h6>
+                        <h6 data-i18n="Migration &amp; Database">Migration &amp; Database</h6>
                         <div class="row">
                             <div class="col-md-6">
-                                <p class="small text-muted">Database: <strong id="settings-db-path">~/.superlocalmemory/memory.db</strong></p>
-                                <p class="small text-muted">Backup: <span id="settings-backup-status">Check with <code>slm migrate --rollback</code></span></p>
+                                <p class="small text-muted"><span data-i18n="Database:">Database:</span> <strong id="settings-db-path">~/.superlocalmemory/memory.db</strong></p>
+                                <p class="small text-muted"><span data-i18n="Backup:">Backup:</span> <span id="settings-backup-status"><span data-i18n="Check with">Check with</span> <code>slm migrate --rollback</code></span></p>
                             </div>
                             <div class="col-md-6">
-                                <p class="small text-muted">Version: <strong id="settings-version">...</strong></p>
-                                <p class="small text-muted">Engine: <strong class="text-success">Active</strong></p>
+                                <p class="small text-muted"><span data-i18n="Version:">Version:</span> <strong id="settings-version">...</strong></p>
+                                <p class="small text-muted"><span data-i18n="Engine:">Engine:</span> <strong class="text-success" data-i18n="Active">Active</strong></p>
                             </div>
                         </div>
                     </div>
@@ -1389,22 +1389,22 @@
 
                 <!-- Profile Management -->
                 <div class="card p-3 mb-3">
-                    <h5 class="mb-3"><i class="bi bi-people"></i> Profile Management</h5>
+                    <h5 class="mb-3"><i class="bi bi-people"></i> <span data-i18n="Profile Management">Profile Management</span></h5>
                     <div class="row g-3 align-items-end mb-3">
                         <div class="col-md-5">
-                            <label class="form-label">Create New Profile</label>
-                            <input type="text" class="form-control" id="new-profile-name" placeholder="e.g. work, personal, project-x" maxlength="32">
+                            <label class="form-label" data-i18n="Create New Profile">Create New Profile</label>
+                            <input type="text" class="form-control" id="new-profile-name" placeholder="e.g. work, personal, project-x" maxlength="32" data-i18n-placeholder="e.g. work, personal, project-x">
                         </div>
                         <div class="col-md-3">
                             <button class="btn btn-primary w-100" data-act-click="create-profile">
-                                <i class="bi bi-plus-circle"></i> Create Profile
+                                <i class="bi bi-plus-circle"></i> <span data-i18n="Create Profile">Create Profile</span>
                             </button>
                         </div>
                     </div>
                     <div id="profiles-table" class="table-responsive">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading profiles...</div>
+                            <div data-i18n="Loading profiles...">Loading profiles...</div>
                         </div>
                     </div>
                 </div>
@@ -1413,11 +1413,11 @@
                     <!-- Backup Status -->
                     <div class="col-lg-6 mb-3">
                         <div class="card p-3">
-                            <h5 class="mb-3"><i class="bi bi-shield-check"></i> Auto-Backup</h5>
+                            <h5 class="mb-3"><i class="bi bi-shield-check"></i> <span data-i18n="Auto-Backup">Auto-Backup</span></h5>
                             <div id="backup-status">
                                 <div class="loading">
                                     <div class="spinner-border text-primary" role="status"></div>
-                                    <div>Loading backup status...</div>
+                                    <div data-i18n="Loading backup status...">Loading backup status...</div>
                                 </div>
                             </div>
                         </div>
@@ -1425,28 +1425,28 @@
                     <!-- Backup Configuration -->
                     <div class="col-lg-6 mb-3">
                         <div class="card p-3">
-                            <h5 class="mb-3"><i class="bi bi-sliders"></i> Backup Configuration</h5>
+                            <h5 class="mb-3"><i class="bi bi-sliders"></i> <span data-i18n="Backup Configuration">Backup Configuration</span></h5>
                             <div class="mb-3">
-                                <label class="form-label">Backup Interval</label>
+                                <label class="form-label" data-i18n="Backup Interval">Backup Interval</label>
                                 <select class="form-select" id="backup-interval">
-                                    <option value="24">Daily (every 24 hours)</option>
-                                    <option value="168" selected>Weekly (every 7 days)</option>
+                                    <option value="24" data-i18n="Daily (every 24 hours)">Daily (every 24 hours)</option>
+                                    <option value="168" selected data-i18n="Weekly (every 7 days)">Weekly (every 7 days)</option>
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Max Backups to Keep</label>
+                                <label class="form-label" data-i18n="Max Backups to Keep">Max Backups to Keep</label>
                                 <input type="number" class="form-control" id="backup-max" value="10" min="1" max="100">
                             </div>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" id="backup-enabled" checked>
-                                <label class="form-check-label" for="backup-enabled">Auto-backup enabled</label>
+                                <label class="form-check-label" for="backup-enabled" data-i18n="Auto-backup enabled">Auto-backup enabled</label>
                             </div>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-primary" data-act-click="save-backup-config">
-                                    <i class="bi bi-save"></i> Save Settings
+                                    <i class="bi bi-save"></i> <span data-i18n="Save Settings">Save Settings</span>
                                 </button>
                                 <button class="btn btn-outline-success" data-act-click="create-backup-now">
-                                    <i class="bi bi-download"></i> Backup Now
+                                    <i class="bi bi-download"></i> <span data-i18n="Backup Now">Backup Now</span>
                                 </button>
                             </div>
                         </div>
@@ -1454,55 +1454,55 @@
                 </div>
                 <!-- Cloud Backup (v3.4.10 "Fortress") -->
                 <div class="card p-3 mb-3">
-                    <h5 class="mb-3"><i class="bi bi-cloud-arrow-up"></i> Cloud Backup</h5>
-                    <p class="text-muted small mb-2">
+                    <h5 class="mb-3"><i class="bi bi-cloud-arrow-up"></i> <span data-i18n="Cloud Backup">Cloud Backup</span></h5>
+                    <p class="text-muted small mb-2" data-i18n="Sync your memory backups to Google Drive or GitHub. Credentials are stored securely in your OS keychain.">
                         Sync your memory backups to Google Drive or GitHub. Credentials are stored securely in your OS keychain.
                     </p>
                     <div id="cloud-destinations" class="mb-3">
-                        <div class="text-muted small">Loading cloud destinations...</div>
+                        <div class="text-muted small" data-i18n="Loading cloud destinations...">Loading cloud destinations...</div>
                     </div>
                     <div class="d-flex gap-2 flex-wrap">
                         <button class="btn btn-outline-primary btn-sm" data-act-click="connect-google-drive">
-                            <i class="bi bi-google"></i> Connect Google Drive
+                            <i class="bi bi-google"></i> <span data-i18n="Connect Google Drive">Connect Google Drive</span>
                         </button>
                         <button class="btn btn-outline-dark btn-sm" data-act-click="connect-git-hub">
-                            <i class="bi bi-github"></i> Connect GitHub
+                            <i class="bi bi-github"></i> <span data-i18n="Connect GitHub">Connect GitHub</span>
                         </button>
                         <button class="btn btn-outline-success btn-sm" data-act-click="sync-cloud-now">
-                            <i class="bi bi-cloud-upload"></i> Sync Now
+                            <i class="bi bi-cloud-upload"></i> <span data-i18n="Sync Now">Sync Now</span>
                         </button>
                         <button class="btn btn-outline-info btn-sm" data-act-click="export-backup">
-                            <i class="bi bi-file-earmark-zip"></i> Export Backup
+                            <i class="bi bi-file-earmark-zip"></i> <span data-i18n="Export Backup">Export Backup</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Learning Data Management (v2.7.4) -->
                 <div class="card p-3 mb-3">
-                    <h5 class="mb-3"><i class="bi bi-brain"></i> Learning Data</h5>
+                    <h5 class="mb-3"><i class="bi bi-brain"></i> <span data-i18n="Learning Data">Learning Data</span></h5>
                     <p class="text-muted small mb-3">
-                        SuperLocalMemory learns from your usage patterns to improve recall results.
-                        All learning data is stored locally in <code>~/.claude-memory/learning.db</code>.
+                        <span data-i18n="SuperLocalMemory learns from your usage patterns to improve recall results. All learning data is stored locally in">SuperLocalMemory learns from your usage patterns to improve recall results.
+                        All learning data is stored locally in</span> <code>~/.claude-memory/learning.db</code>.
                     </p>
                     <div id="learning-data-stats" class="mb-3"></div>
                     <div class="d-flex gap-2">
                         <button class="btn btn-outline-danger" data-act-click="reset-learning-data">
-                            <i class="bi bi-arrow-counterclockwise"></i> Reset Learning Data
+                            <i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="Reset Learning Data">Reset Learning Data</span>
                         </button>
                         <button class="btn btn-outline-info" data-act-click="backup-learning-db">
-                            <i class="bi bi-download"></i> Backup Learning DB
+                            <i class="bi bi-download"></i> <span data-i18n="Backup Learning DB">Backup Learning DB</span>
                         </button>
                     </div>
-                    <small class="text-muted mt-2 d-block">Reset clears all learned preferences, feedback signals, and patterns. Your memories are preserved.</small>
+                    <small class="text-muted mt-2 d-block" data-i18n="Reset clears all learned preferences, feedback signals, and patterns. Your memories are preserved.">Reset clears all learned preferences, feedback signals, and patterns. Your memories are preserved.</small>
                 </div>
 
                 <!-- Backup History -->
                 <div class="card p-3">
-                    <h5 class="mb-3"><i class="bi bi-clock-history"></i> Backup History</h5>
+                    <h5 class="mb-3"><i class="bi bi-clock-history"></i> <span data-i18n="Backup History">Backup History</span></h5>
                     <div id="backup-list" class="table-responsive">
                         <div class="loading">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <div>Loading backups...</div>
+                            <div data-i18n="Loading backups...">Loading backups...</div>
                         </div>
                     </div>
                 </div>
@@ -1512,67 +1512,67 @@
             <div class="tab-pane fade" id="optimize-pane">
                 <div class="card mb-3">
                     <div class="card-header bg-success text-white">
-                        <h6 class="mb-0"><i class="bi bi-speedometer"></i> Optimize Module</h6>
+                        <h6 class="mb-0"><i class="bi bi-speedometer"></i> <span data-i18n="Optimize Module">Optimize Module</span></h6>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-6" id="optimize-config-card">
-                                <h6>Controls</h6>
+                                <h6 data-i18n="Controls">Controls</h6>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-enabled">
-                                    <label class="form-check-label" for="opt-enabled">Optimize Enabled</label>
+                                    <label class="form-check-label" for="opt-enabled" data-i18n="Optimize Enabled">Optimize Enabled</label>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-proxy-enabled">
                                     <label class="form-check-label" for="opt-proxy-enabled">
-                                        Proxy Enabled
-                                        <span class="text-muted small ms-1">(restart required)</span>
+                                        <span data-i18n="Proxy Enabled">Proxy Enabled</span>
+                                        <span class="text-muted small ms-1" data-i18n="(restart required)">(restart required)</span>
                                     </label>
                                 </div>
                                 <div id="opt-restart-notice" class="alert alert-warning py-1 px-2 small mb-2 d-none">
-                                    Proxy setting changed. Run <code>slm restart</code> to apply.
+                                    <span data-i18n="Proxy setting changed. Run">Proxy setting changed. Run</span> <code>slm restart</code> <span data-i18n="to apply.">to apply.</span>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-cache-enabled">
-                                    <label class="form-check-label" for="opt-cache-enabled">Cache Enabled</label>
+                                    <label class="form-check-label" for="opt-cache-enabled" data-i18n="Cache Enabled">Cache Enabled</label>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-semantic-enabled">
-                                    <label class="form-check-label" for="opt-semantic-enabled">Semantic Cache</label>
+                                    <label class="form-check-label" for="opt-semantic-enabled" data-i18n="Semantic Cache">Semantic Cache</label>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-compress-enabled">
-                                    <label class="form-check-label" for="opt-compress-enabled">Compression</label>
+                                    <label class="form-check-label" for="opt-compress-enabled" data-i18n="Compression">Compression</label>
                                 </div>
                                 <div class="mb-2">
-                                    <label for="opt-compress-mode" class="form-label">Compression Mode</label>
+                                    <label for="opt-compress-mode" class="form-label" data-i18n="Compression Mode">Compression Mode</label>
                                     <select class="form-select form-select-sm" id="opt-compress-mode">
-                                        <option value="safe">Safe (lossless)</option>
-                                        <option value="aggressive">Aggressive (LLMLingua-2, prose only)</option>
+                                        <option value="safe" data-i18n="Safe (lossless)">Safe (lossless)</option>
+                                        <option value="aggressive" data-i18n="Aggressive (LLMLingua-2, prose only)">Aggressive (LLMLingua-2, prose only)</option>
                                     </select>
                                 </div>
                                 <div class="form-check form-switch mb-2">
                                     <input class="form-check-input" type="checkbox" id="opt-compress-prose">
-                                    <label class="form-check-label" for="opt-compress-prose">Prose Compression</label>
+                                    <label class="form-check-label" for="opt-compress-prose" data-i18n="Prose Compression">Prose Compression</label>
                                 </div>
                             </div>
                             <div class="col-md-6" id="optimize-savings-card">
-                                <h6>Savings</h6>
+                                <h6 data-i18n="Savings">Savings</h6>
                                 <table class="table table-sm">
-                                    <tr><td>Tokens Saved</td><td id="opt-tokens-saved">-</td></tr>
-                                    <tr><td>USD Saved</td><td id="opt-usd-saved">-</td></tr>
-                                    <tr><td>INR Saved</td><td id="opt-inr-saved">-</td></tr>
-                                    <tr><td>Hit Rate</td><td id="opt-hit-rate">-</td></tr>
-                                    <tr><td>Cache Entries</td><td id="opt-cache-entries">-</td></tr>
-                                    <tr><td>Cache Size</td><td id="opt-cache-size">-</td></tr>
-                                    <tr><td>Compression Ratio</td><td id="opt-compression-ratio">-</td></tr>
-                                    <tr><td>Pricing Date</td><td id="opt-pricing-date">-</td></tr>
+                                    <tr><td data-i18n="Tokens Saved">Tokens Saved</td><td id="opt-tokens-saved">-</td></tr>
+                                    <tr><td data-i18n="USD Saved">USD Saved</td><td id="opt-usd-saved">-</td></tr>
+                                    <tr><td data-i18n="INR Saved">INR Saved</td><td id="opt-inr-saved">-</td></tr>
+                                    <tr><td data-i18n="Hit Rate">Hit Rate</td><td id="opt-hit-rate">-</td></tr>
+                                    <tr><td data-i18n="Cache Entries">Cache Entries</td><td id="opt-cache-entries">-</td></tr>
+                                    <tr><td data-i18n="Cache Size">Cache Size</td><td id="opt-cache-size">-</td></tr>
+                                    <tr><td data-i18n="Compression Ratio">Compression Ratio</td><td id="opt-compression-ratio">-</td></tr>
+                                    <tr><td data-i18n="Pricing Date">Pricing Date</td><td id="opt-pricing-date">-</td></tr>
                                 </table>
-                                <div class="small text-muted">Config version: <span id="opt-config-version">-</span></div>
+                                <div class="small text-muted"><span data-i18n="Config version:">Config version:</span> <span id="opt-config-version">-</span></div>
                                 <div id="opt-stale-warning" class="text-warning small mt-1"></div>
-                                <button class="btn btn-sm btn-outline-primary mt-2" id="opt-copy-url">Copy URL</button>
+                                <button class="btn btn-sm btn-outline-primary mt-2" id="opt-copy-url" data-i18n="Copy URL">Copy URL</button>
                                 <div class="mt-2 small text-muted">
-                                    <strong>Point agents at the proxy:</strong><br>
+                                    <strong data-i18n="Point agents at the proxy:">Point agents at the proxy:</strong><br>
                                     <code>slm wrap claude</code> — Claude Code<br>
                                     <code>--openai-api-base http://localhost:8765/v1</code> — Aider<br>
                                     <code>OPENAI_BASE_URL=http://localhost:8765/v1</code> — OpenAI SDK
@@ -1598,7 +1598,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="memoryDetailModalLabel">
-                        <i class="bi bi-journal-text"></i> Memory Detail
+                        <i class="bi bi-journal-text"></i> <span data-i18n="Memory Detail">Memory Detail</span>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-i18n-aria-label="Close"></button>
                 </div>
@@ -1612,11 +1612,11 @@
                 </div>
                 <div class="modal-footer justify-content-between">
                     <div>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="copy-memory-to-clipboard" title="Copy to clipboard">
-                            <i class="bi bi-clipboard"></i> Copy
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="copy-memory-to-clipboard" title="Copy to clipboard" data-i18n-title="Copy to clipboard">
+                            <i class="bi bi-clipboard"></i> <span data-i18n="Copy">Copy</span>
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary" data-act-click="export-memory-as-markdown" title="Download as Markdown">
-                            <i class="bi bi-markdown"></i> Export .md
+                        <button class="btn btn-sm btn-outline-secondary" data-act-click="export-memory-as-markdown" title="Download as Markdown" data-i18n-title="Download as Markdown">
+                            <i class="bi bi-markdown"></i> <span data-i18n="Export .md">Export .md</span>
                         </button>
                     </div>
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-i18n="Close">Close</button>
@@ -1641,14 +1641,14 @@
          `typeof … === 'function'` guards and degrade silently. -->
 
     <!-- Modular JS (v2.5 — split from monolith app.js) -->
-    <script src="static/js/core.js?v=324b6a7a"></script>
-    <script src="static/js/i18n.js?v=43f27c2c"></script>
+    <script src="static/js/core.js?v=4d92a6dd"></script>
+    <script src="static/js/i18n.js?v=0a5eee37"></script>
 
     <!-- Product-wide login gate (v3.8.0): personal mode = no gate; company mode
          = first-run create-admin / sign-in over the HttpOnly session cookie.
          Loads right after core.js so it can paint its overlay before any
          dashboard content renders to an unauthenticated operator. -->
-    <script src="static/js/od-auth-gate.js?v=c903c030"></script>
+    <script src="static/js/od-auth-gate.js?v=eaf11bcf"></script>
 
     <!-- v3.4.1: Event bus (must load before graph + chat) -->
     <script src="static/js/graph-event-bus.js"></script>
@@ -1661,25 +1661,25 @@
          (core.js:552 calls it unguarded on init). filterState/renderGraph are
          only consumed behind typeof guards in clusters.js and modal.js. -->
     <!-- Shared UI utilities (showLoadingSpinner, updateGraphStats, etc.) -->
-    <script src="static/js/graph-ui.js"></script>
+    <script src="static/js/graph-ui.js?v=bb5316fa"></script>
     <!-- Filter functions (filterByCluster, filterByEntity — used by clusters.js, modal.js) -->
     <script src="static/js/graph-filters.js"></script>
     <!-- v3.4.1: Ask My Memory chat interface -->
-    <script src="static/js/memory-chat.js?v=e57d7c2c"></script>
+    <script src="static/js/memory-chat.js?v=a50e7105"></script>
     <!-- v3.4.1: Quick Insight Actions (5 one-click intelligence buttons) -->
-    <script src="static/js/quick-actions.js"></script>
+    <script src="static/js/quick-actions.js?v=74d27560"></script>
     <!-- v3.4.1: Memory Timeline (D3 time axis, zoom, trust colors) -->
-    <script src="static/js/memory-timeline.js"></script>
+    <script src="static/js/memory-timeline.js?v=84ae60d7"></script>
 
-    <script src="static/js/memories.js"></script>
-    <script src="static/js/search.js"></script>
-    <script src="static/js/modal.js?v=9fa5d274"></script>
-    <script src="static/js/clusters.js?v=97cb9604"></script>
+    <script src="static/js/memories.js?v=7c3b40d1"></script>
+    <script src="static/js/search.js?v=ba7b3aa3"></script>
+    <script src="static/js/modal.js?v=e9555640"></script>
+    <script src="static/js/clusters.js?v=44d5b3b7"></script>
     <script src="static/js/timeline.js"></script>
-    <script src="static/js/profiles.js?v=00ac2a11"></script>
-    <script src="static/js/settings.js?v=49d01464"></script>
-    <script src="static/js/events.js?v=936756c7"></script>
-    <script src="static/js/agents.js"></script>
+    <script src="static/js/profiles.js?v=83441e7f"></script>
+    <script src="static/js/settings.js?v=a878e08c"></script>
+    <script src="static/js/events.js?v=ad650625"></script>
+    <script src="static/js/agents.js?v=093682c8"></script>
     <!-- Brain tab: rendered by od-brain.js (loaded below).
          js/brain.js (the v3.4.21 implementation) was RETIRED in 4.0.6. Both files
          were being loaded and both rendered into the Brain pane — od-brain.js into
@@ -1690,107 +1690,107 @@
          its internal closure, so it kept re-rendering the pane behind od-brain.js.
          The file is retained on disk for one release in case a rollback is needed. -->
 
-    <script src="static/js/feedback.js"></script>
-    <script src="static/js/lifecycle.js"></script>
-    <script src="static/js/compliance.js?v=f63afc16"></script>
+    <script src="static/js/feedback.js?v=fed1c3b5"></script>
+    <script src="static/js/lifecycle.js?v=f8a5a40e"></script>
+    <script src="static/js/compliance.js?v=76b4bf04"></script>
     <script src="static/js/init.js?v=a4c439a7"></script>
-    <script src="static/js/dashboard.js?v=0a9aa1ba"></script>
-    <script src="static/js/recall-lab.js?v=92cc71a8"></script>
-    <script src="static/js/trust-dashboard.js?v=3d4e9da6"></script>
-    <script src="static/js/math-health.js"></script>
-    <script src="static/js/auto-settings.js"></script>
-    <script src="static/js/ide-status.js"></script>
-    <script src="static/js/fact-detail.js?v=e9076ee3"></script>
+    <script src="static/js/dashboard.js?v=9aaf1293"></script>
+    <script src="static/js/recall-lab.js?v=0b63ed40"></script>
+    <script src="static/js/trust-dashboard.js?v=1643965a"></script>
+    <script src="static/js/math-health.js?v=5c91241c"></script>
+    <script src="static/js/auto-settings.js?v=b6eb80d6"></script>
+    <script src="static/js/ide-status.js?v=91c78cce"></script>
+    <script src="static/js/fact-detail.js?v=9753a528"></script>
 
     <!-- Neural Glass shell (v3.4.21 restructured) -->
-    <script src="static/js/ng-health.js?v=800fbdb6"></script>
-    <script src="static/js/ng-ingestion.js?v=229d3212"></script>
-    <script src="static/js/ng-skills.js?v=cc37a0ee"></script>
-    <script src="static/js/ng-mesh.js?v=df7cda66"></script>
+    <script src="static/js/ng-health.js?v=fb4118c4"></script>
+    <script src="static/js/ng-ingestion.js?v=d8eba7f7"></script>
+    <script src="static/js/ng-skills.js?v=3a86d3d5"></script>
+    <script src="static/js/ng-mesh.js?v=baf80c02"></script>
     <!-- OD Shell v1.0 — replaces ng-shell.js; CSP-safe single-page tab switching -->
-    <script src="static/js/od-shell.js?v=febf98f6"></script>
+    <script src="static/js/od-shell.js?v=1b9c7747"></script>
     <!-- Optimize tab (v3.6.0) — runtime config for cache + compress + proxy -->
-    <script src="static/js/optimize.js?v=b952ca8c"></script>
+    <script src="static/js/optimize.js?v=db678986"></script>
     <!-- B2 (v3.7.9): CSP-safe event delegation — replaces inline on*= handlers -->
     <script src="static/js/event-delegation.js?v=9f13d5a7"></script>
     <!-- OD screen modules (v3.7.9): approved-design panes wired to live data.
          Load LAST so their window.load<Screen> overrides win over the legacy loaders. -->
-    <script src="static/js/od-brain.js?v=77369272"></script>
-    <script src="static/js/od-components.js?v=8b3b1808"></script>
-    <script src="static/js/od-daemon-controls.js?v=b75baad5"></script>
-    <script src="static/js/od-memory-health.js?v=95b80236"></script>
-    <script src="static/js/od-health.js?v=83ebeeeb"></script>
-    <script src="static/js/od-operations-layout.js?v=3e8b2913"></script>
-    <script src="static/js/od-operations-compliance.js?v=0f54bafb"></script>
-    <script src="static/js/od-operations.js?v=998c5ca8"></script>
-    <script src="static/js/od-compliance-ext.js?v=620f313a"></script>
-    <script src="static/js/od-ops-health.js?v=5190513b"></script>
-    <script src="static/js/od-store-check.js?v=165f9bf0"></script>
-    <script src="static/js/od-team.js?v=6a0a3236"></script>
-    <script src="static/js/od-graph.js?v=c8d9ae42"></script>
+    <script src="static/js/od-brain.js?v=ecfb462a"></script>
+    <script src="static/js/od-components.js?v=8fe833cd"></script>
+    <script src="static/js/od-daemon-controls.js?v=67ae1dc1"></script>
+    <script src="static/js/od-memory-health.js?v=0f4335d0"></script>
+    <script src="static/js/od-health.js?v=3530cb47"></script>
+    <script src="static/js/od-operations-layout.js?v=f82cd4df"></script>
+    <script src="static/js/od-operations-compliance.js?v=298778fa"></script>
+    <script src="static/js/od-operations.js?v=8556fe6b"></script>
+    <script src="static/js/od-compliance-ext.js?v=a2f5b6d1"></script>
+    <script src="static/js/od-ops-health.js?v=12a51672"></script>
+    <script src="static/js/od-store-check.js?v=461251ac"></script>
+    <script src="static/js/od-team.js?v=0cbe075c"></script>
+    <script src="static/js/od-graph.js?v=dac2355d"></script>
     <script src="static/js/od-source-button.js?v=d8ceae3c"></script>
-    <script src="static/js/od-summaries.js?v=e127f1d2"></script>
-    <script src="static/js/od-views.js?v=7b7b2e67"></script>
-    <script src="static/js/od-daily.js?v=a46ef439"></script>
-    <script src="static/js/od-memory-knowledge.js?v=f9ea0505"></script>
-    <script src="static/js/od-memory-drawer.js?v=aaab5f65"></script>
-    <script src="static/js/od-memory-events.js?v=acb0b1ce"></script>
-    <script src="static/js/od-memories.js?v=58fb5e79"></script>
-    <script src="static/js/od-entities.js?v=e0325052"></script>
+    <script src="static/js/od-summaries.js?v=5cc66593"></script>
+    <script src="static/js/od-views.js?v=f69b0460"></script>
+    <script src="static/js/od-daily.js?v=1864817d"></script>
+    <script src="static/js/od-memory-knowledge.js?v=5153f336"></script>
+    <script src="static/js/od-memory-drawer.js?v=18226bbc"></script>
+    <script src="static/js/od-memory-events.js?v=2674ddf9"></script>
+    <script src="static/js/od-memories.js?v=05b84bac"></script>
+    <script src="static/js/od-entities.js?v=2fabf0ba"></script>
     <!-- Multi-Agent Memory pane (v3.8.0): visualises memory written by multiple agents -->
-    <script src="static/js/od-agents.js?v=2a30b11b"></script>
-    <script src="static/js/od-skills.js?v=acec4a9a"></script>
-    <script src="static/js/od-boundedloops.js?v=f6106fc2"></script>
-    <script src="static/js/od-mesh.js?v=84cb9103"></script>
-    <script src="static/js/od-optimize.js?v=870589d1"></script>
+    <script src="static/js/od-agents.js?v=e0f6a429"></script>
+    <script src="static/js/od-skills.js?v=9628c39f"></script>
+    <script src="static/js/od-boundedloops.js?v=12c795b4"></script>
+    <script src="static/js/od-mesh.js?v=1597d92c"></script>
+    <script src="static/js/od-optimize.js?v=4d26018d"></script>
     <!-- 4.1.22: the decay preview and the background re-index panel, used by od-settings.js -->
-    <script src="static/js/od-decay-preview.js?v=55b696c1"></script>
-    <script src="static/js/od-reindex.js?v=c205e0b4"></script>
-    <script src="static/js/od-engine-upgrade.js?v=de6d743e"></script>
-    <script src="static/js/od-settings-models.js?v=813bc0ef"></script>
-    <script src="static/js/od-settings-groups.js?v=b5c9a2a4"></script>
-    <script src="static/js/od-settings.js?v=a1894e77"></script>
-    <script src="static/js/answer-check.js?v=38212362"></script>
-    <script src="static/js/od-answercheck-tryit.js?v=26f9f5f0"></script>
-    <script src="static/js/od-answercheck.js?v=39d5d841"></script>
+    <script src="static/js/od-decay-preview.js?v=4b10b486"></script>
+    <script src="static/js/od-reindex.js?v=5b6e8ea1"></script>
+    <script src="static/js/od-engine-upgrade.js?v=bdea9565"></script>
+    <script src="static/js/od-settings-models.js?v=1a80d854"></script>
+    <script src="static/js/od-settings-groups.js?v=24d6dc43"></script>
+    <script src="static/js/od-settings.js?v=e9d431fe"></script>
+    <script src="static/js/answer-check.js?v=0ba43dcf"></script>
+    <script src="static/js/od-answercheck-tryit.js?v=53a4a276"></script>
+    <script src="static/js/od-answercheck.js?v=c1704b05"></script>
     <script src="static/js/od-backup-encryption.js?v=2747019c"></script>
-    <script src="static/js/od-backup-recovery.js?v=76f0187b"></script>
-    <script src="static/js/od-backup-layout.js?v=8357c792"></script>
-    <script src="static/js/od-backup.js?v=4ab0207f"></script>
+    <script src="static/js/od-backup-recovery.js?v=f1bec46e"></script>
+    <script src="static/js/od-backup-layout.js?v=5988896d"></script>
+    <script src="static/js/od-backup.js?v=bfd2d5e8"></script>
     <!-- MCP & Integrations pane (v3.8.0): shows exposed MCP tool profile + counts -->
-    <script src="static/js/od-apps-ui.js?v=6c8d8c6f"></script>
-    <script src="static/js/od-apps-list.js?v=094cb633"></script>
-    <script src="static/js/od-connections.js?v=f388116a"></script>
-    <script src="static/js/od-local-apps.js?v=c7abee0b"></script>
-    <script src="static/js/od-apps.js?v=27e2a223"></script>
-    <script src="static/js/od-mcp.js?v=b9725975"></script>
+    <script src="static/js/od-apps-ui.js?v=5b8f8d36"></script>
+    <script src="static/js/od-apps-list.js?v=92205013"></script>
+    <script src="static/js/od-connections.js?v=a4973bc2"></script>
+    <script src="static/js/od-local-apps.js?v=ecdaef47"></script>
+    <script src="static/js/od-apps.js?v=83f4ed0c"></script>
+    <script src="static/js/od-mcp.js?v=2b8fe0d8"></script>
     <!-- 4.1.25: images and documents card, shared by the Documents & Images pane -->
-    <script src="static/js/od-features.js?v=fcd16959"></script>
-    <script src="static/js/od-welcome.js?v=69deb380"></script>
-    <script src="static/js/od-star-ask.js?v=45f33e80"></script>
-    <script src="static/js/od-botmessages.js?v=4b4828a5"></script>
-    <script src="static/js/od-sources.js?v=b96dd2f9"></script>
-    <script src="static/js/od-media-find.js?v=10cc0e63"></script>
-    <script src="static/js/od-media-packs.js?v=0ff8b9db"></script>
-    <script src="static/js/od-media.js?v=ea593353"></script>
-    <script src="static/js/od-dash-home.js?v=f80febd4"></script>
-    <script src="static/js/od-truth.js?v=e75b2214"></script>
-    <script src="static/js/od-why.js?v=57e8b9d1"></script>
-    <script src="static/js/od-proposals.js?v=84469c26"></script>
-    <script src="static/js/od-wiki.js?v=134c8743"></script>
+    <script src="static/js/od-features.js?v=13774ff6"></script>
+    <script src="static/js/od-welcome.js?v=a0bed0c8"></script>
+    <script src="static/js/od-star-ask.js?v=d05b3c4a"></script>
+    <script src="static/js/od-botmessages.js?v=1eae7361"></script>
+    <script src="static/js/od-sources.js?v=73106dd9"></script>
+    <script src="static/js/od-media-find.js?v=950cde3f"></script>
+    <script src="static/js/od-media-packs.js?v=b57d0c4c"></script>
+    <script src="static/js/od-media.js?v=18c9c8c2"></script>
+    <script src="static/js/od-dash-home.js?v=1966bd22"></script>
+    <script src="static/js/od-truth.js?v=ae3d465d"></script>
+    <script src="static/js/od-why.js?v=cf478abd"></script>
+    <script src="static/js/od-proposals.js?v=f61e63e9"></script>
+    <script src="static/js/od-wiki.js?v=4bd1ccb7"></script>
     <script src="static/js/od-trust.js?v=5f7f73f8"></script>
-    <script src="static/js/od-decisions.js?v=24899be5"></script>
-    <script src="static/js/od-import.js?v=19b609d5"></script>
-    <script src="static/js/od-outcomes.js?v=2313c886"></script>
-    <script src="static/js/od-delivered.js?v=8c95b450"></script>
-    <script src="static/js/od-trust-overview.js?v=75d7a2e6"></script>
-    <script src="static/js/od-whatsnew-4230.js?v=e0fd47f3"></script>
-    <script src="static/js/od-measurement.js?v=e48268a2"></script>
-    <script src="static/js/od-killswitch.js?v=1113779d"></script>
-    <script src="static/js/od-help.js?v=e06df0d4"></script>
+    <script src="static/js/od-decisions.js?v=9f95c110"></script>
+    <script src="static/js/od-import.js?v=f0d11538"></script>
+    <script src="static/js/od-outcomes.js?v=0a97e861"></script>
+    <script src="static/js/od-delivered.js?v=62b83532"></script>
+    <script src="static/js/od-trust-overview.js?v=9c99fb73"></script>
+    <script src="static/js/od-whatsnew-4230.js?v=6f3fdfb1"></script>
+    <script src="static/js/od-measurement.js?v=f891e6ab"></script>
+    <script src="static/js/od-killswitch.js?v=0c21b151"></script>
+    <script src="static/js/od-help.js?v=31d97655"></script>
     <script src="static/js/od-polish.js?v=0ca34b74"></script>
     <script src="static/js/od-startup.js?v=e8035f95"></script>
-    <script src="static/js/od-signin-gate.js?v=ee88d980"></script>
+    <script src="static/js/od-signin-gate.js?v=04402070"></script>
 
     <!-- Aggressive compression warning modal (v3.6.0 M-03) -->
     <div class="modal fade" id="optimizeAggressiveModal" tabindex="-1" aria-labelledby="optimizeAggressiveModalLabel" aria-hidden="true">
@@ -1798,20 +1798,20 @@
             <div class="modal-content" style="background:var(--ng-bg-elevated);border:1px solid var(--ng-status-warning-bg);">
                 <div class="modal-header" style="border-bottom:1px solid var(--ng-border-subtle);">
                     <h5 class="modal-title" id="optimizeAggressiveModalLabel" style="color:var(--ng-status-warning);">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Aggressive Compression Warning
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i><span data-i18n="Aggressive Compression Warning">Aggressive Compression Warning</span>
                     </h5>
                 </div>
                 <div class="modal-body" style="color:var(--ng-text-secondary);">
-                    <p><strong style="color:var(--ng-text-primary);">Aggressive mode may reduce output fidelity.</strong></p>
+                    <p><strong style="color:var(--ng-text-primary);" data-i18n="Aggressive mode may reduce output fidelity.">Aggressive mode may reduce output fidelity.</strong></p>
                     <ul>
-                        <li>Do NOT use for: code generation, legal text, exact-output tasks, math.</li>
-                        <li>Safe for: summarization, brainstorming, open-ended chat.</li>
+                        <li data-i18n="Do NOT use for: code generation, legal text, exact-output tasks, math.">Do NOT use for: code generation, legal text, exact-output tasks, math.</li>
+                        <li data-i18n="Safe for: summarization, brainstorming, open-ended chat.">Safe for: summarization, brainstorming, open-ended chat.</li>
                     </ul>
-                    <p class="mb-0">Switch to Aggressive mode anyway?</p>
+                    <p class="mb-0" data-i18n="Switch to Aggressive mode anyway?">Switch to Aggressive mode anyway?</p>
                 </div>
                 <div class="modal-footer" style="border-top:1px solid var(--ng-border-subtle);">
-                    <button type="button" class="btn btn-outline-secondary" id="optimize-aggressive-cancel">Keep Safe Mode</button>
-                    <button type="button" class="btn btn-warning" id="optimize-aggressive-confirm">I Understand — Use Aggressive</button>
+                    <button type="button" class="btn btn-outline-secondary" id="optimize-aggressive-cancel" data-i18n="Keep Safe Mode">Keep Safe Mode</button>
+                    <button type="button" class="btn btn-warning" id="optimize-aggressive-confirm" data-i18n="I Understand — Use Aggressive">I Understand — Use Aggressive</button>
                 </div>
             </div>
         </div>

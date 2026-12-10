@@ -22,6 +22,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -92,7 +93,7 @@
     msg.setAttribute('role', 'status');
 
     if (p.killed) {
-      msg.textContent = 'These features are switched off for now, so this cannot be turned on.';
+      msg.textContent = 'These features are switched off for now, so this cannot be turned on.'; msg.setAttribute("data-i18n", "These features are switched off for now, so this cannot be turned on.");
     } else if (p.state === 'downloading') {
       box.appendChild(progressBar(p));
       msg.textContent = p.step || 'Downloading…';
@@ -111,7 +112,7 @@
         label.appendChild(remove);
         label.appendChild(el('span', null, p.size_bytes ? ' Also remove the downloaded files' : ' Also forget saved places'));
         if (p.size_bytes) box.appendChild(label);
-        box.appendChild(button('Turn off', 'btn sm', function () {
+        box.appendChild(button(['Turn off'], 'btn sm', function () {
           api('POST', PATH + '/disable', { pack: p.pack, remove_files: !!remove.checked }).then(function (res) {
             if (res.ok) redraw(); else msg.textContent = failText(res, 'Could not turn this off.');
           });
@@ -120,7 +121,7 @@
         var verb = p.size_bytes ? 'Turn on (' + p.size_words + ' download)' : 'Turn on';
         var go = button(verb, 'btn sm primary', function () {
           var doIt = function () {
-            msg.textContent = 'Starting…';
+            msg.textContent = 'Starting…'; msg.setAttribute("data-i18n", "Starting…");
             api('POST', PATH + '/enable', { pack: p.pack, yes: true, source: 'dashboard' }).then(function (res) {
               if (res.ok) redraw(); else msg.textContent = failText(res, 'Could not turn this on.');
             });
@@ -133,7 +134,7 @@
           }, doIt);
         });
         go.disabled = !p.media_ready;
-        if (!p.media_ready) msg.textContent = 'Turn on Images & documents first; this adds to it.';
+        if (!p.media_ready) { msg.textContent = 'Turn on Images & documents first; this adds to it.'; msg.setAttribute("data-i18n", "Turn on Images & documents first; this adds to it."); }
         box.appendChild(go);
       }
     }
@@ -151,11 +152,13 @@
       host.textContent = '';
       if (res.status === 404) return;            // an older daemon: the card simply is not there
       var card = el('div', 'card card-pad od-media-packs');
-      card.appendChild(el('h3', null, 'Better pictures and documents'));
-      card.appendChild(el('p', 'muted', 'Optional. Each part is off until you turn it on, and nothing is ' +
-        'downloaded without your yes.'));
+      card.appendChild(el('h3', null, ['Better pictures and documents']));
+      card.appendChild(el('p', 'muted', ['Optional. Each part is off until you turn it on, and nothing is ' +
+        'downloaded without your yes.']));
       if (!res.ok || !Array.isArray(res.data.packs)) {
-        card.appendChild(el('p', 'muted', failText(res, 'Could not read these settings.')));
+        var fallback = 'Could not read these settings.';
+        var detail = failText(res, '');
+        card.appendChild(el('p', 'muted', detail || [fallback]));
         host.appendChild(card);
         return;
       }

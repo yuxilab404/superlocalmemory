@@ -363,7 +363,8 @@
             if (d.zones[z] != null) parts.push(z + ': ' + d.zones[z]);
           });
         }
-        e.textContent = parts.join(' · ') || 'No data';
+        if (parts.length) e.textContent = parts.join(' · ');
+        else slmSetLabel(e, 'No data');
       }).catch(function () {});
   }
   function saveForgetting() {
@@ -466,7 +467,7 @@
     });
     var cloudBtn = el('button', { type:'button' });
     cloudBtn.className = 'btn sm ghost';
-    cloudBtn.textContent = 'Backup & Cloud →';
+    cloudBtn.textContent = 'Backup & Cloud →'; cloudBtn.setAttribute("data-i18n", "Backup & Cloud →");
     cloudBtn.addEventListener('click', function () {
       if (typeof window.odOpenBackupDashboard === 'function') {
         window.odOpenBackupDashboard();
@@ -653,7 +654,7 @@
     var saveBtn  = makeBtn('dmn-save', 'Save Daemon', true);
     var st       = makeSt('dmn');
     var restNote = makeRestartNote('dmn');
-    var livePort = document.createElement('span'); livePort.id = 'od-s-dmn-live-port'; livePort.textContent = 'Checking…';
+    var livePort = document.createElement('span'); livePort.id = 'od-s-dmn-live-port'; livePort.textContent = 'Checking…'; livePort.setAttribute("data-i18n", "Checking…");
     saveBtn.addEventListener('click', saveDaemon);
     return makeGrp('Daemon (port changes require restart)', 'settings', [
       makeRow('Live API port', 'The port this daemon is using now', '', livePort),

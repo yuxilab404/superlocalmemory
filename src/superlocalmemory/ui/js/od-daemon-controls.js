@@ -4,26 +4,38 @@
 
   function describe(data) {
     var summary = data.summary || {};
-    return (summary.passed || 0) + ' passed · ' + (summary.warned || 0) + ' warnings · ' + (summary.failed || 0) + ' failed';
+    return [summary.passed || 0, summary.warned || 0, summary.failed || 0];
+  }
+
+  function paint(node, message, args) {
+    node.setAttribute('data-i18n', message);
+    if (args) node.setAttribute('data-i18n-args', JSON.stringify(args));
+    else node.removeAttribute('data-i18n-args');
+    node.textContent = args ? message.replace(/\{(\d+)\}/g, function (_, index) { return args[index]; }) : message;
   }
 
   function runAction(action, panel, button, status, results) {
     if (panel.dataset.busy === 'true') return;
     panel.dataset.busy = 'true';
     panel.querySelectorAll('button').forEach(function (item) { item.disabled = true; });
-    status.textContent = action === 'restart' ? 'Restarting this daemon…' : 'Checking this installation…';
+    paint(status, action === 'restart' ? 'Restarting this daemon…' : 'Checking this installation…');
     requestAction(action).then(function (result) {
       var data = result.data;
       if (!data || data.success !== true) throw new Error('Unconfirmed');
-      if (action === 'restart') { status.textContent = 'Restart requested. Waiting for a new daemon.'; return pollRestart(status, result.previous); }
-      status.textContent = (action === 'repair' ? 'Repair check complete: ' : 'Doctor complete: ') + describe(data);
+      if (action === 'restart') {
+        paint(status, 'Restart requested. Waiting for a new daemon.');
+        return pollRestart(status, result.previous);
+      }
+      paint(status, action === 'repair'
+        ? 'Repair check complete: {0} passed · {1} warnings · {2} failed'
+        : 'Doctor complete: {0} passed · {1} warnings · {2} failed', describe(data));
       results.textContent = '';
       (data.checks || []).forEach(function (check) {
         var row = document.createElement('li');
         row.textContent = check.status + ' · ' + check.name + ': ' + check.detail;
         results.appendChild(row);
       });
-    }).catch(function () { status.textContent = 'The action could not be confirmed. Click again to retry.'; })
+    }).catch(function () { paint(status, 'The action could not be confirmed. Click again to retry.'); })
       .finally(function () {
         panel.dataset.busy = 'false'; panel.querySelectorAll('button').forEach(function (item) { item.disabled = false; });
       });
@@ -48,7 +60,7 @@
   function pollRestart(status, previous) {
     return new Promise(function (resolve) {
       var deadline = Date.now() + 60000;
-      function finish(message) { status.textContent = message; resolve(); }
+      function finish(message) { paint(status, message); resolve(); }
       function retry() {
         if (Date.now() < deadline) window.setTimeout(poll, 2000);
         else finish('Restart is still unconfirmed. Refresh health to check again.');
@@ -67,13 +79,13 @@
   window.odMountDaemonControls = function (container) {
     if (!container) return;
     var panel = document.createElement('section'); panel.className = 'card card-pad';
-    var title = document.createElement('h3'); title.textContent = 'Daemon controls'; panel.appendChild(title);
+    var title = document.createElement('h3'); title.textContent = 'Daemon controls'; title.setAttribute("data-i18n", "Daemon controls"); panel.appendChild(title);
     var status = document.createElement('p'); status.setAttribute('role', 'status'); panel.appendChild(status);
     var results = document.createElement('ul'); panel.appendChild(results);
     ['doctor', 'repair', 'restart'].forEach(function (action) {
       var button = document.createElement('button'); button.type = 'button'; button.className = 'btn secondary';
       button.dataset.daemonAction = action;
-      button.textContent = { doctor: 'Run doctor', repair: 'Repair', restart: 'Restart daemon' }[action];
+      paint(button, { doctor: 'Run doctor', repair: 'Repair', restart: 'Restart daemon' }[action]);
       button.addEventListener('click', function () { runAction(action, panel, button, status, results); });
       panel.appendChild(button);
     });

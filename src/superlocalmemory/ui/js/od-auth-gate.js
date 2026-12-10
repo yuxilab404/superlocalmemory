@@ -32,9 +32,15 @@
     var e = document.createElement(tag);
     if (opts.cls) e.className = opts.cls;
     if (opts.id) e.id = opts.id;
-    if (opts.text != null) e.textContent = String(opts.text);
+    if (opts.label != null) {
+      e.textContent = opts.label;
+      e.setAttribute('data-i18n', opts.label);
+    } else if (opts.text != null) e.textContent = String(opts.text);
     if (opts.type) e.type = opts.type;
-    if (opts.placeholder) e.placeholder = opts.placeholder;
+    if (opts.placeholder) {
+      e.placeholder = opts.placeholder;
+      e.setAttribute('data-i18n-placeholder', opts.placeholder);
+    }
     if (opts.autocomplete) e.setAttribute('autocomplete', opts.autocomplete);
     if (opts.style) e.style.cssText = opts.style;
     if (opts.attrs) {
@@ -48,7 +54,7 @@
     if (d) return d;
     d = elmt('div', {
       id: OVERLAY_ID,
-      attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sign in' },
+      attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sign in', 'data-i18n-aria-label': 'Sign in' },
       style: [
         'position:fixed', 'inset:0', 'z-index:100000',
         'display:flex', 'align-items:center', 'justify-content:center',
@@ -80,7 +86,7 @@
     var logo = elmt('img', { attrs: { src: 'static/assets/slm-icon.svg', alt: '', width: '28', height: '28' } });
     var name = elmt('div');
     name.appendChild(elmt('div', { text: 'SuperLocalMemory', style: 'font-weight:650;font-size:15px' }));
-    name.appendChild(elmt('div', { text: 'by Qualixar', style: 'font-size:12px;opacity:0.6' }));
+    name.appendChild(elmt('div', { label: 'by Qualixar', style: 'font-size:12px;opacity:0.6' }));
     brand.appendChild(logo);
     brand.appendChild(name);
     c.appendChild(brand);
@@ -89,7 +95,7 @@
 
   function field(labelText, inputOpts) {
     var wrap = elmt('div', { style: 'margin-bottom:12px' });
-    var lbl = elmt('label', { text: labelText, style: 'display:block;font-size:12px;opacity:0.75;margin-bottom:4px' });
+    var lbl = elmt('label', { label: labelText, style: 'display:block;font-size:12px;opacity:0.75;margin-bottom:4px' });
     var input = elmt('input', inputOpts);
     input.style.cssText = [
       'width:100%', 'box-sizing:border-box', 'padding:9px 11px',
@@ -103,7 +109,7 @@
   }
 
   function primaryBtn(text) {
-    var b = elmt('button', { text: text, type: 'button' });
+    var b = elmt('button', { label: text, type: 'button' });
     b.style.cssText = [
       'width:100%', 'padding:10px', 'margin-top:6px', 'border:none',
       'border-radius:8px', 'background:#6c5ce7', 'background:var(--violet,#6c5ce7)',
@@ -155,7 +161,7 @@
     var o = overlay();
     o.textContent = '';
     var c = card();
-    c.appendChild(elmt('p', { text: 'Checking access…', style: 'opacity:0.7;font-size:13px;margin:0' }));
+    c.appendChild(elmt('p', { label: 'Checking access…', style: 'opacity:0.7;font-size:13px;margin:0' }));
     o.appendChild(c);
   }
 
@@ -163,9 +169,9 @@
     var o = overlay();
     o.textContent = '';
     var c = card();
-    c.appendChild(elmt('h2', { text: 'Sign in', style: 'font-size:18px;margin:0 0 6px' }));
+    c.appendChild(elmt('h2', { label: 'Sign in', style: 'font-size:18px;margin:0 0 6px' }));
     c.appendChild(elmt('p', {
-      text: 'Use the username and password you were given for this workspace. '
+      label: 'Use the username and password you were given for this workspace. '
         + 'SuperLocalMemory has no default password. Forgot it? An administrator '
         + 'can set a new one in Governance › Access & Users (Reset password). If no '
         + 'administrator can sign in, the person who runs SLM on this computer can '
@@ -178,38 +184,43 @@
     c.appendChild(field('Password', pass));
     var btn = primaryBtn('Sign in');
     var msg = msgLine();
-    if (prefillMsg) { msg.style.color = '#7bd88f'; msg.textContent = prefillMsg; }
+    if (prefillMsg) { msg.style.color = '#7bd88f'; msg.textContent = prefillMsg; msg.setAttribute('data-i18n', prefillMsg); }
     c.appendChild(btn);
     c.appendChild(msg);
+    if (window.slmAddLanguagePicker) window.slmAddLanguagePicker(c);
     o.appendChild(c);
 
     function submit() {
       var u = (document.getElementById('slm-gate-user') || {}).value || '';
       var p = (document.getElementById('slm-gate-pass') || {}).value || '';
-      if (!u || !p) { msg.style.color = '#ff7b7b'; msg.textContent = 'Enter your username and password.'; return; }
+      if (!u || !p) { msg.style.color = '#ff7b7b'; msg.textContent = 'Enter your username and password.'; msg.setAttribute("data-i18n", "Enter your username and password."); return; }
       btn.disabled = true;
       api('/api/rbac/login', 'POST', { username: u, password: p }).then(function (r) {
         btn.disabled = false;
         if (r.ok) { window.location.reload(); return; }
         msg.style.color = '#ff7b7b';
-        msg.textContent = (r.data && r.data.detail) || 'Sign in failed.';
+        if (r.data && r.data.detail) msg.textContent = r.data.detail;
+        else {
+          msg.textContent = 'Sign in failed.';
+          msg.setAttribute('data-i18n', 'Sign in failed.');
+        }
       }).catch(function () {
         btn.disabled = false;
         msg.style.color = '#ff7b7b';
-        msg.textContent = 'Could not reach the daemon.';
+        msg.textContent = 'Could not reach the daemon.'; msg.setAttribute("data-i18n", "Could not reach the daemon.");
       });
     }
     btn.addEventListener('click', submit);
-    c.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName !== 'SELECT') submit(); });
   }
 
   function showCreateAdmin() {
     var o = overlay();
     o.textContent = '';
     var c = card();
-    c.appendChild(elmt('h2', { text: 'Welcome — create your admin account', style: 'font-size:18px;margin:0 0 6px' }));
+    c.appendChild(elmt('h2', { label: 'Welcome — create your admin account', style: 'font-size:18px;margin:0 0 6px' }));
     c.appendChild(elmt('p', {
-      text: 'This is the first time SuperLocalMemory has opened on this '
+      label: 'This is the first time SuperLocalMemory has opened on this '
         + 'workspace. Choose an admin username and password right here in your '
         + 'browser — no config files or terminal needed. For your security '
         + 'there is no default login. You can add people or change this later '
@@ -224,6 +235,7 @@
     var msg = msgLine();
     c.appendChild(btn);
     c.appendChild(msg);
+    if (window.slmAddLanguagePicker) window.slmAddLanguagePicker(c);
     o.appendChild(c);
 
     function submit() {
@@ -231,16 +243,20 @@
       var n = (document.getElementById('slm-gate-nn') || {}).value || '';
       var p = (document.getElementById('slm-gate-np') || {}).value || '';
       var cc = (document.getElementById('slm-gate-nc') || {}).value || '';
-      if (!u) { msg.textContent = 'Choose a username.'; return; }
-      if (p.length < 8) { msg.textContent = 'Password must be at least 8 characters.'; return; }
-      if (p !== cc) { msg.textContent = 'Passwords do not match.'; return; }
+      if (!u) { msg.textContent = 'Choose a username.'; msg.setAttribute("data-i18n", "Choose a username."); return; }
+      if (p.length < 8) { msg.textContent = 'Password must be at least 8 characters.'; msg.setAttribute("data-i18n", "Password must be at least 8 characters."); return; }
+      if (p !== cc) { msg.textContent = 'Passwords do not match.'; msg.setAttribute("data-i18n", "Passwords do not match."); return; }
       btn.disabled = true;
       api('/api/rbac/users', 'POST', { username: u, password: p, display_name: n, role: 'admin' })
         .then(function (r) {
           if (!r.ok) {
             btn.disabled = false;
             msg.style.color = '#ff7b7b';
-            msg.textContent = (r.data && r.data.detail) || 'Could not create the admin account.';
+            if (r.data && r.data.detail) msg.textContent = r.data.detail;
+            else {
+              msg.textContent = 'Could not create the admin account.';
+              msg.setAttribute('data-i18n', 'Could not create the admin account.');
+            }
             return;
           }
           // Auto sign-in so the operator lands straight in the dashboard.
@@ -250,11 +266,11 @@
         }).catch(function () {
           btn.disabled = false;
           msg.style.color = '#ff7b7b';
-          msg.textContent = 'Could not reach the daemon.';
+          msg.textContent = 'Could not reach the daemon.'; msg.setAttribute("data-i18n", "Could not reach the daemon.");
         });
     }
     btn.addEventListener('click', submit);
-    c.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName !== 'SELECT') submit(); });
   }
 
   // ─── Decision flow ──────────────────────────────────────────────────────────

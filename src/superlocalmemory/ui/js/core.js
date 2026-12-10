@@ -21,6 +21,32 @@
 window.SLM_FETCH_TIMEOUT_MS = 30000;
 window.SLM_INSTALL_TOKEN_KEY = 'slm_install_token';
 
+// Built-in messages can contain numbered fields. Nested messages are authored
+// labels too; pass user or server values as strings so they stay literal.
+function slmFormatLabel(message, language) {
+    var parts = Array.isArray(message) ? message : [message];
+    var source = parts[0];
+    var text = typeof window.slmTranslate === 'function' ? window.slmTranslate(source, language) : source;
+    if (parts.length === 1) return text;
+    return text.replace(/\{(\d+)\}/g, function (match, index) {
+        var value = parts[Number(index) + 1];
+        if (value === undefined) return match;
+        return Array.isArray(value) ? slmFormatLabel(value, language) : String(value);
+    });
+}
+
+function slmSetLabel(element, message, attribute) {
+    var parts = Array.isArray(message) ? message : [message];
+    var key = attribute ? 'data-i18n-' + attribute : 'data-i18n';
+    if (parts.length > 1) element.setAttribute(key + '-args', JSON.stringify(parts.slice(1)));
+    else element.removeAttribute(key + '-args');
+    element.setAttribute(key, parts[0]);
+    var value = slmFormatLabel(message);
+    if (attribute) element.setAttribute(attribute, value);
+    else element.textContent = value;
+    return element;
+}
+
 // B2 (3.7.9): the install token is kept in a private closure, never in
 // sessionStorage — a stored token is trivially readable by any injected
 // script (sessionStorage.getItem), which was the theft leg of the XSS chain.
@@ -519,14 +545,12 @@ function showEmpty(containerId, icon, message) {
  * @param {number} status  0 = network/abort, ≥400 = HTTP error
  * @returns {string}
  */
-function paneErrorMessage(status) {
-    if (!status || status === 0) {
-        return 'Service unavailable — check network connection';
-    }
-    if (status >= 500) {
-        return 'Server error ' + status + ' — daemon may be down';
-    }
-    return 'Request failed ' + status;
+function paneErrorMessage(status, asLabel) {
+    var message;
+    if (!status || status === 0) message = ['Service unavailable — check network connection'];
+    else if (status >= 500) message = ['Server error {0} — daemon may be down', status];
+    else message = ['Request failed {0}', status];
+    return asLabel ? message : slmFormatLabel(message, 'en');
 }
 
 /**
@@ -558,7 +582,8 @@ function showPaneError(containerId, message, onRetry, slotMode) {
     errDiv.appendChild(icon);
 
     var p = document.createElement('p');
-    p.textContent = message; // textContent — no XSS risk
+    if (Array.isArray(message)) slmSetLabel(p, message);
+    else p.textContent = message; // Server diagnostics stay literal.
     errDiv.appendChild(p);
 
     if (typeof onRetry === 'function') {
@@ -644,10 +669,11 @@ function downloadFile(filename, content, mimeType) {
 // Toast notification
 // ============================================================================
 
-function showToast(message) {
+function showToast(message, _type, label) {
     var toast = document.createElement('div');
     toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:0.9rem;z-index:9999;opacity:0;transition:opacity 0.3s;';
-    toast.textContent = message;
+    if (label) slmSetLabel(toast, label === true ? message : label);
+    else toast.textContent = message;
     document.body.appendChild(toast);
     requestAnimationFrame(function() { toast.style.opacity = '1'; });
     setTimeout(function() {

@@ -111,8 +111,11 @@
   function q(root, id) {
     return (root || document).querySelector('#' + P + '-' + id);
   }
-  function set(root, id, txt) {
-    var e = q(root, id); if (e) e.textContent = txt;
+  function set(root, id, txt, i18n) {
+    var e = q(root, id);
+    if (!e) return;
+    if (i18n) slmSetLabel(e, txt);
+    else e.textContent = txt;
   }
 
   /* ── CSS injection (design-system classes from backup.html inline styles) ── */
@@ -158,8 +161,8 @@
       icEl.innerHTML = window.slmIcon(ic);
       head.appendChild(icEl);
     }
-    head.appendChild(el('h3', { text: title }));
-    if (sub) head.appendChild(el('span', { text: sub }, { className:'sub' }));
+    head.appendChild(el('h3', { text: title, 'data-i18n': title }));
+    if (sub) head.appendChild(el('span', { text: sub, 'data-i18n': sub }, { className:'sub' }));
     wrap.appendChild(head);
     var body = el('div');
     body.className = 'card-pad';
@@ -178,17 +181,17 @@
      ACTIONS: backup now, sync, disconnect, oauth
   ══════════════════════════════════════════════════════════ */
   function doBackupNow(root) {
-    var btn = q(root, 'btn-now'); if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; }
+    var btn = q(root, 'btn-now'); if (btn) { btn.disabled = true; btn.textContent = 'Creating…'; btn.setAttribute("data-i18n", "Creating…"); }
     authMutation('/api/backup/recovery/create', 'POST')
       .then(function (r) { return r.json(); })
       .then(function (d) {
         toast(d.success ? 'Backup created: ' + esc(d.filename || '') : 'Backup failed', !d.success);
-        if (btn) { btn.disabled = false; btn.textContent = 'Back up now'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Back up now'; btn.setAttribute("data-i18n", "Back up now"); }
         loadAll(root);
       })
       .catch(function () {
         toast('Backup failed', true);
-        if (btn) { btn.disabled = false; btn.textContent = 'Back up now'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Back up now'; btn.setAttribute("data-i18n", "Back up now"); }
       });
   }
 
@@ -265,14 +268,14 @@
 
         // Hero stats
         var lastStr = d.last_backup ? fmtDate(d.last_backup) : 'Never';
-        set(root, 'hero-last',    lastStr);
+        set(root, 'hero-last', lastStr, !d.last_backup);
         var next = !d.enabled
           ? 'Manual only'
           : (d.last_backup && d.interval_hours
             ? new Date(new Date(d.last_backup).getTime() + d.interval_hours * 3600000).toLocaleString()
             : 'Scheduled');
-        set(root, 'hero-next',    next);
-        set(root, 'hero-encrypt', 'Plain SQLite here · encrypted in cloud');
+        set(root, 'hero-next', next, !d.enabled || !(d.last_backup && d.interval_hours));
+        set(root, 'hero-encrypt', 'Plain SQLite here · encrypted in cloud', true);
 
         // Hero title + badge: reflect configured and witnessed sync state.
         var hasCloud = d.cloud_destinations && d.cloud_destinations.length > 0;
@@ -283,30 +286,25 @@
           return dest.last_sync_status === 'failed';
         });
         var titleEl = q(root, 'cloud-title');
-        if (titleEl) titleEl.textContent = hasCloud ? 'Cloud destination configured' : 'No cloud destination';
+        if (titleEl) slmSetLabel(titleEl, hasCloud ? 'Cloud destination configured' : 'No cloud destination');
         var badgeEl = q(root, 'cloud-badge');
         if (badgeEl) {
           badgeEl.className = 'badge ' + (failed ? 'danger' : allSuccessful ? 'ok' : 'warn');
           badgeEl.replaceChildren();
           var dot = el('span'); dot.className = 'dot';
           badgeEl.appendChild(dot);
-          badgeEl.appendChild(document.createTextNode(
-            failed
-              ? ' One or more syncs failed'
-              : allSuccessful
-                ? ' Latest reported syncs succeeded'
-                : hasCloud ? ' Sync incomplete or pending' : ' Not connected'
-          ));
+          badgeEl.appendChild(document.createTextNode(' '));
+          badgeEl.appendChild(slmSetLabel(el('span'), failed ? 'One or more syncs failed'
+            : allSuccessful ? 'Latest reported syncs succeeded' : hasCloud ? 'Sync incomplete or pending' : 'Not connected'));
         }
         var subEl = q(root, 'cloud-sub');
         if (subEl) {
           if (hasCloud) {
             var dest = d.cloud_destinations[0];
             var destStr = dest.display_name || dest.destination_type || 'cloud';
-            subEl.textContent = 'Copies are encrypted on this computer before upload to your private ' +
-              destStr + '. The provider stores only ciphertext; keep your recovery key safe.';
+            slmSetLabel(subEl, ['Copies are encrypted on this computer before upload to your private {0}. The provider stores only ciphertext; keep your recovery key safe.', String(destStr)]);
           } else {
-            subEl.textContent = 'Local snapshots are plaintext SQLite. Cloud copies are encrypted on this computer before upload.';
+            subEl.textContent = 'Local snapshots are plaintext SQLite. Cloud copies are encrypted on this computer before upload.'; subEl.setAttribute("data-i18n", "Local snapshots are plaintext SQLite. Cloud copies are encrypted on this computer before upload.");
           }
         }
         var orb = q(root, 'orb');
@@ -319,7 +317,7 @@
         set(root, 'kpi-size',   totalMb > 1024
           ? (totalMb / 1024).toFixed(1) + ' GB'
           : totalMb.toFixed(0) + ' MB');
-        set(root, 'kpi-retain', (d.max_backups || cnt) + ' snapshots');
+        set(root, 'kpi-retain', ['{0} snapshots', d.max_backups || cnt], true);
         set(root, 'kpi-count',  String(cnt));
 
         if (d.backups) renderHistory(root, d.backups);
@@ -374,7 +372,7 @@
     // Page head — matches design's <div class="page-head"> block
     var pageHead = el('div');
     pageHead.className = 'page-head';
-    pageHead.appendChild(el('h2', { text:'Backup & cloud sync' }));
+    pageHead.appendChild(el('h2', { text:'Backup & cloud sync', "data-i18n": "Backup & cloud sync" }));
     var desc = el('p');
     desc.textContent = 'Your memory lives on this machine as plaintext SQLite snapshots. ' +
       'Copies sent to a private GitHub repository or your Google Drive are encrypted on this ' +
@@ -422,15 +420,15 @@
       display:'flex', alignItems:'center', gap:'12px', padding:'0 22px', height:'52px' });
 
     var backBtn = el('button', { type:'button' }); backBtn.className = 'btn ghost sm';
-    backBtn.textContent = '← Settings';
+    backBtn.textContent = '← Settings'; backBtn.setAttribute("data-i18n", "← Settings");
     backBtn.addEventListener('click', function () {
       overlay.style.display = 'none';
     });
     topbar.appendChild(backBtn);
-    topbar.appendChild(el('span', { text:'Backup & Cloud' },
+    topbar.appendChild(el('span', { text:'Backup & Cloud', "data-i18n": "Backup & Cloud" },
       { fontWeight:'640', fontSize:'15px' }));
 
-    var escHint = el('span', { text:'Esc to close' },
+    var escHint = el('span', { text:'Esc to close', "data-i18n": "Esc to close" },
       { marginLeft:'auto', fontSize:'11.5px', color:'var(--fg-3)' });
     topbar.appendChild(escHint);
 

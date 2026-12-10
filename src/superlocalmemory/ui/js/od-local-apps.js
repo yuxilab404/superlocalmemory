@@ -42,10 +42,10 @@
     row.appendChild(h('span', { text: app.version_reported === false ? 'Tools unreported' : (app.tools || []).length + ' tools' }));
     var tools = app.tools_profile ? profileName(data || {}, app.tools_profile) : '';
     if (tools) row.appendChild(h('span', { className: 'badge neutral', text: tools }));
-    if (app.stale_version) row.appendChild(h('span', { className: 'badge warn', text: 'Stale version' }));
-    if (app.version_reported === false) row.appendChild(h('span', { className: 'badge warn', text: 'Version unreported' }));
-    if (app.connection_evidence === 'live-process') row.appendChild(h('span', { className: 'badge warn', text: 'Connection unconfirmed' }));
-    var button = h('button', { type: 'button', className: 'btn secondary sm', text: 'Reconnect', 'data-reconnect': app.session_id });
+    if (app.stale_version) row.appendChild(h('span', { className: 'badge warn', text: 'Stale version', "data-i18n": "Stale version" }));
+    if (app.version_reported === false) row.appendChild(h('span', { className: 'badge warn', text: 'Version unreported', "data-i18n": "Version unreported" }));
+    if (app.connection_evidence === 'live-process') row.appendChild(h('span', { className: 'badge warn', text: 'Connection unconfirmed', "data-i18n": "Connection unconfirmed" }));
+    var button = h('button', { type: 'button', className: 'btn secondary sm', text: 'Reconnect', "data-i18n": "Reconnect", 'data-reconnect': app.session_id });
     button.addEventListener('click', function () { reconnect(state, app, button); });
     row.appendChild(button);
     return row;
@@ -59,7 +59,7 @@
       .then(function (data) {
         if (!data || data.requested !== true) throw new Error('Unconfirmed');
         state.message.textContent = 'Reconnect requested. Open the app’s MCP connection again, or restart ' + app.name + '.';
-      }).catch(function () { state.message.textContent = 'Reconnect was not confirmed. Refresh status and retry.'; })
+      }).catch(function () { state.message.textContent = 'Reconnect was not confirmed. Refresh status and retry.'; state.message.setAttribute("data-i18n", "Reconnect was not confirmed. Refresh status and retry."); })
       .finally(function () { state.busy = false; button.disabled = false; });
   }
 
@@ -80,8 +80,8 @@
     (data.configured_hosts || []).filter(function (host) { return !host.live; }).forEach(function (host) {
       var row = state.h('li', { className: 'apps-row apps-local-row' });
       row.appendChild(state.h('strong', { text: host.name }));
-      row.appendChild(state.h('span', { className: 'badge neutral', text: 'Set up' }));
-      row.appendChild(state.h('span', { className: 'muted-info', text: 'Open the app to connect.' }));
+      row.appendChild(state.h('span', { className: 'badge neutral', text: 'Set up', "data-i18n": "Set up" }));
+      row.appendChild(state.h('span', { className: 'muted-info', text: 'Open the app to connect.', "data-i18n": "Open the app to connect." }));
       state.list.appendChild(row);
     });
     var shown = data.apps.length + (data.configured_hosts || []).filter(function (host) { return !host.live; }).length;
@@ -103,10 +103,10 @@
     return attempt.then(function (data) { render(state, data); })
       .catch(function () {
         state.failed = true;
-        state.count.textContent = 'Status unavailable';
+        state.count.textContent = 'Status unavailable'; state.count.setAttribute("data-i18n", "Status unavailable");
         state.hostCounts.textContent = '';
         state.list.textContent = ''; state.empty.hidden = true; state.submit.disabled = true;
-        state.message.textContent = 'Could not check local apps. Click Refresh status to try again.';
+        state.message.textContent = 'Could not check local apps. Click Refresh status to try again.'; state.message.setAttribute("data-i18n", "Could not check local apps. Click Refresh status to try again.");
       }).finally(function () { state.loading = false; state.refresh.disabled = false; });
   }
 
@@ -114,13 +114,13 @@
     event.preventDefault();
     if (state.busy || state.submit.disabled) return;
     state.busy = true; state.submit.disabled = true;
-    state.message.textContent = 'Saving the app’s MCP settings…';
+    state.message.textContent = 'Saving the app’s MCP settings…'; state.message.setAttribute("data-i18n", "Saving the app’s MCP settings…");
     call(API + '/connect', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ host: state.host.value, tools_profile: state.profile.value }) })
       .then(function (data) {
         if (!data || data.success !== true) throw new Error('Unconfirmed');
         state.message.textContent = data.message || 'Settings saved. Open or restart the app to connect.';
-      }).catch(function () { state.message.textContent = 'App setup was not confirmed. Check the app is installed and retry.'; })
+      }).catch(function () { state.message.textContent = 'App setup was not confirmed. Check the app is installed and retry.'; state.message.setAttribute("data-i18n", "App setup was not confirmed. Check the app is installed and retry."); })
       .finally(function () { state.busy = false; state.submit.disabled = false; });
   }
 
@@ -128,13 +128,13 @@
     var h = state.h;
     state.host = h('select', { className: 'tin', 'data-local-host': '' });
     state.profile = h('select', { className: 'tin', 'data-tools-profile': '' });
-    state.submit = h('button', { type: 'submit', className: 'btn primary', text: 'Connect app' });
+    state.submit = h('button', { type: 'submit', className: 'btn primary', text: 'Connect app', "data-i18n": "Connect app" });
     state.submit.disabled = true;
     var form = h('form', { className: 'card-pad apps-local-setup' }, [
-      h('h4', { text: 'Connect a local app' }),
-      h('p', { text: 'Choose an app and the tools it can use. Settings are saved here; opening the app establishes its connection.' }),
-      h('label', { text: 'App ' }, [state.host]),
-      h('label', { text: 'MCP tools ' }, [state.profile]), state.submit
+      h('h4', { text: 'Connect a local app', "data-i18n": "Connect a local app" }),
+      h('p', { text: 'Choose an app and the tools it can use. Settings are saved here; opening the app establishes its connection.', "data-i18n": "Choose an app and the tools it can use. Settings are saved here; opening the app establishes its connection." }),
+      h('label', {}, [h('span', { text: 'App', 'data-i18n': 'App' }), ' ', state.host]),
+      h('label', {}, [h('span', { text: 'MCP tools', 'data-i18n': 'MCP tools' }), ' ', state.profile]), state.submit
     ]);
     form.addEventListener('submit', function (event) { connect(state, event); });
     return form;
@@ -145,16 +145,16 @@
     if (!ui) return null;
     var state = { h: ui.h, busy: false, loading: false };
     var h = state.h;
-    state.count = h('span', { className: 'badge neutral', text: 'Checking…', 'data-live-count': '' });
-    state.refresh = h('button', { type: 'button', className: 'btn secondary sm', text: 'Refresh status' });
+    state.count = h('span', { className: 'badge neutral', text: 'Checking…', "data-i18n": "Checking…", 'data-live-count': '' });
+    state.refresh = h('button', { type: 'button', className: 'btn secondary sm', text: 'Refresh status', "data-i18n": "Refresh status" });
     state.list = h('ul', { className: 'apps-list' });
-    state.hostCounts = h('div', { className: 'apps-local-counts', 'data-host-counts': '', 'aria-label': 'Live MCP processes by app' });
-    state.empty = h('p', { className: 'muted-info', text: 'No local apps connected. Choose your app below to set up its memory tools.' });
+    state.hostCounts = h('div', { className: 'apps-local-counts', 'data-host-counts': '', 'aria-label': 'Live MCP processes by app', "data-i18n-aria-label": "Live MCP processes by app" });
+    state.empty = h('p', { className: 'muted-info', text: 'No local apps connected. Choose your app below to set up its memory tools.', "data-i18n": "No local apps connected. Choose your app below to set up its memory tools." });
     state.empty.hidden = true;
     state.message = h('p', { role: 'status', 'aria-live': 'polite' });
     var card = h('section', { className: 'card', 'data-local-apps': '' }, [
-      h('div', { className: 'card-head' }, [h('h3', { text: 'Apps on this computer' }), state.count, state.refresh]),
-      h('p', { className: 'card-pad muted-info', text: 'Connected counts include confirmed links. If an older app is missing, reopen its connection so it can report here.' }),
+      h('div', { className: 'card-head' }, [h('h3', { text: 'Apps on this computer', "data-i18n": "Apps on this computer" }), state.count, state.refresh]),
+      h('p', { className: 'card-pad muted-info', text: 'Connected counts include confirmed links. If an older app is missing, reopen its connection so it can report here.', "data-i18n": "Connected counts include confirmed links. If an older app is missing, reopen its connection so it can report here." }),
       h('div', { className: 'card-pad' }, [state.hostCounts, state.list, state.empty, state.message]), buildForm(state)
     ]);
     state.refresh.addEventListener('click', function () { refresh(state); });

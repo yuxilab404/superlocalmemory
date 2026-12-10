@@ -6,7 +6,7 @@ async function loadIDEStatus() {
     try {
         var response = await fetch('/api/v3/ide/status');
         if (!response.ok) {
-            showPaneError(CID, paneErrorMessage(response.status), loadIDEStatus, false);
+            showPaneError(CID, paneErrorMessage(response.status, true), loadIDEStatus, false);
             return;
         }
         var data = await response.json();
@@ -36,10 +36,10 @@ async function loadIDEStatus() {
             var badge = document.createElement('span');
             if (ide.installed) {
                 badge.className = 'badge bg-success';
-                badge.textContent = 'Installed';
+                badge.textContent = 'Installed'; badge.setAttribute("data-i18n", "Installed");
             } else {
                 badge.className = 'badge bg-secondary';
-                badge.textContent = 'Not Found';
+                badge.textContent = 'Not Found'; badge.setAttribute("data-i18n", "Not Found");
             }
             tdInstalled.appendChild(badge);
             tr.appendChild(tdInstalled);
@@ -56,7 +56,7 @@ async function loadIDEStatus() {
                 var btn = document.createElement('button');
                 btn.className = 'btn btn-sm btn-outline-primary ide-connect-btn';
                 btn.dataset.ide = ide.id;
-                btn.textContent = 'Connect';
+                btn.textContent = 'Connect'; btn.setAttribute("data-i18n", "Connect");
                 tdAction.appendChild(btn);
             }
             tr.appendChild(tdAction);
@@ -64,7 +64,7 @@ async function loadIDEStatus() {
             tbody.appendChild(tr);
         });
     } catch (e) {
-        showPaneError('ide-list-body', paneErrorMessage(0), loadIDEStatus, false);
+        showPaneError('ide-list-body', paneErrorMessage(0, true), loadIDEStatus, false);
         console.log('IDE status error:', e);
     }
 }

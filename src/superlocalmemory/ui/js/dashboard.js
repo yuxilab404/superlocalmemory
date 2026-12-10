@@ -87,7 +87,8 @@ async function loadDashboardStats() {
         setKpiValue('k-edges', edges);
         setKpiValue('k-facts', facts);
         setKpiValue('k-clu',   clusters);
-        setTextById('k-mem-delta', facts.toLocaleString() + ' facts extracted');
+        var delta = document.getElementById('k-mem-delta');
+        if (delta) slmSetLabel(delta, ['{0} facts extracted', facts.toLocaleString()]);
 
         // Legacy hidden compat IDs (core.js loadStats() may race — that's OK,
         // the hidden IDs are only a data bridge, not visible).
@@ -113,7 +114,7 @@ function markStatsUnavailable() {
         el.textContent = '';
         var span = document.createElement('span');
         span.className = 'kpi-unavailable';
-        span.textContent = 'Unavailable';
+        span.textContent = 'Unavailable'; span.setAttribute("data-i18n", "Unavailable");
         el.appendChild(span);
     });
     ['k-edges', 'k-clu'].forEach(function (id) { setTextById(id, '0'); });
@@ -121,7 +122,7 @@ function markStatsUnavailable() {
     if (delta && !delta.querySelector('button')) {
         delta.textContent = '';
         var b = document.createElement('button');
-        b.type = 'button'; b.className = 'kpi-retry'; b.textContent = 'Retry';
+        b.type = 'button'; b.className = 'kpi-retry'; b.textContent = 'Retry'; b.setAttribute("data-i18n", "Retry");
         b.addEventListener('click', function (e) {
             e.stopPropagation();
             delta.textContent = ' ';
@@ -173,7 +174,7 @@ async function loadDashboardTimeline() {
         if (avgEl) avgEl.textContent = (total / 365).toFixed(1);
 
         if (!total || typeof window.slmSpark !== 'function') {
-            spBig.textContent = 'No dated memory history recorded for this profile.';
+            spBig.textContent = 'No dated memory history recorded for this profile.'; spBig.setAttribute("data-i18n", "No dated memory history recorded for this profile.");
             spBig.className = 'muted';
             return true;
         }
@@ -188,7 +189,7 @@ async function loadDashboardTimeline() {
         }
         return true;
     } catch (e) {
-        spBig.textContent = 'Memory history unavailable.';
+        spBig.textContent = 'Memory history unavailable.'; spBig.setAttribute("data-i18n", "Memory history unavailable.");
         spBig.className = 'muted';
         return false;
     }
@@ -219,13 +220,13 @@ async function loadDashboardFeed() {
     try {
         var r = await fetch('/api/memories?limit=6', { credentials: 'same-origin' });
         if (!r.ok) {
-            feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px">No recent activity</div>';
+            feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px" data-i18n="No recent activity">No recent activity</div>';
             return false;
         }
         var data = await r.json();
         var items = data.memories || data.results || data || [];
         if (!Array.isArray(items) || items.length === 0) {
-            feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px">No memories yet — start capturing!</div>';
+            feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px" data-i18n="No memories yet — start capturing!">No memories yet — start capturing!</div>';
             return true;
         }
 
@@ -271,7 +272,7 @@ async function loadDashboardFeed() {
         });
         return true;
     } catch (e) {
-        feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px">Activity unavailable</div>';
+        feedEl.innerHTML = '<div class="muted" style="padding:12px;text-align:center;font-size:13px" data-i18n="Activity unavailable">Activity unavailable</div>';
         return false;
     }
 }
@@ -284,7 +285,7 @@ function loadDashboardSources(stats) {
     if (!srcEl) return;
     var sourceStatus = stats && stats.ingestion_sources_status;
     if (sourceStatus && sourceStatus.available === false) {
-        srcEl.textContent = 'Provenance metrics are temporarily unavailable.';
+        srcEl.textContent = 'Provenance metrics are temporarily unavailable.'; srcEl.setAttribute("data-i18n", "Provenance metrics are temporarily unavailable.");
         srcEl.className = 'muted';
         return;
     }
@@ -292,7 +293,7 @@ function loadDashboardSources(stats) {
         ? stats.ingestion_sources
         : [];
     if (!sources.length) {
-        srcEl.textContent = 'No provenance recorded for this profile.';
+        srcEl.textContent = 'No provenance recorded for this profile.'; srcEl.setAttribute("data-i18n", "No provenance recorded for this profile.");
         srcEl.className = 'muted';
         return;
     }
@@ -378,30 +379,29 @@ function setTextById(id, val) {
 // Rendered from status.active — what actually runs — not status.mode: the
 // never-chosen starting mode "auto" runs the on-device check once it is set
 // up, and the card must not say "Off" while it does.
-function answerCheckSummaryText(status) {
+function answerCheckSummaryText(status, asLabel) {
     var jev = status.jev || {};
     var providerName = jev.provider === 'openrouter' ? 'OpenRouter' : 'TypeSafe';
+    var message = null;
     if (status.laya && status.laya.state === 'failed') {
-        return 'On this Mac · failed' + (status.laya.error ? ': ' + status.laya.error : '');
-    }
-    if (status.active === 'laya') {
-        return 'On this Mac · configured' + (status.mode === 'auto' ? ' (turned on by itself)' : '');
-    }
-    if (status.active === 'jev') {
-        // No live health signal exists for the hosted check; the status carries
-        // only the last Test, so say that and never "ready".
+        message = status.laya.error ? ['{0}: {1}', ['On this Mac · failed'], String(status.laya.error)] : 'On this Mac · failed';
+    } else if (status.active === 'laya') {
+        message = status.mode === 'auto' ? 'On this Mac · configured (turned on by itself)' : 'On this Mac · configured';
+    } else if (status.active === 'jev') {
+        // The status carries only the last test, so report its result.
         var test = (status.tests || {}).jev;
-        var line = 'Online (' + providerName + ') · ' + (!test ? 'not tested yet'
-            : test.ok ? 'last test passed'
-            : 'last test failed' + (test.message ? ': ' + test.message : ''));
-        if (jev.rerank && jev.rerank.active) line += ' · reordering on';
-        return line;
+        var result = !test ? ['not tested yet'] : test.ok ? ['last test passed']
+            : test.message ? ['{0}: {1}', ['last test failed'], String(test.message)] : ['last test failed'];
+        message = ['Online ({0}) · {1}{2}', providerName, result,
+            jev.rerank && jev.rerank.active ? [' · reordering on'] : ''];
+    } else if (status.mode === 'laya') {
+        message = 'On this Mac · not checking';
+    } else if (status.mode === 'jev') {
+        message = ['Online ({0}) · off', providerName];
+    } else if (status.laya.state === 'installing') {
+        message = 'On this Mac · setting up';
     }
-    // Nothing runs. Say why when something was chosen.
-    if (status.mode === 'laya') return 'On this Mac · not checking';
-    if (status.mode === 'jev') return 'Online (' + providerName + ') · off';
-    if (status.laya.state === 'installing') return 'On this Mac · setting up';
-    return null;
+    return asLabel || !message ? message : slmFormatLabel(message, 'en');
 }
 
 function loadAnswerCheckSummary() {
@@ -410,15 +410,15 @@ function loadAnswerCheckSummary() {
     }).then(function (status) {
         var el = document.getElementById('dashboard-answer-check');
         if (!el || !status || !status.laya) return;
-        el.innerHTML = '';
-        var text = answerCheckSummaryText(status);
-        if (text) { el.textContent = text; return; }
+        el.replaceChildren();
+        var text = answerCheckSummaryText(status, true);
+        if (text) { el.appendChild(slmSetLabel(document.createElement('span'), text)); return; }
         var neverConfigured = status.laya.state === 'not_installed' &&
             !(status.jev && status.jev.has_key);
         if (neverConfigured) {
             var link = document.createElement('a');
             link.href = '#';
-            link.textContent = 'Not set up — Set up';
+            slmSetLabel(link, 'Not set up — Set up');
             link.addEventListener('click', function (e) {
                 e.preventDefault();
                 var navLink = document.querySelector('.nav-link[data-tab="settings-pane"]');
@@ -427,7 +427,7 @@ function loadAnswerCheckSummary() {
             el.appendChild(link);
             return;
         }
-        el.textContent = 'Off';
+        el.appendChild(slmSetLabel(document.createElement('span'), 'Off'));
     }).catch(function () {});
 }
 
@@ -437,7 +437,7 @@ async function loadDashboard() {
     try {
         var response = await fetch('/api/v3/dashboard', { credentials: 'same-origin' });
         if (!response.ok) {
-            showPaneError(PANE_ID, paneErrorMessage(response.status), loadDashboard, true);
+            showPaneError(PANE_ID, paneErrorMessage(response.status, true), loadDashboard, true);
             return false;
         }
         var data = await response.json();
@@ -491,7 +491,7 @@ async function loadDashboard() {
         });
         return true;
     } catch (e) {
-        showPaneError(PANE_ID, paneErrorMessage(0), loadDashboard, true);
+        showPaneError(PANE_ID, paneErrorMessage(0, true), loadDashboard, true);
         console.log('Dashboard load error:', e);
         return false;
     }
@@ -516,10 +516,10 @@ document.addEventListener('click', function(e) {
             body: JSON.stringify({mode: mode})
         }).then(function(r) {
             if (!r.ok) return r.json().catch(function() { return {}; }).then(function(d) {
-                showToast('Mode switch failed: ' + (d.error || d.detail || r.status), 'error');
+                showToast('Mode switch failed: ' + (d.error || d.detail || r.status), 'error', ['Mode switch failed: {0}', d.error || d.detail || r.status]);
             });
             return r.json().then(function() { loadDashboard(); });
-        }).catch(function() { showToast('Mode switch failed: network error', 'error'); });
+        }).catch(function() { showToast('Mode switch failed: network error', 'error', true); });
     }
 });
 
@@ -544,7 +544,7 @@ document.getElementById('quick-store-btn')?.addEventListener('click', async func
     if (!content) return;
     btn.disabled = true;
     btn.setAttribute('data-i18n', 'Storing…');
-    btn.textContent = 'Storing…';
+    btn.textContent = 'Storing…'; btn.setAttribute("data-i18n", "Storing…");
     try {
         var token = await dashboardInstallToken();
         if (!token) throw new Error('local write credential unavailable');
@@ -560,13 +560,13 @@ document.getElementById('quick-store-btn')?.addEventListener('click', async func
         await r.json();
         if (input) input.value = '';
         refreshDashboard({ force: true });
-        showToast('Stored!');
+        showToast('Stored!', undefined, true);
     } catch(e) {
-        showToast('Store failed: ' + e.message);
+        showToast('Store failed: ' + e.message, undefined, ['Store failed: {0}', e.message]);
     } finally {
         btn.disabled = false;
         btn.setAttribute('data-i18n', 'Store');
-        btn.textContent = 'Store';
+        btn.textContent = 'Store'; btn.setAttribute("data-i18n", "Store");
     }
 });
 
@@ -615,7 +615,7 @@ document.getElementById('quick-recall-btn')?.addEventListener('click', function(
         if (div) {
             var label = document.createElement('span');
             label.setAttribute('data-i18n', 'Search failed:');
-            label.textContent = 'Search failed:';
+            label.textContent = 'Search failed:'; label.setAttribute("data-i18n", "Search failed:");
             div.replaceChildren(label, document.createTextNode(' ' + e.message));
         }
     });

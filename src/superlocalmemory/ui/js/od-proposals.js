@@ -25,6 +25,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -128,7 +129,7 @@
     if (badge) badge.textContent = count ? String(count) : '';
     pending.forEach(function (s) { b.appendChild(pendingRow(s)); });
     if (applied.length) {
-      b.appendChild(el('p', 'dash-card-meta', 'Recently applied'));
+      b.appendChild(el('p', 'dash-card-meta', ['Recently applied']));
       applied.forEach(function (s) { b.appendChild(appliedRow(s)); });
     }
   }

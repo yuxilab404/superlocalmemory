@@ -60,7 +60,10 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = String(text);
+    if (text != null) {
+      n.textContent = String(text);
+      n.setAttribute('data-i18n', text);
+    }
     return n;
   }
   function link(href, text) {
@@ -77,7 +80,8 @@
     if (pane.querySelector('[data-pane-help]')) return;
     var strip = el('p', 'pane-help');
     strip.setAttribute('data-pane-help', paneId);
-    strip.appendChild(el('span', null, spec[0] + ' '));
+    strip.appendChild(el('span', null, spec[0]));
+    strip.appendChild(document.createTextNode(' '));
     strip.appendChild(link(guideBase + spec[1], 'Read the guide'));
     if (paneId === 'dashboard-pane') {
       var heroText = pane.querySelector('.dash-hero-text');
@@ -113,7 +117,9 @@
   }
   function show(btn) {
     var b = box();
-    b.textContent = btn.getAttribute('data-tip');
+    var text = btn.getAttribute('data-tip');
+    b.textContent = text;
+    b.setAttribute('data-i18n', text);
     b.hidden = false;
     var r = btn.getBoundingClientRect();
     var w = Math.min(280, window.innerWidth - 24);
@@ -137,7 +143,11 @@
     var b = el('button', 'info-tip');
     b.type = 'button';
     b.setAttribute('data-tip', text);
-    b.setAttribute('aria-label', 'More info about ' + label + ': ' + text);
+    if (typeof window.slmSetLabel === 'function') {
+      window.slmSetLabel(b, ['More info about {0}: {1}', [label], [text]], 'aria-label');
+    } else {
+      b.setAttribute('aria-label', 'More info about ' + label + ': ' + text);
+    }
     b.id = 'slm-tip-' + (++uid);
     b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.9" r="0.95" fill="currentColor"/><path d="M8 7.3v4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     return b;
@@ -158,13 +168,14 @@
   function applyTips() {
     TIPS.forEach(function (d) {
       document.querySelectorAll(d.sel).forEach(function (n) {
-        var txt = (n.textContent || '').trim().toLowerCase();
-        if (txt.indexOf(d.find) !== 0 && !(d.find === 'documents' && txt.indexOf('documents') === 0)) return;
+        var marked = n.hasAttribute('data-i18n') ? n : n.querySelector('[data-i18n]');
+        var source = marked ? marked.getAttribute('data-i18n') : (n.textContent || '').trim();
+        if (source.toLowerCase().indexOf(d.find) !== 0) return;
         if (n.getAttribute('data-has-tip')) return;
         n.setAttribute('data-has-tip', '1');
-        var label = (n.textContent || '').trim().split('\n')[0].slice(0, 40);
+        var label = source.split('\n')[0];
         var b = makeTip(d.tip, label);
-        if (d.after && n.parentNode) n.parentNode.insertBefore(b, n.nextSibling);
+        if ((d.after || marked === n) && n.parentNode) n.parentNode.insertBefore(b, n.nextSibling);
         else n.appendChild(b);
       });
     });
@@ -187,7 +198,10 @@
 
     var head = el('div', 'help-head');
     head.appendChild(el('h3', null, 'Help & docs')).id = 'slm-help-title';
-    var close = el('button', 'btn icon ghost help-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close help');
+    var close = el('button', 'btn icon ghost help-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close help');
+    close.setAttribute('data-i18n-aria-label', 'Close help');
     close.addEventListener('click', closePanel);
     head.appendChild(close);
     panel.appendChild(head);
@@ -254,7 +268,7 @@
     b.type = 'button'; b.id = 'od-help-btn';
     b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.1 6.2a2 2 0 1 1 3 1.7c-.7.4-1.1.8-1.1 1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.6" r=".9" fill="currentColor"/></svg>';
-    b.appendChild(document.createTextNode(' Help & docs'));
+    b.appendChild(el('span', null, 'Help & docs'));
     b.addEventListener('click', function () { if (panel && !panel.hidden) closePanel(); else openPanel(); });
     foot.appendChild(b);
     return true;

@@ -31,6 +31,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -168,12 +169,12 @@
       return;
     }
     body.appendChild(el('p', 'dash-card-lead',
-      'Move your memory over from ChatGPT, Claude, Mem0, Letta, or a folder of notes.'));
+      ['Move your memory over from ChatGPT, Claude, Mem0, Letta, or a folder of notes.']));
     body.appendChild(el('p', 'dash-card-meta',
-      'Importing is turned off. When you turn it on you can choose a file, see what is in it, ' +
-      'and undo the whole import afterwards.'));
+      ['Importing is turned off. When you turn it on you can choose a file, see what is in it, ' +
+      'and undo the whole import afterwards.']));
     var actions = el('div', 'truth-actions');
-    var b = button('Turn on importing', 'primary', function () { turn('on'); });
+    var b = button(['Turn on importing'], 'primary', function () { turn('on'); });
     b.disabled = view.busy;
     actions.appendChild(b);
     body.appendChild(actions);
@@ -181,14 +182,14 @@
 
   function drawPick(body) {
     body.appendChild(el('p', 'dash-card-lead',
-      'Move your memory over from ChatGPT, Claude, Mem0, Letta, or a folder of notes.'));
+      ['Move your memory over from ChatGPT, Claude, Mem0, Letta, or a folder of notes.']));
     body.appendChild(el('p', 'dash-card-meta',
       'Choose the file you exported (a .json or .zip file, an agent file, or a Markdown or text ' +
       'file). Nothing is saved until you press Import, and you can undo it afterwards. ' +
       'What you already remember is never changed.'));
     var input = el('input'); input.type = 'file'; input.id = 'dash-import-file';
     input.accept = '.json,.zip,.af,.md,.markdown,.txt';
-    input.setAttribute('aria-label', 'Choose a file to import');
+    input.setAttribute('aria-label', 'Choose a file to import'); input.setAttribute("data-i18n-aria-label", "Choose a file to import");
     input.disabled = view.busy;
     input.addEventListener('change', function () { chosen(input.files && input.files[0]); });
     var actions = el('div', 'truth-actions');
@@ -201,7 +202,7 @@
     body.appendChild(el('p', 'dash-card-lead', p.summary));
     if (p.would_save === 0) {
       body.appendChild(el('p', 'dash-card-meta tone-warn',
-        'Everything in this file is already in your memory, so there is nothing new to import.'));
+        ['Everything in this file is already in your memory, so there is nothing new to import.']));
     } else {
       body.appendChild(el('p', 'dash-card-meta',
         plural(p.would_save, 'piece', 'pieces') + ' will be added. They are marked as imported, ' +
@@ -224,7 +225,7 @@
     body.appendChild(el('p', 'dash-card-lead', label + (r.state === 'running' ? ' ... ' + pct + '%' : '')));
     if (r.state === 'running' || r.state === 'queued') {
       var bar = el('progress'); bar.max = 100; bar.value = pct;
-      bar.setAttribute('aria-label', 'Import progress');
+      bar.setAttribute('aria-label', 'Import progress'); bar.setAttribute("data-i18n-aria-label", "Import progress");
       body.appendChild(bar);
       body.appendChild(el('p', 'dash-card-meta',
         plural(r.saved_items, 'piece', 'pieces') + ' saved so far. You can leave this page; ' +
@@ -235,9 +236,9 @@
       return;
     }
     if (r.state === 'rolling_back') {
-      var b2 = el('progress'); b2.setAttribute('aria-label', 'Taking the import back');
+      var b2 = el('progress'); b2.setAttribute('aria-label', 'Taking the import back'); b2.setAttribute("data-i18n-aria-label", "Taking the import back");
       body.appendChild(b2);
-      body.appendChild(el('p', 'dash-card-meta', 'This can take a minute for a big import.'));
+      body.appendChild(el('p', 'dash-card-meta', ['This can take a minute for a big import.']));
       return;
     }
     drawFinished(body, r);
@@ -251,7 +252,7 @@
     }
     if (r.state === 'rolled_back') {
       body.appendChild(el('p', 'dash-card-meta tone-ok',
-        'Undone. Your memory is exactly as it was before this import.'));
+        ['Undone. Your memory is exactly as it was before this import.']));
     }
     if (r.note) body.appendChild(el('p', 'dash-card-meta tone-warn', r.note));
     var left = (r.skipped_words || []).filter(function (s) { return s.count > 0; });
@@ -280,7 +281,7 @@
     var shown = view.runs.filter(function (r) { return !view.run || r.run_id !== view.run.run_id; })
       .slice(0, 3);
     if (!shown.length) return;
-    body.appendChild(el('p', 'dash-card-meta', 'Earlier imports'));
+    body.appendChild(el('p', 'dash-card-meta', ['Earlier imports']));
     shown.forEach(function (r) {
       var row = el('div', 'truth-item');
       row.appendChild(el('p', 'dash-card-lead',
@@ -306,7 +307,7 @@
     else if (view.run) drawRun(body);
     else if (view.preview) drawPreview(body);
     else drawPick(body);
-    if (view.busy && !view.run) body.appendChild(el('p', 'dash-card-meta', 'One moment ...'));
+    if (view.busy && !view.run) body.appendChild(el('p', 'dash-card-meta', ['One moment ...']));
     if (view.error) body.appendChild(el('p', 'dash-card-meta tone-warn truth-error', view.error));
     if (view.enabled && !view.preview) drawRecent(body);
   }

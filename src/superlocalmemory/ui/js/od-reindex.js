@@ -47,7 +47,7 @@
     _parts.cancel = part('button', 'cancel', { display: 'none', marginTop: '6px' });
     _parts.cancel.type = 'button';
     _parts.cancel.className = 'btn sm ghost';
-    _parts.cancel.textContent = 'Cancel re-index';
+    _parts.cancel.textContent = 'Cancel re-index'; _parts.cancel.setAttribute("data-i18n", "Cancel re-index");
     _parts.cancel.addEventListener('click', cancel);
     ['state', 'progress', 'note', 'error', 'cancel'].forEach(function (k) { _root.appendChild(_parts[k]); });
     return _root;

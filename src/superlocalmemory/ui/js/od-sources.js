@@ -97,7 +97,7 @@
 
   function toggleReport(panel, id) {
     if (panel.firstChild) { panel.textContent = ''; return; }
-    panel.appendChild(el('p', 'muted', 'Loading…'));
+    panel.appendChild(el('p', 'muted', ['Loading…']));
     F().api('GET', BASE + '/' + id + '/report').then(function (res) {
       panel.textContent = '';
       if (res.status === 404) return F().notAvailable(panel, 'The folder report');
@@ -109,7 +109,7 @@
   // ------------------------------------------------------------------ actions
   function rescan(msg, id) {
     F().api('POST', BASE + '/' + id + '/rescan').then(function (res) {
-      if (res.status === 404) msg.textContent = 'Not available in this build.';
+      if (res.status === 404) { msg.textContent = 'Not available in this build.'; msg.setAttribute("data-i18n", "Not available in this build."); }
       else msg.textContent = res.ok ? 'Scan queued.' : F().failText(res, 'Could not start the scan.');
     });
   }
@@ -185,7 +185,7 @@
       if (res.status === 404) { ctx.form.textContent = ''; return F().notAvailable(ctx.list, 'Connected folders'); }
       if (!res.ok) return note(ctx.list, F().failText(res, 'Could not load the folders.'));
       var found = res.data.sources || [];
-      if (!found.length) return note(ctx.list, 'No folders connected yet.');
+      if (!found.length) return note(ctx.list, ['No folders connected yet.']);
       var ul = el('ul', 'od-media-list');
       found.forEach(function (s) { ul.appendChild(folderRow(ctx, s)); });
       ctx.list.appendChild(ul);
@@ -284,7 +284,7 @@
   function pausedForRemote(ctx) {
     if (ctx.chooseBtn) {
       ctx.chooseBtn.disabled = true;
-      ctx.chooseBtn.title = 'Turn remote access off to connect a folder';
+      ctx.chooseBtn.title = 'Turn remote access off to connect a folder'; ctx.chooseBtn.setAttribute("data-i18n-title", "Turn remote access off to connect a folder");
     }
     if (!ctx.remoteBox) {
       ctx.remoteBox = el('div', 'od-folder-remote');
@@ -308,32 +308,32 @@
       ctx.chips.textContent = '';
       if (!res.ok && errCode(res) === 'remote_access_on') return pausedForRemote(ctx);
       if (res.ok && res.data && res.data.suggestions && res.data.suggestions.length) {
-        ctx.chips.appendChild(el('p', 'muted', 'Suggested folders:'));
+        ctx.chips.appendChild(el('p', 'muted', ['Suggested folders:']));
         showSuggestions(ctx, res.data.suggestions);
       }
     });
   }
 
   function buildForm(ctx) {
-    ctx.form.appendChild(el('p', 'muted', 'Connect a folder of notes, PDFs or pictures. Files stay where they are and are only read.'));
-    ctx.chooseBtn = F().button('Choose folder', 'btn sm primary', function () { chooseFolder(ctx); });
+    ctx.form.appendChild(el('p', 'muted', ['Connect a folder of notes, PDFs or pictures. Files stay where they are and are only read.']));
+    ctx.chooseBtn = F().button(['Choose folder'], 'btn sm primary', function () { chooseFolder(ctx); });
     ctx.form.appendChild(ctx.chooseBtn);
     ctx.chips = el('div', 'od-folder-chips');
     ctx.form.appendChild(ctx.chips);
-    ctx.form.appendChild(el('p', 'muted', 'or type a path'));
+    ctx.form.appendChild(el('p', 'muted', ['or type a path']));
     ctx.input = el('input');
     ctx.input.type = 'text';
     ctx.input.setAttribute('placeholder', '/path/to/folder');
-    ctx.input.setAttribute('aria-label', 'Folder path');
+    ctx.input.setAttribute('aria-label', 'Folder path'); ctx.input.setAttribute("data-i18n-aria-label", "Folder path");
     ctx.form.appendChild(ctx.input);
-    ctx.form.appendChild(F().button('Check folder', 'btn sm', function () { check(ctx); }));
+    ctx.form.appendChild(F().button(['Check folder'], 'btn sm', function () { check(ctx); }));
     loadSuggestions(ctx);
   }
 
   function odRenderSources(host) {
     host.textContent = '';
     var ctx = { form: el('div'), preview: el('div'), list: el('div') };
-    host.appendChild(el('h3', null, 'Folders'));
+    host.appendChild(el('h3', null, ['Folders']));
     buildForm(ctx);
     [ctx.form, ctx.preview, ctx.list].forEach(function (n) { host.appendChild(n); });
     return load(ctx);

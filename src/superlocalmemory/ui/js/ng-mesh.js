@@ -108,7 +108,7 @@
       if (el) el.innerHTML =
         '<div class="text-center" style="padding:24px;color:var(--ng-text-tertiary)">' +
           '<i class="bi bi-wifi-off" style="font-size:2rem;display:block;margin-bottom:8px"></i>' +
-          'Mesh broker not reachable' +
+          '<span data-i18n="Mesh broker not reachable">Mesh broker not reachable</span>' +
         '</div>';
     });
   }
@@ -142,7 +142,7 @@
         statusCard('Uptime', '—', 'bi-clock') +
         statusCard('Brokers', '—', 'bi-hdd-stack') +
       '</div>' +
-      '<div style="font-size:0.75rem;color:var(--ng-status-error);margin-top:8px;text-align:center">' +
+      '<div style="font-size:0.75rem;color:var(--ng-status-error);margin-top:8px;text-align:center" data-i18n="Mesh endpoints returned 401. The daemon may be starting — retrying automatically.">' +
         'Mesh endpoints returned 401. The daemon may be starting — retrying automatically.' +
       '</div>';
   }
@@ -153,8 +153,8 @@
     el.innerHTML =
       '<div class="text-center" style="padding:32px;color:var(--ng-text-tertiary)">' +
         '<i class="bi bi-lock" style="font-size:2.5rem;display:block;margin-bottom:12px;opacity:0.5"></i>' +
-        '<div style="font-size:0.9375rem;margin-bottom:4px">Authentication required</div>' +
-        '<div style="font-size:0.8125rem">Could not authenticate with the mesh broker. ' +
+        '<div style="font-size:0.9375rem;margin-bottom:4px" data-i18n="Authentication required">Authentication required</div>' +
+        '<div style="font-size:0.8125rem" data-i18n="Could not authenticate with the mesh broker. The dashboard token may still be loading.">Could not authenticate with the mesh broker. ' +
         'The dashboard token may still be loading.</div>' +
       '</div>';
   }
@@ -183,7 +183,7 @@
       '</div>' +
       '<div style="font-size:0.75rem;color:var(--ng-text-quaternary);margin-top:8px;text-align:center">' +
         (daemonUp ? 'Running: integrated SLM daemon' : 'No broker detected') +
-        ' · Peers register via <code>mesh_summary</code> MCP tool and expire after 60s without heartbeat' +
+        ' · Peers register via <code>mesh_summary</code> <span data-i18n="MCP tool and expire after 60s without heartbeat">MCP tool and expire after 60s without heartbeat</span>' +
       '</div>';
   }
 
@@ -225,9 +225,9 @@
       el.innerHTML =
         '<div class="text-center" style="padding:32px;color:var(--ng-text-tertiary)">' +
           '<i class="bi bi-people" style="font-size:2.5rem;display:block;margin-bottom:12px;opacity:0.3"></i>' +
-          '<div style="font-size:0.9375rem;margin-bottom:4px">No peers connected</div>' +
-          '<div style="font-size:0.8125rem">Start another Claude Code session to see it appear here.<br>' +
-          'Peers register via <code>mesh_summary</code> MCP tool.</div>' +
+          '<div style="font-size:0.9375rem;margin-bottom:4px" data-i18n="No peers connected">No peers connected</div>' +
+          '<div style="font-size:0.8125rem"><span data-i18n="Start another Claude Code session to see it appear here.">Start another Claude Code session to see it appear here.</span><br>' +
+          '<span data-i18n="Peers register via">Peers register via</span> <code>mesh_summary</code> <span data-i18n="MCP tool.">MCP tool.</span></div>' +
         '</div>';
       return;
     }
@@ -271,7 +271,7 @@
     if (!el) return;
 
     if (!events || events.length === 0) {
-      el.innerHTML = '<div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem">No events yet</div>';
+      el.innerHTML = '<div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem" data-i18n="No events yet">No events yet</div>';
       return;
     }
 
@@ -295,7 +295,7 @@
 
     var keys = Object.keys(state);
     if (keys.length === 0) {
-      el.innerHTML = '<div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem">No shared state</div>';
+      el.innerHTML = '<div style="padding:16px;color:var(--ng-text-tertiary);text-align:center;font-size:0.8125rem" data-i18n="No shared state">No shared state</div>';
       return;
     }
 

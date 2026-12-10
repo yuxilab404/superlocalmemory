@@ -75,9 +75,9 @@ function renderPaginationControls(data) {
         '<div class="d-flex justify-content-between align-items-center mt-3 small">' +
           '<span class="text-muted">Showing ' + firstIdx + '\u2013' + showing + ' of ' + total + ' memories</span>' +
           '<div class="btn-group btn-group-sm">' +
-            '<button type="button" class="btn btn-outline-secondary" ' + prevDisabled + ' data-act-click="load-memories-page" data-page="' + (_slmPage - 1) + '"><i class="bi bi-chevron-left"></i> Prev</button>' +
+            '<button type="button" class="btn btn-outline-secondary" ' + prevDisabled + ' data-act-click="load-memories-page" data-page="' + (_slmPage - 1) + '"><i class="bi bi-chevron-left"></i> <span data-i18n="Prev">Prev</span></button>' +
             '<button type="button" class="btn btn-outline-secondary disabled">Page ' + (_slmPage + 1) + ' / ' + (lastPage + 1) + '</button>' +
-            '<button type="button" class="btn btn-outline-secondary" ' + nextDisabled + ' data-act-click="load-memories-page" data-page="' + (_slmPage + 1) + '">Next <i class="bi bi-chevron-right"></i></button>' +
+            '<button type="button" class="btn btn-outline-secondary" ' + nextDisabled + ' data-act-click="load-memories-page" data-page="' + (_slmPage + 1) + '"><span data-i18n="Next">Next</span> <i class="bi bi-chevron-right"></i></button>' +
           '</div>' +
         '</div>';
 }
@@ -96,7 +96,7 @@ function renderMemoriesTable(memories, showScores) {
     // render here so this loader never throws on OD panes (mirrors the
     // #filter-category / #filter-project null-guards in loadMemories).
     if (!container) return;
-    var scoreHeader = showScores ? '<th>Score</th>' : '';
+    var scoreHeader = showScores ? '<th data-i18n="Score">Score</th>' : '';
 
     var rows = '';
     memories.forEach(function(mem, idx) {
@@ -118,7 +118,7 @@ function renderMemoriesTable(memories, showScores) {
 
         var memId = mem.memory_id || mem.id;
         var factId = mem.fact_id || '';
-        var expandBtnHtml = '<button class="btn btn-sm btn-outline-secondary expand-facts-btn ms-1" data-memory-id="' + escapeHtml(String(memId)) + '" title="View atomic facts">&#9660;</button>';
+        var expandBtnHtml = '<button class="btn btn-sm btn-outline-secondary expand-facts-btn ms-1" data-memory-id="' + escapeHtml(String(memId)) + '" title="View atomic facts" data-i18n-title="View atomic facts">&#9660;</button>';
 
         // S9-DASH-06: inline thumbs ↑/↓ on recall results. Writes a
         // reward label to action_outcomes via /api/behavioral/
@@ -132,10 +132,10 @@ function renderMemoriesTable(memories, showScores) {
                 + 'style="margin-left:8px; white-space:nowrap;">'
                 + '<button type="button" class="btn btn-sm btn-outline-success fb-up" '
                 + 'title="This was helpful (+1 reward)" '
-                + 'style="padding:0 6px; font-size:11px;">👍</button> '
+                + 'style="padding:0 6px; font-size:11px;" data-i18n-title="This was helpful (+1 reward)">👍</button> '
                 + '<button type="button" class="btn btn-sm btn-outline-danger fb-down" '
                 + 'title="Not helpful (0 reward)" '
-                + 'style="padding:0 6px; font-size:11px;">👎</button>'
+                + 'style="padding:0 6px; font-size:11px;" data-i18n-title="Not helpful (0 reward)">👎</button>'
                 + '</span>';
         }
 
@@ -153,13 +153,13 @@ function renderMemoriesTable(memories, showScores) {
 
     var tableHtml = '<table class="table table-hover memory-table"><thead><tr>'
         + '<th class="sortable" data-sort="id">ID</th>'
-        + '<th class="sortable" data-sort="category">Category</th>'
-        + '<th class="sortable" data-sort="project">Project</th>'
-        + '<th>Content</th>'
+        + '<th class="sortable" data-sort="category" data-i18n="Category">Category</th>'
+        + '<th class="sortable" data-sort="project" data-i18n="Project">Project</th>'
+        + '<th data-i18n="Content">Content</th>'
         + scoreHeader
-        + '<th class="sortable" data-sort="importance">Importance</th>'
-        + '<th>Cluster</th>'
-        + '<th class="sortable" data-sort="created">Created</th>'
+        + '<th class="sortable" data-sort="importance" data-i18n="Importance">Importance</th>'
+        + '<th data-i18n="Cluster">Cluster</th>'
+        + '<th class="sortable" data-sort="created" data-i18n="Created">Created</th>'
         + '</tr></thead><tbody>' + rows + '</tbody></table>';
 
     // All values above escaped via escapeHtml() — safe for trusted local data
@@ -350,7 +350,7 @@ async function toggleFactsExpansion(btn, memoryId) {
                 expCell.appendChild(fDiv);
             });
         } else {
-            expCell.textContent = 'No atomic facts found for this memory.';
+            expCell.textContent = 'No atomic facts found for this memory.'; expCell.setAttribute("data-i18n", "No atomic facts found for this memory.");
         }
 
         expRow.appendChild(expCell);

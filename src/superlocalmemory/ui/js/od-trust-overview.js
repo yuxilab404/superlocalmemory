@@ -15,6 +15,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -66,7 +67,7 @@
     var r = row(list, plural(fw.waiting || 0, 'memory is', 'memories are') + ' held back' +
       (fw.approved ? '; ' + fw.approved + ' promoted' : '') + '.');
     if (fw.waiting && fw.state !== 'off') {
-      var b = el('button', 'btn sm ghost', 'Review them');
+      var b = el('button', 'btn sm ghost', ['Review them']);
       b.type = 'button';
       b.style.whiteSpace = 'nowrap';
       b.addEventListener('click', function (e) { e.preventDefault(); goToWaiting(); });
@@ -130,22 +131,22 @@
     card.id = 'od-trust-overview';
     card.style.marginTop = '16px';
     var head = el('div', 'card-head');
-    head.appendChild(el('h3', null, 'Trust overview'));
+    head.appendChild(el('h3', null, ['Trust overview']));
     card.appendChild(head);
     var pad = el('div', 'card-pad dash-kv');
-    pad.appendChild(el('p', 'dash-card-meta', 'Where memories came from, what waits for your OK, and whether ' +
-      'anything was changed outside SuperLocalMemory. It only reads; nothing is changed.'));
+    pad.appendChild(el('p', 'dash-card-meta', ['Where memories came from, what waits for your OK, and whether ' +
+      'anything was changed outside SuperLocalMemory. It only reads; nothing is changed.']));
     var list = el('div', 'truth-checks');
-    var run = el('button', 'btn primary', 'Check now');
+    var run = el('button', 'btn primary', ['Check now']);
     run.type = 'button';
     run.addEventListener('click', function (e) {
       e.preventDefault();
       run.disabled = true;
-      list.textContent = 'Checking…';
+      list.textContent = 'Checking…'; list.setAttribute("data-i18n", "Checking…");
       fetch(API, { credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (d) { render(list, d); },
-              function () { list.textContent = 'This could not be read. Try again in a moment.'; })
+              function () { list.textContent = 'This could not be read. Try again in a moment.'; list.setAttribute("data-i18n", "This could not be read. Try again in a moment."); })
         .then(function () { run.disabled = false; });
     });
     pad.appendChild(run);

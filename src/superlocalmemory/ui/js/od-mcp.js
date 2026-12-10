@@ -115,7 +115,8 @@
   };
 
   function profileBadge(name, count) {
-    var b = EL('span', { text: name + ' · ' + count + ' tools' });
+    var b = EL('span', { text: name + ' · ' + count + ' tools', 'data-i18n': '{0} · {1} tools',
+      'data-i18n-args': JSON.stringify([String(name), count]) });
     b.className = _BADGE_CLASS[name] || 'badge';
     return b;
   }
@@ -164,6 +165,7 @@
       'can call. Your active profile controls how many tools are exposed over the ' +
       'MCP connection. Fewer tools keeps context lean; more tools gives agents ' +
       'deeper capabilities.';
+    p.setAttribute('data-i18n', p.textContent);
     return p;
   }
 
@@ -174,9 +176,9 @@
   function buildAppsPointer() {
     var wrap = EL('div', { className: 'apps-pointer', 'data-apps-pointer': '' });
     var text = EL('div', { className: 'apps-pointer-text' });
-    text.appendChild(EL('strong', { text: 'Want ChatGPT, Claude on the web, Muse or bots to use your memory?' }));
-    text.appendChild(EL('span', { text: 'That is optional and set up separately, under Connected apps.' }));
-    var link = EL('a', { href: '#apps-pane', className: 'btn secondary sm', text: 'Open Connected apps' });
+    text.appendChild(EL('strong', { text: 'Want ChatGPT, Claude on the web, Muse or bots to use your memory?', "data-i18n": "Want ChatGPT, Claude on the web, Muse or bots to use your memory?" }));
+    text.appendChild(EL('span', { text: 'That is optional and set up separately, under Connected apps.', "data-i18n": "That is optional and set up separately, under Connected apps." }));
+    var link = EL('a', { href: '#apps-pane', className: 'btn secondary sm', text: 'Open Connected apps', "data-i18n": "Open Connected apps" });
     link.addEventListener('click', function (event) {
       event.preventDefault();
       if (typeof window.slmNavigate === 'function') window.slmNavigate('apps-pane');
@@ -209,7 +211,7 @@
     ic.style.cssText = 'color:var(--violet);width:18px;height:18px;display:flex;flex-shrink:0';
     ic.innerHTML = PLUG_SVG;  // static SVG, no API data
     head.appendChild(ic);
-    head.appendChild(EL('h3', { text: 'Active MCP profile' }));
+    head.appendChild(EL('h3', { text: 'Active MCP profile', "data-i18n": "Active MCP profile" }));
     head.appendChild(profileBadge(current, count));
     wrap.appendChild(head);
 
@@ -225,11 +227,11 @@
     envNote.className = 'muted';
     envNote.style.fontSize = '12px';
     // Build using textContent + appendChild to keep CSP-safe
-    var envLabel = document.createTextNode('Set via ');
+    var envLabel = EL('span', { text: 'Set via ', 'data-i18n': 'Set via ' });
     var envCode = EL('code', { text: 'SLM_MCP_PROFILE=' + current });
     envCode.style.cssText = 'font-family:var(--mono,monospace);' +
       'background:var(--card-2);padding:1px 5px;border-radius:4px;font-size:11.5px';
-    var envSuffix = document.createTextNode(' in your IDE\'s MCP config.');
+    var envSuffix = EL('span', { text: ' in your IDE\'s MCP config.', 'data-i18n': ' in your IDE\'s MCP config.' });
     envNote.appendChild(envLabel);
     envNote.appendChild(envCode);
     envNote.appendChild(envSuffix);
@@ -267,8 +269,10 @@
     ic.style.cssText = 'color:var(--violet);width:18px;height:18px;display:flex;flex-shrink:0';
     ic.innerHTML = SETTINGS_SVG;  // static SVG, no API data
     head.appendChild(ic);
-    head.appendChild(EL('h3', { text: 'Available profiles' }));
-    var totalBadge = EL('span', { text: String(data.total_tools || 0) + ' total tools' });
+    head.appendChild(EL('h3', { text: 'Available profiles', "data-i18n": "Available profiles" }));
+    var total = data.total_tools || 0;
+    var totalBadge = EL('span', { text: String(total) + ' total tools', 'data-i18n': '{0} total tools',
+      'data-i18n-args': JSON.stringify([total]) });
     totalBadge.className = 'badge';
     head.appendChild(totalBadge);
     wrap.appendChild(head);
@@ -291,7 +295,7 @@
       nameEl.className = 'od-mcp-profile-name';
       nameWrap.appendChild(nameEl);
       if (name === current) {
-        var activeTag = EL('span', { text: 'active' });
+        var activeTag = EL('span', { text: 'active', "data-i18n": "active" });
         activeTag.className = 'badge ok';
         activeTag.style.cssText = 'font-size:10px;margin-left:4px;vertical-align:middle';
         nameWrap.appendChild(activeTag);
@@ -348,7 +352,7 @@
 
     var head = EL('div');
     head.className = 'card-head';
-    head.appendChild(EL('h3', { text: 'How to change your profile' }));
+    head.appendChild(EL('h3', { text: 'How to change your profile', "data-i18n": "How to change your profile" }));
     wrap.appendChild(head);
 
     var body = EL('div');
@@ -361,11 +365,11 @@
     num1.className = 'od-mcp-step-num';
     var body1 = EL('div');
     body1.className = 'od-mcp-step-body';
-    var b1text1 = document.createTextNode('Open your IDE\'s MCP server config (usually ');
+    var b1text1 = EL('span', { text: 'Open your IDE\'s MCP server config (usually ', 'data-i18n': 'Open your IDE\'s MCP server config (usually ' });
     var b1code = EL('code', { text: '.mcp.json' });
     b1code.style.cssText = 'font-family:var(--mono,monospace);' +
       'background:var(--card-2);padding:1px 5px;border-radius:4px;font-size:11.5px';
-    var b1text2 = document.createTextNode(' or the MCP settings panel).');
+    var b1text2 = EL('span', { text: ' or the MCP settings panel).', 'data-i18n': ' or the MCP settings panel).' });
     body1.appendChild(b1text1);
     body1.appendChild(b1code);
     body1.appendChild(b1text2);
@@ -380,9 +384,8 @@
     num2.className = 'od-mcp-step-num';
     var body2 = EL('div');
     body2.className = 'od-mcp-step-body';
-    body2.appendChild(document.createTextNode(
-      'Add or update the environment variable for the superlocalmemory server entry:'
-    ));
+    var variable = 'Add or update the environment variable for the superlocalmemory server entry:';
+    body2.appendChild(EL('span', { text: variable, 'data-i18n': variable }));
 
     var codeBlock = EL('div');
     codeBlock.className = 'od-mcp-code';
@@ -411,6 +414,7 @@
             'need to restart.'
     });
     body3.className = 'od-mcp-step-body';
+    body3.setAttribute('data-i18n', body3.textContent);
     step3.appendChild(num3);
     step3.appendChild(body3);
     body.appendChild(step3);
@@ -425,6 +429,7 @@
       'Profile selection is per-IDE MCP config, not a live daemon toggle. ' +
       'Different IDEs (Claude Code, Cursor, Windsurf) each have their own ' +
       'MCP config and can use different profiles simultaneously.';
+    warnText.setAttribute('data-i18n', warnText.textContent);
     warn.appendChild(warnIcon);
     warn.appendChild(warnText);
     body.appendChild(warn);
@@ -432,7 +437,7 @@
     // Docs link
     var docsRow = EL('p');
     docsRow.style.cssText = 'font-size:12.5px;margin-top:10px;color:var(--fg-2)';
-    var docsText = document.createTextNode('Full documentation: ');
+    var docsText = EL('span', { text: 'Full documentation: ', 'data-i18n': 'Full documentation: ' });
     var docsLink = EL('a', {
       href: 'https://qualixar.com/docs/slm/mcp-profiles',
       target: '_blank',
@@ -455,7 +460,7 @@
   function buildLoading() {
     var d = EL('div');
     d.className = 'od-mcp-loading';
-    d.textContent = 'Loading MCP profile data…';
+    d.textContent = 'Loading MCP profile data…'; d.setAttribute("data-i18n", "Loading MCP profile data…");
     return d;
   }
 
@@ -469,7 +474,7 @@
     msg.style.margin = '8px 0';
     d.appendChild(msg);
     if (typeof onRetry === 'function') {
-      var btn = EL('button', { type: 'button', text: 'Retry' });
+      var btn = EL('button', { type: 'button', text: 'Retry', "data-i18n": "Retry" });
       btn.className = 'btn ghost sm';
       btn.addEventListener('click', onRetry);
       d.appendChild(btn);
@@ -494,7 +499,7 @@
       root = EL('div', { id: 'od-mcp-root' });
       root.style.cssText = 'padding:26px;max-width:860px';
       var pageHead = EL('div'); pageHead.className = 'page-head';
-      pageHead.appendChild(EL('h2', { text: 'MCP & Integrations' }));
+      pageHead.appendChild(EL('h2', { text: 'MCP & Integrations', "data-i18n": "MCP & Integrations" }));
       root.appendChild(pageHead); root.appendChild(buildIntro());
       root.appendChild(buildAppsPointer());
       pane.textContent = ''; pane.appendChild(root);

@@ -39,11 +39,11 @@
     drawer.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
         '<div>' +
-          '<div style="font-size:12px;color:var(--fg-2)">Memory</div>' +
+          '<div style="font-size:12px;color:var(--fg-2)" data-i18n="Memory">Memory</div>' +
           '<h2 style="font-size:19px;margin-top:2px">' +
             _esc('#' + (mem.id || '').substring(0, 12)) + '</h2>' +
         '</div>' +
-        '<button class="btn icon ghost" aria-label="Close memory" data-od-act="close-drawer">✕</button>' +
+        '<button class="btn icon ghost" aria-label="Close memory" data-od-act="close-drawer" data-i18n-aria-label="Close memory">✕</button>' +
       '</div>' +
       '<div class="od-prov" style="font-size:14px;line-height:1.7">' +
         _esc(mem.content || '') +
@@ -55,7 +55,7 @@
           '">' + _esc(mem.scope || 'personal') + '</span>' +
       '</div>' +
       // Scope & sharing control (C2) — set personal/shared/global from the UI
-      '<h3 style="font-size:13px;margin:20px 0 8px">Scope &amp; sharing</h3>' +
+      '<h3 style="font-size:13px;margin:20px 0 8px" data-i18n="Scope &amp; sharing">Scope &amp; sharing</h3>' +
       '<div class="od-prov" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
         '<select id="od-scope-sel" style="padding:6px 8px;border-radius:6px;background:var(--card-2);color:var(--fg);border:1px solid var(--border);font-size:13px">' +
           ['personal', 'shared', 'global'].map(function (s) {
@@ -64,14 +64,14 @@
         '</select>' +
         '<input id="od-scope-shared" placeholder="share with profiles (comma-sep)" ' +
           'value="' + _esc(_sharedToStr(mem.shared_with)) + '" ' +
-          'style="flex:1;min-width:140px;padding:6px 8px;border-radius:6px;background:var(--card-2);color:var(--fg);border:1px solid var(--border);font-size:13px">' +
+          'style="flex:1;min-width:140px;padding:6px 8px;border-radius:6px;background:var(--card-2);color:var(--fg);border:1px solid var(--border);font-size:13px" data-i18n-placeholder="share with profiles (comma-sep)">' +
         '<button data-od-act="set-scope" data-mid="' + _esc(mem.id) + '" ' +
-          'style="padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);cursor:pointer;font-size:13px">Apply</button>' +
+          'style="padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);cursor:pointer;font-size:13px" data-i18n="Apply">Apply</button>' +
       '</div>' +
-      '<h3 style="font-size:13px;margin:20px 0 8px">Why this was remembered</h3>' +
+      '<h3 style="font-size:13px;margin:20px 0 8px" data-i18n="Why this was remembered">Why this was remembered</h3>' +
       '<div class="od-prov">' +
         '<div style="font-size:13px;color:var(--fg-2);line-height:1.6">' +
-          'Importance: <b>' + imp + '/10</b>. ' +
+          '<span data-i18n="Importance:">Importance:</span> <b>' + imp + '/10</b>. ' +
           'Score: <b>' + scorePct + '%</b>. ' +
           'Recalled <b>' + _esc(String(mem.access_count || 0)) + '</b> time' +
           (mem.access_count === 1 ? '' : 's') + '. ' +
@@ -82,12 +82,12 @@
       '</div>' +
       '<div id="od-drawer-truth"></div>' +
       '<div id="od-drawer-why"></div>' +
-      '<h3 style="font-size:13px;margin:20px 0 8px">Atomic facts</h3>' +
-      '<div id="od-drawer-facts" style="color:var(--fg-2);font-size:13px">Loading facts…</div>' +
+      '<h3 style="font-size:13px;margin:20px 0 8px" data-i18n="Atomic facts">Atomic facts</h3>' +
+      '<div id="od-drawer-facts" style="color:var(--fg-2);font-size:13px"><span data-i18n="Loading facts…">Loading facts…</span></div>' +
       '<div id="od-drawer-code"></div>' +
       '<div style="display:flex;gap:8px;margin-top:20px;padding-top:12px;border-top:1px solid var(--border)">' +
-        '<button data-od-act="edit-mem" data-mid="' + _esc(mem.id) + '" style="padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);cursor:pointer;font-size:13px">Edit</button>' +
-        '<button data-od-act="del-mem" data-mid="' + _esc(mem.id) + '" style="padding:6px 14px;border:1px solid var(--danger);border-radius:6px;background:transparent;color:var(--danger);cursor:pointer;font-size:13px">Delete</button>' +
+        '<button data-od-act="edit-mem" data-mid="' + _esc(mem.id) + '" style="padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);cursor:pointer;font-size:13px" data-i18n="Edit">Edit</button>' +
+        '<button data-od-act="del-mem" data-mid="' + _esc(mem.id) + '" style="padding:6px 14px;border:1px solid var(--danger);border-radius:6px;background:transparent;color:var(--danger);cursor:pointer;font-size:13px" data-i18n="Delete">Delete</button>' +
       '</div><div id="od-mem-act" style="margin-top:10px"></div>';
 
     drawer.classList.add('open');
@@ -110,7 +110,7 @@
       // "no atomic facts recorded" there is wrong in a way that matters — it
       // reads as data missing, when the fact IS the record.
       var fx = document.getElementById('od-drawer-facts');
-      if (fx) fx.textContent = 'Stored directly — this record is itself the atomic fact.';
+      if (fx) { fx.textContent = 'Stored directly — this record is itself the atomic fact.'; fx.setAttribute("data-i18n", "Stored directly — this record is itself the atomic fact."); }
     }
     // Code links hang off the FACT, so this one takes the row id.
     if (mem.id) _loadCodeLinks(mem.id);
@@ -148,7 +148,7 @@
     status.id = 'od-memory-write-error'; status.setAttribute('role', 'status');
     status.textContent = error.message + ' Your changes are still here.';
     var retry = document.createElement('button');
-    retry.type = 'button'; retry.className = 'btn'; retry.textContent = 'Retry';
+    retry.type = 'button'; retry.className = 'btn'; retry.textContent = 'Retry'; retry.setAttribute("data-i18n", "Retry");
     retry.dataset.odAct = 'retry-memory-write';
     retry.addEventListener('click', function () { status.remove(); original.click(); });
     status.appendChild(retry);
@@ -163,7 +163,7 @@
       .then(function (d) {
         var facts = d.facts || [];
         if (facts.length === 0) {
-          el.textContent = 'No atomic facts recorded for this memory.'; return;
+          el.textContent = 'No atomic facts recorded for this memory.'; el.setAttribute("data-i18n", "No atomic facts recorded for this memory."); return;
         }
         el.innerHTML = facts.map(function (f) {
           return '<div class="od-prov" style="margin-bottom:8px">' +
@@ -175,7 +175,7 @@
             '</div></div>';
         }).join('');
       })
-      .catch(function () { if (el) el.textContent = 'Could not load facts.'; });
+      .catch(function () { if (el) { el.textContent = 'Could not load facts.'; el.setAttribute("data-i18n", "Could not load facts."); } });
   }
 
   /* Code this memory refers to (4.0.8).
@@ -236,7 +236,7 @@
             var stale = document.createElement('span');
             stale.className = 'badge';
             stale.style.cssText = 'font-size:9px;margin-left:6px';
-            stale.textContent = 'code changed';
+            stale.textContent = 'code changed'; stale.setAttribute("data-i18n", "code changed");
             row.appendChild(stale);
           }
           wrap.appendChild(row);
@@ -256,11 +256,11 @@
   function _startEdit(mid) { // show inline edit form in drawer
     var m = ctx.state.memories.filter(function (x) { return x.id === mid; })[0];
     var el = document.getElementById('od-mem-act'); if (!el || !m) return;
-    el.innerHTML = '<textarea id="od-ea" rows="4" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);font-size:13px">' + _esc(m.content) + '</textarea><button data-od-act="save-edit" data-mid="' + _esc(mid) + '" style="display:block;margin-top:6px;padding:6px 14px;border:none;border-radius:6px;background:var(--violet);color:#fff;cursor:pointer">Save</button>';
+    el.innerHTML = '<textarea id="od-ea" rows="4" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--card-2);color:var(--fg);font-size:13px">' + _esc(m.content) + '</textarea><button data-od-act="save-edit" data-mid="' + _esc(mid) + '" style="display:block;margin-top:6px;padding:6px 14px;border:none;border-radius:6px;background:var(--violet);color:#fff;cursor:pointer" data-i18n="Save">Save</button>';
   }
   function _startDel(mid) { // show delete confirmation in drawer
     var el = document.getElementById('od-mem-act'); if (!el) return;
-    el.innerHTML = '<p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">Permanently delete this memory? This cannot be undone.</p><button data-od-act="confirm-del" data-mid="' + _esc(mid) + '" style="padding:6px 14px;border-radius:6px;background:var(--danger);color:#fff;border:none;cursor:pointer;margin-right:8px">Confirm delete</button><button data-od-act="cancel-act" style="padding:6px 14px;border-radius:6px;background:var(--card-2);border:1px solid var(--border);color:var(--fg);cursor:pointer">Cancel</button>';
+    el.innerHTML = '<p style="font-size:13px;color:var(--fg-2);margin-bottom:10px" data-i18n="Permanently delete this memory? This cannot be undone.">Permanently delete this memory? This cannot be undone.</p><button data-od-act="confirm-del" data-mid="' + _esc(mid) + '" style="padding:6px 14px;border-radius:6px;background:var(--danger);color:#fff;border:none;cursor:pointer;margin-right:8px" data-i18n="Confirm delete">Confirm delete</button><button data-od-act="cancel-act" style="padding:6px 14px;border-radius:6px;background:var(--card-2);border:1px solid var(--border);color:var(--fg);cursor:pointer" data-i18n="Cancel">Cancel</button>';
   }
 
   // ── Event delegation ─────────────────────────────────────────────────────────

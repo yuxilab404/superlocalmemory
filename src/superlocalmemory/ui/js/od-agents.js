@@ -101,7 +101,7 @@
 
         // Page head
         '<div class="page-head">' +
-          '<h2>Multi-Agent Memory</h2>' +
+          '<h2 data-i18n="Multi-Agent Memory">Multi-Agent Memory</h2>' +
           '<p>Memory written by agents across CrewAI, LangChain, LangGraph, ' +
             'Semantic Kernel, and other agentic frameworks. Each agent stamps ' +
             '<code>SLM_AGENT_ID</code> on every write &mdash; this page visualises ' +
@@ -114,25 +114,25 @@
                   'border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;' +
                   'align-items:center;justify-content:space-between;gap:12px">' +
           '<span style="color:var(--warn-text);font-size:13.5px" id="od-agents-err-msg">' +
-            'Could not load agent memory data' +
+            '<span data-i18n="Could not load agent memory data">Could not load agent memory data</span>' +
           '</span>' +
           '<button id="od-agents-retry"' +
             ' style="padding:5px 12px;font-size:12.5px;border-radius:var(--r-md);' +
                     'border:1px solid var(--warn);background:transparent;' +
                     'color:var(--warn-text);cursor:pointer;font-weight:600">' +
-            'Retry' +
+            '<span data-i18n="Retry">Retry</span>' +
           '</button>' +
         '</div>' +
 
         // KPI strip
         '<section class="kpi-strip" style="margin-bottom:16px">' +
           '<div class="card kpi">' +
-            '<div class="label"><span data-ic="memories"></span> Total memories</div>' +
+            '<div class="label"><span data-ic="memories"></span> <span data-i18n="Total memories">Total memories</span></div>' +
             '<div class="value num" id="od-agents-kpi-total">—</div>' +
             '<div class="delta" id="od-agents-kpi-profile">&nbsp;</div>' +
           '</div>' +
           '<div class="card kpi">' +
-            '<div class="label"><span data-ic="mesh"></span> Contributing agents</div>' +
+            '<div class="label"><span data-ic="mesh"></span> <span data-i18n="Contributing agents">Contributing agents</span></div>' +
             '<div class="value num" id="od-agents-kpi-count">—</div>' +
             '<div class="delta" id="od-agents-kpi-active">&nbsp;</div>' +
           '</div>' +
@@ -141,22 +141,22 @@
         // Per-agent cards
         '<div class="card" style="margin-bottom:16px">' +
           '<div class="card-head">' +
-            '<h3>Agent activity</h3>' +
-            '<span class="sub">memories written per agent, ranked by volume</span>' +
+            '<h3 data-i18n="Agent activity">Agent activity</h3>' +
+            '<span class="sub" data-i18n="memories written per agent, ranked by volume">memories written per agent, ranked by volume</span>' +
           '</div>' +
           '<div class="launch-grid" id="od-agents-grid"' +
             ' style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));' +
                     'padding:16px 20px;gap:14px">' +
             '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--fg-2);' +
-              'font-size:14px">Loading agent data…</div>' +
+              'font-size:14px" data-i18n="Loading agent data…">Loading agent data…</div>' +
           '</div>' +
         '</div>' +
 
         // Recent memories table with client-side agent filter
         '<div class="card">' +
           '<div class="card-head">' +
-            '<h3>Recent memories</h3>' +
-            '<span class="sub">newest first</span>' +
+            '<h3 data-i18n="Recent memories">Recent memories</h3>' +
+            '<span class="sub" data-i18n="newest first">newest first</span>' +
             '<div class="spacer"></div>' +
             /* max-width + min-width:0 are load-bearing, not cosmetic.
                A <select> sizes itself to its LONGEST OPTION, and the options
@@ -174,12 +174,12 @@
                       'background:var(--card-2);border:1px solid var(--border);' +
                       'color:var(--fg-1);max-width:220px;min-width:0;' +
                       'text-overflow:ellipsis">' +
-              '<option value="">All agents</option>' +
+              '<option value="" data-i18n="All agents">All agents</option>' +
             '</select>' +
           '</div>' +
           '<div class="card-pad" style="overflow-x:auto">' +
             '<div id="od-agents-table">' +
-              '<div style="text-align:center;padding:32px;color:var(--fg-3);font-size:13px">' +
+              '<div style="text-align:center;padding:32px;color:var(--fg-3);font-size:13px" data-i18n="Loading recent memories…">' +
                 'Loading recent memories…' +
               '</div>' +
             '</div>' +
@@ -223,7 +223,7 @@
             'justify-content:center;margin-bottom:16px;color:var(--fg-3)">' +
             (typeof window.slmIcon === 'function' ? window.slmIcon('mesh') : '') +
           '</div>' +
-          '<h3 style="font-size:15px;margin-bottom:6px">No multi-agent memory yet</h3>' +
+          '<h3 style="font-size:15px;margin-bottom:6px" data-i18n="No multi-agent memory yet">No multi-agent memory yet</h3>' +
           '<p style="font-size:12.5px;color:var(--fg-2);max-width:44ch;line-height:1.55">' +
             'When an AI app connected to this memory saves something, it appears ' +
             'here under that app’s name. Connect an app with <code>slm connect</code>.' +
@@ -263,15 +263,15 @@
           (Number(a.claimed || 0) > 0
             ? '<div style="font-size:11.5px;color:var(--fg-3);margin-bottom:6px" ' +
                 'title="The agent name on these saves was given by the caller, ' +
-                'not by a connection configured for this agent.">' +
+                'not by a connection configured for this agent." data-i18n-title="The agent name on these saves was given by the caller, not by a connection configured for this agent.">' +
                 Number(a.claimed).toLocaleString() + ' claimed by the caller, ' +
                 Number(a.verified || 0).toLocaleString() + ' from its connection</div>'
             : '') +
           '<div style="font-size:12px;color:var(--fg-2);margin-bottom:6px">' +
-            '<span class="dim">source types</span>' +
+            '<span class="dim" data-i18n="source types">source types</span>' +
           '</div>' +
           '<div>' + fmtChips(a.source_types) + '</div>' +
-          '<div style="margin-top:10px;font-size:11.5px;color:var(--violet)">View memories →</div>' +
+          '<div style="margin-top:10px;font-size:11.5px;color:var(--violet)" data-i18n="View memories →">View memories →</div>' +
         '</div>';
     });
     grid.innerHTML = html;
@@ -325,7 +325,7 @@
 
     if (!records || records.length === 0) {
       wrap.innerHTML =
-        '<div style="text-align:center;padding:32px;color:var(--fg-3);font-size:13px">' +
+        '<div style="text-align:center;padding:32px;color:var(--fg-3);font-size:13px" data-i18n="No memories match the current filter.">' +
           'No memories match the current filter.' +
         '</div>';
       return;
@@ -372,7 +372,7 @@
                 (r.writer ? ' — written by ' + escapeHtml(String(r.writer)) : '') + '">' + agId + '</span>' +
               (r.verified === false
                 ? '<span class="dim" style="font-size:10.5px" title="The caller gave this ' +
-                  'name; no connection vouched for it.">claimed</span>'
+                  'name; no connection vouched for it." data-i18n-title="The caller gave this name; no connection vouched for it." data-i18n="claimed">claimed</span>'
                 : '') +
             '</span>' +
           '</td>' +
@@ -396,15 +396,15 @@
         '<thead>' +
           '<tr style="border-bottom:1px solid var(--border)">' +
             '<th style="text-align:left;padding:4px 12px 8px 0;font-weight:600;' +
-              'font-size:12px;color:var(--fg-2)">Agent</th>' +
+              'font-size:12px;color:var(--fg-2)" data-i18n="Agent">Agent</th>' +
             '<th style="text-align:left;padding:4px 12px 8px 0;font-weight:600;' +
-              'font-size:12px;color:var(--fg-2)">Memory</th>' +
+              'font-size:12px;color:var(--fg-2)" data-i18n="Memory">Memory</th>' +
             '<th style="text-align:left;padding:4px 12px 8px 0;font-weight:600;' +
-              'font-size:12px;color:var(--fg-2)">Source</th>' +
+              'font-size:12px;color:var(--fg-2)" data-i18n="Source">Source</th>' +
             '<th style="text-align:left;padding:4px 12px 8px 0;font-weight:600;' +
-              'font-size:12px;color:var(--fg-2)">Written</th>' +
+              'font-size:12px;color:var(--fg-2)" data-i18n="Written">Written</th>' +
             '<th style="text-align:left;padding:4px 0 8px 0;font-weight:600;' +
-              'font-size:12px;color:var(--fg-2)">Session</th>' +
+              'font-size:12px;color:var(--fg-2)" data-i18n="Session">Session</th>' +
           '</tr>' +
         '</thead>' +
         '<tbody>' + rows + '</tbody>' +
@@ -438,7 +438,10 @@
     var band  = document.getElementById('od-agents-err');
     var msgEl = document.getElementById('od-agents-err-msg');
     if (band)  band.style.display  = 'flex';
-    if (msgEl) msgEl.textContent   = msg || 'Could not load agent memory data';
+    if (msgEl) {
+      msgEl.textContent = msg || 'Could not load agent memory data';
+      msgEl.setAttribute('data-i18n', msgEl.textContent);
+    }
 
     // Degrade gracefully — the actionable message lives in the band above;
     // the sub-panels just stop showing a stale "Loading…" state.
@@ -446,12 +449,12 @@
     if (grid) {
       grid.innerHTML =
         '<div style="grid-column:1/-1;text-align:center;padding:32px;' +
-          'color:var(--fg-2);font-size:13px">Agent activity unavailable — see the message above.</div>';
+          'color:var(--fg-2);font-size:13px" data-i18n="Agent activity unavailable — see the message above.">Agent activity unavailable — see the message above.</div>';
     }
     var table = document.getElementById('od-agents-table');
     if (table) {
       table.innerHTML =
-        '<div style="text-align:center;padding:32px;color:var(--fg-2);font-size:13px">' +
+        '<div style="text-align:center;padding:32px;color:var(--fg-2);font-size:13px" data-i18n="Recent memories unavailable — see the message above.">' +
           'Recent memories unavailable — see the message above.' +
         '</div>';
     }

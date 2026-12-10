@@ -10,7 +10,12 @@
 
   function el(tag, text) {
     var node = document.createElement(tag);
-    if (text !== undefined) node.textContent = text;
+    if (Array.isArray(text)) {
+      node.setAttribute('data-i18n', text[0]);
+      if (text.length > 1) node.setAttribute('data-i18n-args', JSON.stringify(text.slice(1)));
+      node.textContent = text[0].replace(/\{(\d+)\}/g, function (match, index) { return text[Number(index) + 1]; });
+    }
+    else if (text !== undefined) node.textContent = text;
     return node;
   }
   var STATES = {
@@ -44,7 +49,7 @@
     });
   }
   function button(parent, label, action, local) {
-    var node = el('button', label);
+    var node = el('button', [label]);
     node.className = 'btn secondary';
     node.disabled = mutationBusy;
     node.addEventListener('click', function () {
@@ -77,10 +82,11 @@
     mounted.replaceChildren();
     var run = data.enrichment || {};
     var status = run.status || 'waiting_for_idle';
-    mounted.appendChild(el('p', 'Improving your memories: ' + (run.processed || 0) +
-                           ' of ' + (run.total || 0)));
+    mounted.appendChild(el('p', ['Improving your memories: {0} of {1}', run.processed || 0, run.total || 0]));
     // Plain sentences only: exception names stay in the service log.
-    mounted.appendChild(el('p', data.state || STATES[status] || 'Your memories still work.'));
+    var state = data.state || STATES[status] || 'Your memories still work.';
+    var builtIn = !data.state || Object.values(STATES).includes(data.state);
+    mounted.appendChild(el('p', builtIn ? [state] : state));
     if (run.run_id && status === 'paused') {
       button(mounted, 'Resume', { action: 'resume', run_id: run.run_id });
     } else if (run.run_id && (status === 'queued' || status === 'running')) {
@@ -150,7 +156,7 @@
     card.className = 'ng-glass';
     card.id = 'memory-health-card';
     card.style.padding = '20px';
-    card.appendChild(el('h3', 'Memory health'));
+    card.appendChild(el('h3', ['Memory health']));
     mounted = el('div');
     mounted.setAttribute('aria-live', 'polite');
     card.appendChild(mounted);

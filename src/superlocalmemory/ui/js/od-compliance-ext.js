@@ -46,10 +46,10 @@
     // Using textContent / controlled HTML (only static strings + esc'd values below)
     card.innerHTML =
       '<div class="card-head">' +
-        '<h3>Entity-level GDPR erasure</h3>' +
+        '<h3 data-i18n="Entity-level GDPR erasure">Entity-level GDPR erasure</h3>' +
       '</div>' +
       '<div class="card-pad">' +
-        '<p class="muted" style="font-size:13px" id="od-entity-erase-summary">' +
+        '<p class="muted" style="font-size:13px" id="od-entity-erase-summary" data-i18n="Erase all facts mentioning a specific named entity (GDPR Art. 17). Enter the entity name exactly; you will need to confirm it. This is IRREVERSIBLE.">' +
           'Erase all facts mentioning a specific named entity (GDPR Art. 17). ' +
           'Enter the entity name exactly; you will need to confirm it. This is IRREVERSIBLE.' +
         '</p>' +
@@ -57,9 +57,9 @@
           '<input id="od-entity-erase-input" type="text" maxlength="200" ' +
             'placeholder="Entity name…" ' +
             'style="flex:1;min-width:180px;padding:7px 10px;border-radius:8px;' +
-              'border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px">' +
+              'border:1px solid var(--border);background:var(--card);color:var(--fg);font-size:13px" data-i18n-placeholder="Entity name…">' +
           '<button id="od-entity-erase-btn" class="btn sm" ' +
-            'style="border-color:#ff6b6b;color:#ff6b6b">Erase entity…</button>' +
+            'style="border-color:#ff6b6b;color:#ff6b6b"><span data-i18n="Erase entity…">Erase entity…</span></button>' +
         '</div>' +
       '</div>';
     return card;
@@ -74,7 +74,7 @@
     btn.addEventListener('click', function () {
       var entityName = (input.value || '').trim();
       if (!entityName) {
-        if (summary) summary.textContent = 'Enter an entity name first.';
+        if (summary) { summary.textContent = 'Enter an entity name first.'; summary.setAttribute("data-i18n", "Enter an entity name first."); }
         return;
       }
       // Step 1: typed-confirmation prompt (same guard as profile erase)
@@ -84,7 +84,7 @@
       );
       if (typed === null) return; // cancelled
       if (typed !== entityName) {
-        if (summary) summary.textContent = 'Erase cancelled — name did not match.';
+        if (summary) { summary.textContent = 'Erase cancelled — name did not match.'; summary.setAttribute("data-i18n", "Erase cancelled — name did not match."); }
         return;
       }
       // Step 2: confirmDestructive modal
@@ -96,7 +96,7 @@
       }).then(function (confirmed) {
         if (!confirmed) return;
         btn.disabled = true;
-        btn.textContent = 'Erasing…';
+        btn.textContent = 'Erasing…'; btn.setAttribute("data-i18n", "Erasing…");
         if (summary) summary.textContent = 'Erasing entity "' + esc(entityName) + '"…';
         fetch('/api/compliance/gdpr/erase-entity', {
           method: 'POST',
@@ -119,11 +119,11 @@
             }
           })
           .catch(function () {
-            if (summary) summary.textContent = 'Erase request failed. Check console.';
+            if (summary) { summary.textContent = 'Erase request failed. Check console.'; summary.setAttribute("data-i18n", "Erase request failed. Check console."); }
           })
           .finally(function () {
             btn.disabled = false;
-            btn.textContent = 'Erase entity…';
+            btn.textContent = 'Erase entity…'; btn.setAttribute("data-i18n", "Erase entity…");
           });
       });
     });
@@ -140,26 +140,26 @@
     card.style.marginTop = '16px';
     card.innerHTML =
       '<div class="card-head">' +
-        '<h3>Erasure receipts</h3>' +
+        '<h3 data-i18n="Erasure receipts">Erasure receipts</h3>' +
         '<div class="spacer"></div>' +
-        '<button class="btn sm" id="od-receipts-refresh-btn">Refresh</button>' +
+        '<button class="btn sm" id="od-receipts-refresh-btn"><span data-i18n="Refresh">Refresh</span></button>' +
       '</div>' +
       '<div class="card-pad">' +
         '<table class="tbl" id="od-receipts-tbl">' +
           '<thead><tr>' +
             '<th>ID</th>' +
-            '<th>Type</th>' +
-            '<th>Subject</th>' +
-            '<th>State</th>' +
-            '<th>Facts</th>' +
-            '<th>Requested</th>' +
+            '<th data-i18n="Type">Type</th>' +
+            '<th data-i18n="Subject">Subject</th>' +
+            '<th data-i18n="State">State</th>' +
+            '<th data-i18n="Facts">Facts</th>' +
+            '<th data-i18n="Requested">Requested</th>' +
             '<th></th>' +
           '</tr></thead>' +
           // Every "dim" in this file was .dim (--fg-3, under WCAG AA
           // 4.5:1 here) — loading/error/empty-state text and timestamps
           // are informational, so .muted-info (--fg-2) throughout instead.
           '<tbody id="od-receipts-body">' +
-            '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:20px">Loading…</td></tr>' +
+            '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:20px" data-i18n="Loading…">Loading…</td></tr>' +
           '</tbody>' +
         '</table>' +
       '</div>';
@@ -169,23 +169,23 @@
   function loadReceiptsPanel() {
     var tbody = document.getElementById('od-receipts-body');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">Loading…</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="Loading…">Loading…</td></tr>';
     fetch('/api/compliance/receipts?limit=50')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.available) {
-          tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">Receipts unavailable.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="Receipts unavailable.">Receipts unavailable.</td></tr>';
           return;
         }
         var receipts = d.receipts || [];
         if (receipts.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">No erasure receipts yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="No erasure receipts yet.">No erasure receipts yet.</td></tr>';
           return;
         }
         tbody.innerHTML = receipts.map(function (r) {
           var shortId = esc(String(r.erasure_id || '').slice(0, 8)) + '…';
           var stateClass = r.state === 'COMPLETE' ? 'ok' : 'danger';
-          var allOk = r.all_erased ? '<span class="badge ok">all erased</span>' : '<span class="badge warn">partial</span>';
+          var allOk = r.all_erased ? '<span class="badge ok" data-i18n="all erased">all erased</span>' : '<span class="badge warn" data-i18n="partial">partial</span>';
           return (
             '<tr>' +
               '<td class="mono dim" style="font-size:11px" title="' + esc(r.erasure_id || '') + '">' + shortId + '</td>' +
@@ -196,7 +196,7 @@
               '<td><span class="badge ' + stateClass + '">' + esc(r.state || '') + '</span></td>' +
               '<td class="num dim">' + esc(String(r.fact_count || 0)) + '</td>' +
               '<td class="muted-info" style="font-size:11px">' + esc(fmtTime(r.requested_at)) + '</td>' +
-              '<td><button class="btn sm ghost" data-verify-id="' + esc(r.erasure_id || '') + '">Verify</button></td>' +
+              '<td><button class="btn sm ghost" data-verify-id="' + esc(r.erasure_id || '') + '" data-i18n="Verify">Verify</button></td>' +
             '</tr>'
           );
         }).join('');
@@ -210,23 +210,23 @@
               .then(function (r) { return r.ok ? r.json() : null; })
               .then(function (d) {
                 if (d && d.verified === true) {
-                  btn.textContent = 'Verified ✓';
+                  btn.textContent = 'Verified ✓'; btn.setAttribute("data-i18n", "Verified ✓");
                   btn.style.color = 'var(--ok)';
                 } else if (d && d.verified === false) {
-                  btn.textContent = 'Tampered!';
+                  btn.textContent = 'Tampered!'; btn.setAttribute("data-i18n", "Tampered!");
                   btn.style.color = 'var(--danger)';
                 } else {
-                  btn.textContent = 'Error';
+                  btn.textContent = 'Error'; btn.setAttribute("data-i18n", "Error");
                 }
                 btn.disabled = false;
               })
-              .catch(function () { btn.textContent = 'Error'; btn.disabled = false; });
+              .catch(function () { btn.textContent = 'Error'; btn.setAttribute("data-i18n", "Error"); btn.disabled = false; });
           });
         });
       })
       .catch(function () {
         var tb = document.getElementById('od-receipts-body');
-        if (tb) tb.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">Failed to load receipts.</td></tr>';
+        if (tb) tb.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="Failed to load receipts.">Failed to load receipts.</td></tr>';
       });
   }
 

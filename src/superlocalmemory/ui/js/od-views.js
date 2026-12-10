@@ -37,12 +37,12 @@
   function pane(id) {
     return (
       '<div id="' + id + '-views" style="padding-top:12px">' +
-        '<p style="font-size:13px;color:var(--fg-2);margin-bottom:12px">' +
+        '<p style="font-size:13px;color:var(--fg-2);margin-bottom:12px" data-i18n="A saved view is a question you ask your memory often. Save it once and run it any time: it runs the same search your AI assistant uses, so it gives the same answer, and every result shows the memory it came from.">' +
           'A saved view is a question you ask your memory often. Save it once and run ' +
           'it any time: it runs the same search your AI assistant uses, so it gives the same ' +
           'answer, and every result shows the memory it came from.' +
         '</p>' +
-        '<div id="' + id + '-views-list" style="margin-bottom:18px">Loading your views…</div>' +
+        '<div id="' + id + '-views-list" style="margin-bottom:18px"><span data-i18n="Loading your views…">Loading your views…</span></div>' +
         '<div id="' + id + '-views-form"></div>' +
         '<div id="' + id + '-views-msg" role="status" style="font-size:12px;margin:8px 0;' +
           'color:var(--fg-2)"></div>' +
@@ -100,6 +100,10 @@
     return bits.join(' · ');
   }
 
+  function _copy(tag, attrs, text) {
+    return _el(tag, Object.assign({}, attrs, { 'data-i18n': text }), text);
+  }
+
   function _renderList(id, views) {
     var list = document.getElementById(id + '-views-list');
     if (!list) return;
@@ -109,14 +113,14 @@
       empty.appendChild(_el('img', { 'class': 'slm-empty-mascot', src: '/static/assets/mascot/pointing-320.webp',
         alt: '', width: '120', height: '120', loading: 'lazy' }));
       var body = _el('div', { 'class': 'slm-empty-body' });
-      body.appendChild(_el('h4', { 'class': 'slm-empty-title' }, 'No saved views yet \u2014 that is fine'));
-      body.appendChild(_el('p', null, 'A saved view is a question you ask your memory often, ' +
+      body.appendChild(_copy('h4', { 'class': 'slm-empty-title' }, 'No saved views yet \u2014 that is fine'));
+      body.appendChild(_copy('p', null, 'A saved view is a question you ask your memory often, ' +
         'like \u201cwhat did I ship this week\u201d. Save it once and re-run it with one click.'));
       var steps = _el('ol', { 'class': 'slm-empty-steps' });
       ['Give the view a name below, for example \u201cWork log\u201d.',
        'Type the question and pick how far back to look.',
        'Press Save view. It appears here with a Run button.'].forEach(function (t) {
-        steps.appendChild(_el('li', null, t));
+        steps.appendChild(_copy('li', null, t));
       });
       body.appendChild(steps);
       empty.appendChild(body);
@@ -132,7 +136,7 @@
       row.appendChild(text);
       [['run', 'Run', _PRIMARY], ['rename', 'Rename', _BTN], ['delete', 'Delete', _BTN]]
         .forEach(function (b) {
-          var btn = _el('button', { 'data-views-act': b[0], 'data-name': v.name,
+          var btn = _copy('button', { 'data-views-act': b[0], 'data-name': v.name,
                                     'class': b[2] }, b[1]);
           row.appendChild(btn);
         });
@@ -144,29 +148,30 @@
     var form = document.getElementById(id + '-views-form');
     if (!form || form.dataset.built === '1') return;
     form.dataset.built = '1';
-    form.appendChild(_el('div', { style: 'font-weight:600;margin-bottom:8px' }, 'New saved view'));
+    form.appendChild(_copy('div', { style: 'font-weight:600;margin-bottom:8px' }, 'New saved view'));
     var row = _el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' });
-    row.appendChild(_el('input', { id: id + '-views-name', placeholder: 'Name, e.g. Work log',
+    row.appendChild(_el('input', { id: id + '-views-name', placeholder: 'Name, e.g. Work log', 'data-i18n-placeholder': 'Name, e.g. Work log',
       maxlength: String(limits.max_name_chars || 80), style: _INPUT + ';width:180px' }));
     row.appendChild(_el('input', { id: id + '-views-query',
-      placeholder: 'What should it look for? e.g. what did I ship',
+      placeholder: 'What should it look for? e.g. what did I ship', 'data-i18n-placeholder': 'What should it look for? e.g. what did I ship',
       maxlength: String(limits.max_query_chars || 1000), style: _INPUT + ';flex:1;min-width:220px' }));
-    var win = _el('select', { id: id + '-views-window', style: _INPUT, title: 'Time range' });
-    _WINDOWS.forEach(function (w) { win.appendChild(_option(w[0], w[1])); });
+    var win = _el('select', { id: id + '-views-window', style: _INPUT, title: 'Time range', 'data-i18n-title': 'Time range' });
+    _WINDOWS.forEach(function (w) { win.appendChild(_option(w[0], w[1], true)); });
     row.appendChild(win);
-    var kind = _el('select', { id: id + '-views-kind', style: _INPUT, title: 'Kind of memory' });
-    kind.appendChild(_option('', 'Any kind'));
+    var kind = _el('select', { id: id + '-views-kind', style: _INPUT, title: 'Kind of memory', 'data-i18n-title': 'Kind of memory' });
+    kind.appendChild(_option('', 'Any kind', true));
     (limits.kinds || []).forEach(function (k) { kind.appendChild(_option(k.value, k.label)); });
     row.appendChild(kind);
-    row.appendChild(_el('button', { 'data-views-act': 'create', 'class': _PRIMARY },
+    row.appendChild(_copy('button', { 'data-views-act': 'create', 'class': _PRIMARY },
                         'Save view'));
     form.appendChild(row);
   }
 
-  function _option(value, text) {
+  function _option(value, text, isLabel) {
     var o = document.createElement('option');
     o.value = value;
     o.textContent = text;
+    if (isLabel) o.setAttribute('data-i18n', text);
     return o;
   }
 

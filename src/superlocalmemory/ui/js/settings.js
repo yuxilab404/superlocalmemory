@@ -53,13 +53,13 @@ async function backupLearningDb() {
         var response = await fetch('/api/learning/backup', { method: 'POST' });
         var data = await response.json();
         if (data.success) {
-            showToast('Learning DB backed up: ' + (data.filename || 'learning.db.bak'));
+            showToast('Learning DB backed up: ' + (data.filename || 'learning.db.bak'), undefined, ['Learning DB backed up: {0}', data.filename || 'learning.db.bak']);
         } else {
-            showToast('Backup created at ~/.superlocalmemory/learning.db.bak');
+            showToast('Backup created at ~/.superlocalmemory/learning.db.bak', undefined, true);
         }
     } catch (error) {
         // Fallback: just tell user the manual path
-        showToast('Manual backup: cp ~/.superlocalmemory/learning.db ~/.superlocalmemory/learning.db.bak');
+        showToast('Manual backup: cp ~/.superlocalmemory/learning.db ~/.superlocalmemory/learning.db.bak', undefined, true);
     }
 }
 
@@ -75,7 +75,7 @@ async function loadBackupStatus() {
         var container = document.getElementById('backup-status');
         var alert = document.createElement('div');
         alert.className = 'alert alert-warning mb-0';
-        alert.textContent = 'Auto-backup not available. Update to v2.4.0+.';
+        alert.textContent = 'Auto-backup not available. Update to v2.4.0+.'; alert.setAttribute("data-i18n", "Auto-backup not available. Update to v2.4.0+.");
         container.textContent = '';
         container.appendChild(alert);
     }
@@ -151,28 +151,28 @@ async function saveBackupConfig() {
         // API wraps status inside data.status on configure response
         var status = data.status || data;
         renderBackupStatus(status);
-        showToast('Backup settings saved');
+        showToast('Backup settings saved', undefined, true);
     } catch (error) {
         console.error('Error saving backup config:', error);
-        showToast('Failed to save backup settings');
+        showToast('Failed to save backup settings', undefined, true);
     }
 }
 
 async function createBackupNow() {
-    showToast('Creating backup...');
+    showToast('Creating backup...', undefined, true);
     try {
         var response = await fetch('/api/backup/create', { method: 'POST' });
         var data = await response.json();
         if (data.success) {
-            showToast('Backup created: ' + data.filename);
+            showToast('Backup created: ' + data.filename, undefined, ['Backup created: {0}', data.filename]);
             loadBackupStatus();
             loadBackupList();
         } else {
-            showToast('Backup failed');
+            showToast('Backup failed', undefined, true);
         }
     } catch (error) {
         console.error('Error creating backup:', error);
-        showToast('Backup failed');
+        showToast('Backup failed', undefined, true);
     }
 }
 
@@ -183,7 +183,7 @@ async function loadBackupList() {
         renderBackupList(data.backups || []);
     } catch (error) {
         var container = document.getElementById('backup-list');
-        container.textContent = 'Backup list unavailable';
+        container.textContent = 'Backup list unavailable'; container.setAttribute("data-i18n", "Backup list unavailable");
     }
 }
 
@@ -238,7 +238,7 @@ async function loadCloudDestinations() {
         renderCloudDestinations(destinations, container);
         updateAccountWidget(destinations);
     } catch (error) {
-        container.innerHTML = '<div class="text-muted small">Cloud backup not available in this version.</div>';
+        container.innerHTML = '<div class="text-muted small" data-i18n="Cloud backup not available in this version.">Cloud backup not available in this version.</div>';
     }
 }
 
@@ -259,8 +259,8 @@ function _updateSidebarWidget(destinations) {
 
     if (!destinations || destinations.length === 0) {
         avatar.innerHTML = '<i class="bi bi-cloud-slash" style="font-size:13px;opacity:0.4;"></i>';
-        name.textContent = 'Not connected';
-        status.textContent = 'No cloud backup';
+        name.textContent = 'Not connected'; name.setAttribute("data-i18n", "Not connected");
+        status.textContent = 'No cloud backup'; status.setAttribute("data-i18n", "No cloud backup");
         dot.style.background = '#444';
         if (actions) actions.style.display = 'block';
         return;
@@ -290,7 +290,7 @@ function _updateSidebarWidget(destinations) {
 
     if (hasFailed) {
         dot.style.background = '#ff4757';
-        status.textContent = 'Sync failed';
+        status.textContent = 'Sync failed'; status.setAttribute("data-i18n", "Sync failed");
         status.style.color = '#ff4757';
     } else if (hasSuccess) {
         dot.style.background = '#00D4AA';
@@ -298,7 +298,7 @@ function _updateSidebarWidget(destinations) {
         status.style.color = '#00D4AA';
     } else if (allNever) {
         dot.style.background = '#f39c12';
-        status.textContent = 'Connected \u2014 not yet synced';
+        status.textContent = 'Connected \u2014 not yet synced'; status.setAttribute("data-i18n", "Connected — not yet synced");
         status.style.color = '#f39c12';
     }
 
@@ -317,11 +317,11 @@ function _updateNavbarWidget(destinations) {
 
     if (!destinations || destinations.length === 0) {
         avatar.innerHTML = '<i class="bi bi-cloud-slash" style="font-size:12px;opacity:0.6;"></i>';
-        label.textContent = 'Not connected';
+        label.textContent = 'Not connected'; label.setAttribute("data-i18n", "Not connected");
         syncDot.style.background = '#666';
-        syncDot.title = 'No cloud backup';
-        if (accountList) accountList.innerHTML = '<span style="color:#666;">No accounts connected</span>';
-        if (syncLabel) syncLabel.textContent = 'Last sync: Never';
+        syncDot.title = 'No cloud backup'; syncDot.setAttribute("data-i18n-title", "No cloud backup");
+        if (accountList) accountList.innerHTML = '<span style="color:#666;" data-i18n="No accounts connected">No accounts connected</span>';
+        if (syncLabel) { syncLabel.textContent = 'Last sync: Never'; syncLabel.setAttribute("data-i18n", "Last sync: Never"); }
         return;
     }
 
@@ -352,13 +352,13 @@ function _updateNavbarWidget(destinations) {
 
     if (hasFailed) {
         syncDot.style.background = '#ff4757';
-        syncDot.title = 'Sync failed — click to fix';
+        syncDot.title = 'Sync failed — click to fix'; syncDot.setAttribute("data-i18n-title", "Sync failed — click to fix");
     } else if (hasSuccess) {
         syncDot.style.background = '#00D4AA';
-        syncDot.title = 'Cloud backup active';
+        syncDot.title = 'Cloud backup active'; syncDot.setAttribute("data-i18n-title", "Cloud backup active");
     } else if (allNever) {
         syncDot.style.background = '#f39c12';
-        syncDot.title = 'Connected but not yet synced';
+        syncDot.title = 'Connected but not yet synced'; syncDot.setAttribute("data-i18n-title", "Connected but not yet synced");
     }
 
     // Build the account list in dropdown
@@ -380,7 +380,7 @@ function _updateNavbarWidget(destinations) {
                 icon +
                 '<span style="flex:1;color:#e0e0e0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + name + '</span>' +
                 '<span class="account-dest-badge ' + statusCls + '">' + statusText + '</span>' +
-                '<button class="btn btn-sm" data-act-click="disconnect-destination" data-dest-id="' + escapeHtml(String(dest.id)) + '" style="padding:0;border:0;color:#555;font-size:12px;" title="Disconnect"><i class="bi bi-x"></i></button>' +
+                '<button class="btn btn-sm" data-act-click="disconnect-destination" data-dest-id="' + escapeHtml(String(dest.id)) + '" style="padding:0;border:0;color:#555;font-size:12px;" title="Disconnect" data-i18n-title="Disconnect"><i class="bi bi-x"></i></button>' +
                 '</div>';
         });
         accountList.innerHTML = html;
@@ -393,7 +393,7 @@ function _updateNavbarWidget(destinations) {
         if (lastSynced.length > 0 && lastSynced[0].last_sync_at) {
             syncLabel.textContent = 'Last sync: ' + formatDateFull(lastSynced[0].last_sync_at);
         } else {
-            syncLabel.textContent = 'Last sync: Never';
+            syncLabel.textContent = 'Last sync: Never'; syncLabel.setAttribute("data-i18n", "Last sync: Never");
         }
     }
 }
@@ -402,7 +402,7 @@ function renderCloudDestinations(destinations, container) {
     container.textContent = '';
 
     if (destinations.length === 0) {
-        container.innerHTML = '<div class="text-muted small mb-2">No cloud destinations configured. Connect Google Drive or GitHub below.</div>';
+        container.innerHTML = '<div class="text-muted small mb-2" data-i18n="No cloud destinations configured. Connect Google Drive or GitHub below.">No cloud destinations configured. Connect Google Drive or GitHub below.</div>';
     } else {
         destinations.forEach(function(dest) {
             var card = document.createElement('div');
@@ -412,10 +412,10 @@ function renderCloudDestinations(destinations, container) {
 
             var icon = dest.destination_type === 'google_drive' ? 'cloud' : 'github';
             var statusBadge = dest.last_sync_status === 'success'
-                ? '<span class="badge bg-success">Synced</span>'
+                ? '<span class="badge bg-success" data-i18n="Synced">Synced</span>'
                 : dest.last_sync_status === 'failed'
-                ? '<span class="badge bg-danger">Failed</span>'
-                : '<span class="badge bg-secondary">Never synced</span>';
+                ? '<span class="badge bg-danger" data-i18n="Failed">Failed</span>'
+                : '<span class="badge bg-secondary" data-i18n="Never synced">Never synced</span>';
 
             var lastSync = dest.last_sync_at ? formatDateFull(dest.last_sync_at) : 'Never';
 
@@ -432,7 +432,7 @@ function renderCloudDestinations(destinations, container) {
 }
 
 async function connectGitHub() {
-    showToast('Opening GitHub login...');
+    showToast('Opening GitHub login...', undefined, true);
     // Open GitHub OAuth in a popup window
     var w = 600, h = 700;
     var left = (screen.width - w) / 2, top = (screen.height - h) / 2;
@@ -453,7 +453,7 @@ async function connectGitHub() {
 }
 
 async function connectGoogleDrive() {
-    showToast('Opening Google login...');
+    showToast('Opening Google login...', undefined, true);
     // Open Google OAuth in a popup window
     var w = 600, h = 700;
     var left = (screen.width - w) / 2, top = (screen.height - h) / 2;
@@ -485,24 +485,24 @@ async function disconnectDestination(destId) {
     try {
         var response = await fetch('/api/backup/disconnect/' + destId, { method: 'DELETE' });
         if (response.ok) {
-            showToast('Destination disconnected');
+            showToast('Destination disconnected', undefined, true);
             loadCloudDestinations();
             loadBackupStatus();
         } else {
-            showToast('Failed to disconnect');
+            showToast('Failed to disconnect', undefined, true);
         }
     } catch (error) {
-        showToast('Failed to disconnect');
+        showToast('Failed to disconnect', undefined, true);
     }
 }
 
 async function syncCloudNow() {
-    showToast('Starting cloud sync...');
+    showToast('Starting cloud sync...', undefined, true);
     try {
         var response = await fetch('/api/backup/sync', { method: 'POST' });
         var data = await response.json();
         if (data.success) {
-            showToast('Backup created. Upload running in background.');
+            showToast('Backup created. Upload running in background.', undefined, true);
             // Poll for completion every 10 seconds for 5 minutes
             var polls = 0;
             var pollInterval = setInterval(async function() {
@@ -518,22 +518,22 @@ async function syncCloudNow() {
                     if (allDone) {
                         clearInterval(pollInterval);
                         var succeeded = dests.filter(function(d) { return d.last_sync_status === 'success'; }).length;
-                        showToast('Cloud sync done: ' + succeeded + '/' + dests.length + ' destinations');
+                        showToast('Cloud sync done: ' + succeeded + '/' + dests.length + ' destinations', undefined, ['Cloud sync done: {0}/{1} destinations', succeeded, dests.length]);
                         loadCloudDestinations();
                         loadBackupStatus();
                     }
                 } catch(e) { /* ignore polling errors */ }
             }, 10000);
         } else {
-            showToast('Cloud sync failed');
+            showToast('Cloud sync failed', undefined, true);
         }
     } catch (error) {
-        showToast('Cloud sync failed');
+        showToast('Cloud sync failed', undefined, true);
     }
 }
 
 async function exportBackup() {
-    showToast('Preparing backup export...');
+    showToast('Preparing backup export...', undefined, true);
     try {
         var response = await fetch('/api/backup/export', { method: 'POST' });
         if (!response.ok) throw new Error('Export rejected');
@@ -549,8 +549,8 @@ async function exportBackup() {
         link.click();
         link.remove();
         URL.revokeObjectURL(objectUrl);
-        showToast('Backup export downloaded');
+        showToast('Backup export downloaded', undefined, true);
     } catch (error) {
-        showToast('Export failed');
+        showToast('Export failed', undefined, true);
     }
 }

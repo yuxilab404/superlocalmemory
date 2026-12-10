@@ -20,15 +20,15 @@
       '<div class="card kpi">' +
         // Design uses data-ic="shield". Shield is not in the icon registry (od-shell.js).
         // safeIcon('health') (pulse/waveform) is the closest semantic match for audit monitoring.
-        '<div class="label">' + safeIcon('health') + ' Audit events</div>' +
+        '<div class="label">' + safeIcon('health') + ' <span data-i18n="Audit events">Audit events</span></div>' +
         '<div class="value num">' + fmtNum(auditCount) + '</div>' +
       '</div>' +
       '<div class="card kpi">' +
-        '<div class="label">' + safeIcon('clock') + ' Retention policies</div>' +
+        '<div class="label">' + safeIcon('clock') + ' <span data-i18n="Retention policies">Retention policies</span></div>' +
         '<div class="value num">' + fmtNum(retCount) + '</div>' +
       '</div>' +
       '<div class="card kpi">' +
-        '<div class="label">' + safeIcon('lock') + ' ABAC rules</div>' +
+        '<div class="label">' + safeIcon('lock') + ' <span data-i18n="ABAC rules">ABAC rules</span></div>' +
         '<div class="value num">' + fmtNum(abacCount) + '</div>' +
       '</div>'
     );
@@ -46,7 +46,7 @@
 
     if (policies.length === 0) {
       retTbody.innerHTML =
-        '<tr><td colspan="5" class="muted-info" style="text-align:center;padding:20px">' +
+        '<tr><td colspan="5" class="muted-info" style="text-align:center;padding:20px" data-i18n="No retention policies yet. Use New policy to add one.">' +
         'No retention policies yet. Use New policy to add one.' +
         '</td></tr>';
       return;
@@ -65,7 +65,7 @@
           '<td><span class="badge ' + ac + '">' + esc(p.action || '') + '</span></td>' +
           // Task E: per-row delete — data-pol-name used by wireRetentionDeleteBtns()
           '<td style="text-align:right">' +
-            '<button class="btn sm danger" data-pol-name="' + esc(p.name || '') + '">' +
+            '<button class="btn sm danger" data-pol-name="' + esc(p.name || '') + '" data-i18n="Delete">' +
               'Delete' +
             '</button>' +
           '</td>' +
@@ -118,7 +118,7 @@
     var el = document.getElementById('od-audit-chain-status');
     if (!el || !auditFull) return;
     if (typeof auditFull.chain_verified !== 'boolean' && !auditFull.integrity_label) {
-      el.textContent = 'Chain verification unavailable';
+      el.textContent = 'Chain verification unavailable'; el.setAttribute("data-i18n", "Chain verification unavailable");
       return;
     }
     // Say what the check covered (server label); never "verified" by default.
@@ -135,7 +135,7 @@
   function fetchAndRenderAudit(eventType) {
     var auditTbody = document.getElementById('od-audit-body');
     if (!auditTbody) return;
-    auditTbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">Loading…</td></tr>';
+    auditTbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="Loading…">Loading…</td></tr>';
     var url = '/api/compliance/audit?limit=100';
     if (eventType && eventType !== 'all') url += '&event_type=' + encodeURIComponent(eventType);
     fetch(url)
@@ -147,7 +147,7 @@
         showAuditChainStatus(d);
       })
       .catch(function () {
-        if (auditTbody) auditTbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px">Failed to load audit trail.</td></tr>';
+        if (auditTbody) auditTbody.innerHTML = '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:16px" data-i18n="Failed to load audit trail.">Failed to load audit trail.</td></tr>';
       });
   }
 
@@ -155,7 +155,7 @@
   function renderAuditRows(tbody, events) {
     if (events.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:20px">' +
+        '<tr><td colspan="7" class="muted-info" style="text-align:center;padding:20px" data-i18n="No audit events recorded yet.">' +
         'No audit events recorded yet.</td></tr>';
       return;
     }
@@ -292,11 +292,11 @@
         // export used to print "Export started" and deliver nothing.
         if (typeof window.slmDownloadExport !== 'function') {
           // core.js is served from cache and predates this file.
-          if (summary) summary.textContent = 'Export failed: reload this page (hard refresh) to finish updating the dashboard.';
+          if (summary) { summary.textContent = 'Export failed: reload this page (hard refresh) to finish updating the dashboard.'; summary.setAttribute("data-i18n", "Export failed: reload this page (hard refresh) to finish updating the dashboard."); }
           return;
         }
         exportBtn.disabled = true;
-        if (summary) summary.textContent = 'Preparing your export… a large store takes a while.';
+        if (summary) { summary.textContent = 'Preparing your export… a large store takes a while.'; summary.setAttribute("data-i18n", "Preparing your export… a large store takes a while."); }
         window.slmDownloadExport('/api/compliance/gdpr/export').then(function (result) {
           if (summary) summary.textContent = window.slmExportMessage(result);
           if (!result.ok && typeof showToast === 'function') showToast(window.slmExportMessage(result));
@@ -309,7 +309,7 @@
 
     if (runBtn) {
       runBtn.addEventListener('click', function () {
-        runBtn.disabled = true; runBtn.textContent = 'Running…';
+        runBtn.disabled = true; runBtn.textContent = 'Running…'; runBtn.setAttribute("data-i18n", "Running…");
         fetch('/api/compliance/retention/enforce', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
         })
@@ -329,8 +329,8 @@
               summary.textContent = 'Retention failed: ' + ((d && d.error) || 'unknown');
             }
           })
-          .catch(function () { if (summary) summary.textContent = 'Retention run failed. Check console.'; })
-          .finally(function () { runBtn.disabled = false; runBtn.textContent = 'Run retention now'; });
+          .catch(function () { if (summary) { summary.textContent = 'Retention run failed. Check console.'; summary.setAttribute("data-i18n", "Retention run failed. Check console."); } })
+          .finally(function () { runBtn.disabled = false; runBtn.textContent = 'Run retention now'; runBtn.setAttribute("data-i18n", "Run retention now"); });
       });
     }
 
@@ -350,10 +350,10 @@
           'This PERMANENTLY erases ALL data for profile "' + profile + '".\n' +
           'This cannot be undone.\n\nType the profile name to confirm:');
         if (typed !== profile) {
-          if (typed !== null && summary) summary.textContent = 'Erase cancelled — name did not match.';
+          if (typed !== null && summary) { summary.textContent = 'Erase cancelled — name did not match.'; summary.setAttribute("data-i18n", "Erase cancelled — name did not match."); }
           return;
         }
-        eraseBtn.disabled = true; eraseBtn.textContent = 'Erasing…';
+        eraseBtn.disabled = true; eraseBtn.textContent = 'Erasing…'; eraseBtn.setAttribute("data-i18n", "Erasing…");
         fetch('/api/compliance/gdpr/erase', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ confirm: profile }),
@@ -363,8 +363,8 @@
             if (summary) renderEraseOutcome(summary, profile, d);
             if (d && d.success) setTimeout(function () { window.location.reload(); }, 900);
           })
-          .catch(function () { if (summary) summary.textContent = 'Erase failed. Check console.'; })
-          .finally(function () { eraseBtn.disabled = false; eraseBtn.textContent = 'Erase this profile…'; });
+          .catch(function () { if (summary) { summary.textContent = 'Erase failed. Check console.'; summary.setAttribute("data-i18n", "Erase failed. Check console."); } })
+          .finally(function () { eraseBtn.disabled = false; eraseBtn.textContent = 'Erase this profile…'; eraseBtn.setAttribute("data-i18n", "Erase this profile…"); });
       });
     }
   }
@@ -399,28 +399,28 @@
     var labelStyle = 'display:block;margin-top:12px;font-size:0.8rem;color:var(--fg-3,#8b93a7)';
 
     card.innerHTML =
-      '<h3 style="margin:0 0 4px;font-size:1.05rem;font-weight:600">New retention policy</h3>' +
-      '<p style="margin:0 0 8px;font-size:0.8125rem;color:var(--fg-3,#8b93a7)">' +
+      '<h3 style="margin:0 0 4px;font-size:1.05rem;font-weight:600" data-i18n="New retention policy">New retention policy</h3>' +
+      '<p style="margin:0 0 8px;font-size:0.8125rem;color:var(--fg-3,#8b93a7)" data-i18n="Automatically age out memories older than a set period — GDPR-style retention.">' +
         'Automatically age out memories older than a set period — GDPR-style retention.</p>' +
-      '<label style="' + labelStyle + '">Policy name' +
-        '<input id="od-rp-name" type="text" maxlength="60" placeholder="e.g. GDPR 90-day" style="' + fieldStyle + '"></label>' +
-      '<label style="' + labelStyle + '">Retain for (days)' +
+      '<label style="' + labelStyle + '"><span data-i18n="Policy name">Policy name</span>' +
+        '<input id="od-rp-name" type="text" maxlength="60" placeholder="e.g. GDPR 90-day" style="' + fieldStyle + '" data-i18n-placeholder="e.g. GDPR 90-day"></label>' +
+      '<label style="' + labelStyle + '"><span data-i18n="Retain for (days)">Retain for (days)</span>' +
         '<input id="od-rp-days" type="number" min="1" value="90" style="' + fieldStyle + '"></label>' +
-      '<label style="' + labelStyle + '">Framework' +
+      '<label style="' + labelStyle + '"><span data-i18n="Framework">Framework</span>' +
         '<select id="od-rp-cat" style="' + fieldStyle + '">' +
           '<option value="gdpr">GDPR</option><option value="hipaa">HIPAA</option>' +
-          '<option value="sox">SOX</option><option value="custom">Custom</option>' +
+          '<option value="sox">SOX</option><option value="custom" data-i18n="Custom">Custom</option>' +
         '</select></label>' +
-      '<label style="' + labelStyle + '">When a memory expires' +
+      '<label style="' + labelStyle + '"><span data-i18n="When a memory expires">When a memory expires</span>' +
         '<select id="od-rp-action" style="' + fieldStyle + '">' +
-          '<option value="archive">Archive (keep, hide from recall)</option>' +
-          '<option value="tombstone">Tombstone (mark deleted)</option>' +
-          '<option value="notify">Notify only (no change)</option>' +
+          '<option value="archive" data-i18n="Archive (keep, hide from recall)">Archive (keep, hide from recall)</option>' +
+          '<option value="tombstone" data-i18n="Tombstone (mark deleted)">Tombstone (mark deleted)</option>' +
+          '<option value="notify" data-i18n="Notify only (no change)">Notify only (no change)</option>' +
         '</select></label>' +
       '<div id="od-rp-err" style="min-height:18px;margin:8px 2px 0;font-size:0.75rem;color:#ff6b6b"></div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">' +
-        '<button type="button" id="od-rp-cancel" style="padding:8px 14px;font-size:0.85rem;border-radius:8px;cursor:pointer;background:transparent;color:var(--fg-3,#8b93a7);border:1px solid var(--border,rgba(255,255,255,0.14))">Cancel</button>' +
-        '<button type="button" id="od-rp-create" style="padding:8px 16px;font-size:0.85rem;border-radius:8px;cursor:pointer;background:var(--violet,#7c5cff);color:#fff;border:1px solid transparent;font-weight:600">Create policy</button>' +
+        '<button type="button" id="od-rp-cancel" style="padding:8px 14px;font-size:0.85rem;border-radius:8px;cursor:pointer;background:transparent;color:var(--fg-3,#8b93a7);border:1px solid var(--border,rgba(255,255,255,0.14))"><span data-i18n="Cancel">Cancel</span></button>' +
+        '<button type="button" id="od-rp-create" style="padding:8px 16px;font-size:0.85rem;border-radius:8px;cursor:pointer;background:var(--violet,#7c5cff);color:#fff;border:1px solid transparent;font-weight:600"><span data-i18n="Create policy">Create policy</span></button>' +
       '</div>';
 
     overlay.appendChild(card);
@@ -437,9 +437,9 @@
       var days = parseInt(document.getElementById('od-rp-days').value, 10);
       var cat = document.getElementById('od-rp-cat').value;
       var action = document.getElementById('od-rp-action').value;
-      if (!name) { errEl.textContent = 'Please enter a policy name.'; return; }
-      if (!(days >= 1)) { errEl.textContent = 'Retention days must be a positive number.'; return; }
-      createBtn.disabled = true; createBtn.textContent = 'Creating…'; errEl.textContent = '';
+      if (!name) { errEl.textContent = 'Please enter a policy name.'; errEl.setAttribute("data-i18n", "Please enter a policy name."); return; }
+      if (!(days >= 1)) { errEl.textContent = 'Retention days must be a positive number.'; errEl.setAttribute("data-i18n", "Retention days must be a positive number."); return; }
+      createBtn.disabled = true; createBtn.textContent = 'Creating…'; createBtn.setAttribute("data-i18n", "Creating…"); errEl.textContent = '';
       try {
         var r = await fetch('/api/compliance/retention-policy', {
           method: 'POST',
@@ -449,7 +449,7 @@
         var data = await r.json().catch(function () { return {}; });
         if (!r.ok || data.success === false) {
           errEl.textContent = (data && data.error) || 'Failed to create policy.';
-          createBtn.disabled = false; createBtn.textContent = 'Create policy';
+          createBtn.disabled = false; createBtn.textContent = 'Create policy'; createBtn.setAttribute("data-i18n", "Create policy");
           return;
         }
         close();
@@ -459,8 +459,8 @@
           if (pane) window.odRenderOperations(pane);
         }
       } catch (e) {
-        errEl.textContent = 'Network error creating policy.';
-        createBtn.disabled = false; createBtn.textContent = 'Create policy';
+        errEl.textContent = 'Network error creating policy.'; errEl.setAttribute("data-i18n", "Network error creating policy.");
+        createBtn.disabled = false; createBtn.textContent = 'Create policy'; createBtn.setAttribute("data-i18n", "Create policy");
       }
     }
 

@@ -31,6 +31,46 @@ function mount(saved) {
 }
 
 describe('dashboard language', () => {
+  it('ships a Simplified Chinese entry for each marked string in the dashboard entry point', async () => {
+    const h = mount('en');
+    await flushPromises();
+    const page = new h.window.DOMParser().parseFromString(index, 'text/html');
+    for (const marker of ['data-i18n', 'data-i18n-title', 'data-i18n-placeholder', 'data-i18n-aria-label', 'data-i18n-alt']) {
+      for (const node of page.querySelectorAll('[' + marker + ']')) {
+        const source = node.getAttribute(marker);
+        assert.notEqual(h.window.slmTranslate(source, 'zh-CN'), source, marker + ': ' + source);
+        assert.equal(h.window.slmTranslate(source, 'en'), source);
+      }
+    }
+    h.dom.window.close();
+  });
+
+  it('formats localized status text without translating its values or replacing new data', async () => {
+    const h = mount('zh-CN');
+    await flushPromises();
+    const row = h.document.createElement('p');
+    h.window.slmSetLabel(row, ['Over the limit: {0}', 'Settings']);
+    h.window.slmSetLabel(row, ['{0}: {1}', ['Judge'], 'Dashboard'], 'aria-label');
+    h.document.body.appendChild(row);
+    assert.equal(row.textContent, '超时：Settings 次');
+    assert.equal(row.getAttribute('aria-label'), '核查模型：Dashboard');
+    h.setLocale('en');
+    assert.equal(row.textContent, 'Over the limit: Settings');
+    assert.equal(row.getAttribute('aria-label'), 'Judge: Dashboard');
+    row.textContent = 'Answer Check';
+    h.setLocale('zh-CN');
+    assert.equal(row.textContent, 'Answer Check');
+    assert.equal(row.getAttribute('aria-label'), '核查模型：Dashboard');
+    h.window.showToast('Memory updated', undefined, true);
+    const toast = h.document.body.lastElementChild;
+    assert.equal(toast.textContent, '记忆已更新');
+    h.window.showToast('Memory updated');
+    assert.equal(h.document.body.lastElementChild.textContent, 'Memory updated');
+    h.setLocale('en');
+    assert.equal(toast.textContent, 'Memory updated');
+    h.dom.window.close();
+  });
+
   it('switches live and restores the selection on a fresh document', async () => {
     const h = mount();
     await flushPromises();

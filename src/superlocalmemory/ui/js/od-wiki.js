@@ -21,6 +21,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -90,7 +91,7 @@
     host.appendChild(el('p', 'dash-card-meta', p.notice));
     if (p.stale) {
       host.appendChild(el('p', 'dash-card-meta tone-warn',
-        'Some sentences no longer match your memories and are hidden. Rebuild the pages to refresh them.'));
+        ['Some sentences no longer match your memories and are hidden. Rebuild the pages to refresh them.']));
     }
     (p.sentences || []).forEach(function (s) { host.appendChild(sentenceRow(s)); });
     var line = withheldLine(p.withheld);
@@ -101,7 +102,7 @@
     var host = row.querySelector('.wiki-page');
     if (host) { row.removeChild(host); return; }
     host = row.appendChild(el('div', 'wiki-page'));
-    host.appendChild(el('p', 'dash-card-meta', 'Checking every sentence against your memories…'));
+    host.appendChild(el('p', 'dash-card-meta', ['Checking every sentence against your memories…']));
     request('GET', '/api/wiki/pages/' + encodeURIComponent(page.page_id)).then(
       function (j) { showPage(host, j.page); },
       function (e) { host.textContent = ''; host.appendChild(el('p', 'dash-card-meta tone-warn', e.message)); });

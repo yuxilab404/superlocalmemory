@@ -61,6 +61,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -85,7 +86,7 @@
       b.addEventListener('click', function (e) { e.preventDefault(); go(entry.pane); });
       return b;
     }
-    var a = el('a', 'od-whatsnew-link', 'Read more');
+    var a = el('a', 'od-whatsnew-link', ['Read more']);
     a.href = DOCS + entry.doc;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -98,7 +99,7 @@
     var text = el('span', 'od-whatsnew-item-text');
     text.appendChild(el('strong', null, entry.title + (/[.?!]$/.test(entry.title) ? ' ' : '. ')));
     text.appendChild(document.createTextNode(entry.line));
-    if (flag && on) text.appendChild(el('em', 'od-whatsnew-state', ' On by default.'));
+    if (flag && on) text.appendChild(el('em', 'od-whatsnew-state', [' On by default.']));
     else if (flag) text.appendChild(el('code', 'od-whatsnew-how', 'Turned off. Turn on: slm flags set ' + flag + ' on'));
     li.appendChild(text);
     li.appendChild(link(entry));
@@ -113,10 +114,10 @@
     var card = el('div', 'card card-pad od-whatsnew od-whatsnew-4230');
     var close = el('button', 'btn sm ghost od-whatsnew-close', '×');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Dismiss');
+    close.setAttribute('aria-label', 'Dismiss'); close.setAttribute("data-i18n-aria-label", "Dismiss");
     close.addEventListener('click', function (e) { e.preventDefault(); remember(); host.textContent = ''; });
     card.appendChild(close);
-    card.appendChild(el('h3', null, 'What memory can do now'));
+    card.appendChild(el('h3', null, ['What memory can do now']));
     if (state.kill_switch) {
       card.appendChild(el('p', 'dash-card-meta', 'The kill switch is on, so every new feature is off. ' +
         'Turn it off with slm flags kill off to use them.'));

@@ -40,27 +40,27 @@
   function controls(id) {
     return (
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">' +
-        '<button class="tab" data-sum-act="day" data-target="today">Today</button>' +
-        '<button class="tab" data-sum-act="day" data-target="yesterday">Yesterday</button>' +
-        '<button class="tab" data-sum-act="week" data-target="this">This week</button>' +
-        '<button class="tab" data-sum-act="week" data-target="last">Last week</button>' +
-        '<label>From <input type="date" id="' + id + '-sum-from"></label>' +
-        '<label>To <input type="date" id="' + id + '-sum-to"></label>' +
-        '<button class="tab" data-sum-act="range">Summarise dates</button>' +
-        '<span>Dates use your local time and when memories were saved.</span>' +
+        '<button class="tab" data-sum-act="day" data-target="today" data-i18n="Today">Today</button>' +
+        '<button class="tab" data-sum-act="day" data-target="yesterday" data-i18n="Yesterday">Yesterday</button>' +
+        '<button class="tab" data-sum-act="week" data-target="this" data-i18n="This week">This week</button>' +
+        '<button class="tab" data-sum-act="week" data-target="last" data-i18n="Last week">Last week</button>' +
+        '<label><span data-i18n="From">From</span> <input type="date" id="' + id + '-sum-from"></label>' +
+        '<label><span data-i18n="To">To</span> <input type="date" id="' + id + '-sum-to"></label>' +
+        '<button class="tab" data-sum-act="range" data-i18n="Summarise dates">Summarise dates</button>' +
+        '<span data-i18n="Dates use your local time and when memories were saved.">Dates use your local time and when memories were saved.</span>' +
         // SLM runs as one global daemon and this is a browser tab: there is no
         // working directory to mean "this project", so the server lists the
         // projects (and sessions) it has actually seen and the user picks one.
         '<select id="' + id + '-sum-proj" data-sum-act="project" ' +
-          'title="Projects SuperLocalMemory has recorded activity in" style="' + _SELECT_STYLE + '">' +
-          '<option value="">Loading projects…</option>' +
+          'title="Projects SuperLocalMemory has recorded activity in" style="' + _SELECT_STYLE + '" data-i18n-title="Projects SuperLocalMemory has recorded activity in">' +
+          '<option value="" data-i18n="Loading projects…">Loading projects…</option>' +
         '</select>' +
         '<select id="' + id + '-sum-sess" data-sum-act="session" ' +
-          'title="Sessions with saved memories" style="' + _SELECT_STYLE + '">' +
-          '<option value="">Loading sessions…</option>' +
+          'title="Sessions with saved memories" style="' + _SELECT_STYLE + '" data-i18n-title="Sessions with saved memories">' +
+          '<option value="" data-i18n="Loading sessions…">Loading sessions…</option>' +
         '</select>' +
       '</div>' +
-      '<div id="' + id + '-sum-out" style="font-size:13px;color:var(--fg-2)">Pick a summary above.</div>'
+      '<div id="' + id + '-sum-out" style="font-size:13px;color:var(--fg-2)"><span data-i18n="Pick a summary above.">Pick a summary above.</span></div>'
     );
   }
 
@@ -119,11 +119,11 @@
         delete sel.dataset.loading;
         sel.textContent = '';
         if (!list.length) {
-          sel.appendChild(_option('', emptyText));
+          sel.appendChild(_option('', emptyText, true));
           sel.disabled = true;
           return;
         }
-        sel.appendChild(_option('', prompt));
+        sel.appendChild(_option('', prompt, true));
         list.forEach(function (item) {
           var o = toOption(item);
           var opt = _option(o.value, o.text);
@@ -136,21 +136,22 @@
         // statement. Clearing the in-flight marker lets the next visit retry.
         delete sel.dataset.loading;
         sel.textContent = '';
-        sel.appendChild(_option('', 'Could not load — retry'));
+        sel.appendChild(_option('', 'Could not load — retry', true));
       });
   }
 
-  function _option(value, text) {
+  function _option(value, text, isLabel) {
     var o = document.createElement('option');
     o.value = value;
     o.textContent = text;
+    if (isLabel) o.setAttribute('data-i18n', text);
     return o;
   }
 
   function load(id, kind, target) {
     var out = document.getElementById(id + '-sum-out');
     if (!out) return;
-    out.textContent = 'Building summary…';
+    out.textContent = 'Building summary…'; out.setAttribute("data-i18n", "Building summary…");
     var q = '/api/summary?kind=' + encodeURIComponent(kind) +
       '&tz_offset_minutes=' + encodeURIComponent(String(_offsetMinutes()));
     if (target) q += '&target=' + encodeURIComponent(target);
@@ -202,8 +203,8 @@
   function loadRange(id, from, to) {
     var out = document.getElementById(id + '-sum-out');
     if (!out) return;
-    if (!from || !to || from > to) { out.textContent = 'Choose a start and end date in order.'; return; }
-    out.textContent = 'Building summary…';
+    if (!from || !to || from > to) { out.textContent = 'Choose a start and end date in order.'; out.setAttribute("data-i18n", "Choose a start and end date in order."); return; }
+    out.textContent = 'Building summary…'; out.setAttribute("data-i18n", "Building summary…");
     fetch('/api/summary/range?start=' + encodeURIComponent(from) + '&end=' + encodeURIComponent(to) +
       '&tz_offset_minutes=' + _offsetMinutes())
       .then(function (r) { if (!r.ok) throw new Error('Could not read this period. Try a range of up to 366 days.'); return r.json(); })

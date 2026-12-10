@@ -52,6 +52,9 @@
       var v = props[k];
       if (v === null || v === undefined || v === false) return;
       if (k === 'text') node.textContent = String(v);
+      else if (k === 'label') slmSetLabel(node, v);
+      else if (k === 'labelTitle') slmSetLabel(node, v, 'title');
+      else if (k === 'labelA11y') slmSetLabel(node, v, 'aria-label');
       else if (k === 'class') node.className = v;
       else if (k === 'style') node.setAttribute('style', v);
       else node.setAttribute(k, v === true ? '' : String(v));
@@ -76,12 +79,13 @@
     var parts = [];
     if (isMs(retrieval)) {
       var inner = [];
-      if (isMs(embed)) inner.push('waiting for the embedding model ' + ms(embed));
-      if (isMs(rerank)) inner.push('ranking ' + ms(rerank));
-      parts.push('Finding memories ' + ms(retrieval) + (inner.length ? ' (' + inner.join(', ') + ')' : ''));
+      if (isMs(embed)) inner.push(['waiting for the embedding model {0}', ms(embed)]);
+      if (isMs(rerank)) inner.push(['ranking {0}', ms(rerank)]);
+      var detail = inner.length === 2 ? [' ({0}, {1})', inner[0], inner[1]] : inner.length ? [' ({0})', inner[0]] : '';
+      parts.push(['Finding memories {0}{1}', ms(retrieval), detail]);
     }
-    if (isMs(judge)) parts.push('answer check ' + ms(judge));
-    return parts.join('; ');
+    if (isMs(judge)) parts.push(['answer check {0}', ms(judge)]);
+    return parts.length === 2 ? ['{0}; {1}', parts[0], parts[1]] : parts[0] || '';
   }
 
   function judgeName(judge) {
@@ -100,9 +104,9 @@
     var j = typeof block.judge_ms === 'number' ? block.judge_ms : 0;
     var total = typeof block.total_ms === 'number' ? block.total_ms : r + j;
     var scale = Math.max(CEILING_MS, total);
-    var label = 'Retrieval ' + ms(r) + ', answer check ' + ms(j) + ', total ' + ms(total) +
-      ' of the ' + CEILING_MS.toLocaleString('en-US') + ' ms limit';
-    var bar = el('div', { class: 'ac-stack', role: 'img', 'aria-label': label,
+    var label = ['Retrieval {0}, answer check {1}, total {2} of the {3} ms limit',
+      ms(r), ms(j), ms(total), CEILING_MS.toLocaleString('en-US')];
+    var bar = el('div', { class: 'ac-stack', role: 'img', labelA11y: label,
       style: 'position:relative;height:12px;border-radius:6px;background:var(--card-2);' +
              'border:1px solid var(--border);overflow:hidden;margin:8px 0 4px' }, [
       el('span', { style: 'position:absolute;left:0;top:0;bottom:0;background:var(--violet-line);' +
@@ -113,7 +117,7 @@
                           'background:var(--danger);left:' + (100 * CEILING_MS / scale).toFixed(2) + '%' }),
     ]);
     return el('div', {}, [bar, el('div', { class: 'ac-stack-legend', style: 'font-size:12px;color:var(--fg-2)',
-      text: label })]);
+      label: label })]);
   }
 
   // Mirrors cli.commands._kind_display: a kind below the configured
@@ -123,34 +127,34 @@
   // was not yet confirmed says so, the same words as `slm list`.
   function kindBadgeText(r) {
     var label = r.memory_kind_label || r.memory_kind;
-    return r.memory_kind_state === 'suggested' ? label + ' (suggested)' : label;
+    return r.memory_kind_state === 'suggested' ? ['{0} (suggested)', String(label)] : ['{0}', String(label)];
   }
 
   function renderFound(col, body) {
     col.textContent = '';
-    col.appendChild(el('h4', { style: 'font-size:13px;margin:0 0 8px', text: 'What retrieval found' }));
+    col.appendChild(el('h4', { style: 'font-size:13px;margin:0 0 8px', label: 'What retrieval found' }));
     var results = Array.isArray(body.results) ? body.results : [];
     if (!results.length) {
       col.appendChild(el('p', { class: 'ac-empty', style: 'font-size:13px;color:var(--fg-2)',
-                                text: 'No memories matched.' }));
+                                label: 'No memories matched.' }));
       return;
     }
     var list = el('ol', { style: 'padding-left:18px;margin:0;font-size:13px;line-height:1.5' });
     results.slice(0, 3).forEach(function (r) {
       var rel = typeof r.relevance_score === 'number' ? r.relevance_score : r.score;
-      var score = typeof rel === 'number' ? Math.round(rel * 100) + '% relevant' : '';
+      var score = typeof rel === 'number' ? ['{0}% relevant', Math.round(rel * 100)] : '';
       var text = String(r.content || '');
       if (text.length > SNIPPET) text = text.slice(0, SNIPPET) + '…';
       var item = el('li', { style: 'margin-bottom:6px' }, [
-        el('span', { class: 'badge neutral', style: 'margin-right:6px', text: score || 'match' }),
+        el('span', { class: 'badge neutral', style: 'margin-right:6px', label: score || 'match' }),
         (r.memory_kind_label || r.memory_kind) ? el('span', { class: 'badge cyan', style: 'margin-right:6px',
-          text: kindBadgeText(r) }) : null,
+          label: kindBadgeText(r) }) : null,
         el('span', { class: 'ac-snippet', text: text }),
       ]);
       // A found memory opens in full in the Memories tab.
       if (r.fact_id && typeof window.odOpenMemory === 'function') {
         item.style.cursor = 'pointer';
-        item.title = 'Open this memory in Memories';
+        slmSetLabel(item, 'Open this memory in Memories', 'title');
         item.setAttribute('role', 'link');
         item.tabIndex = 0;
         var open = function () { window.odOpenMemory(String(r.fact_id)); };
@@ -162,7 +166,7 @@
     col.appendChild(list);
     if (results.length > 3) {
       col.appendChild(el('p', { style: 'font-size:12px;color:var(--fg-2);margin:4px 0 0',
-                                text: '+' + (results.length - 3) + ' more' }));
+                                label: ['+{0} more', results.length - 3] }));
     }
   }
 
@@ -170,11 +174,11 @@
     var block = body.answer_check || { status:body.answer_check_status, abstained:body.abstained, answer_confidence:body.answer_confidence };
     var key = outcomeKey(block.status, block.detail, block.abstained, body.result_count);
     col.textContent = '';
-    col.appendChild(el('h4', { style: 'font-size:13px;margin:0 0 8px', text: 'What the answer check said' }));
+    col.appendChild(el('h4', { style: 'font-size:13px;margin:0 0 8px', label: 'What the answer check said' }));
     var tone = OUTCOME_TONE[key] || 'warn';
     var heading = el('p', { class: 'ac-verdict-label', tabindex: '-1', 'data-outcome': key,
       style: 'font-size:20px;font-weight:700;margin:0 0 6px;color:var(--' +
-             (tone === 'neutral' ? 'fg' : tone + '-text') + ')', text: OUTCOME_TEXT[key] });
+             (tone === 'neutral' ? 'fg' : tone + '-text') + ')', label: OUTCOME_TEXT[key] });
     col.appendChild(heading);
     // Why it was not checked, in the server's own words (answer_check_note):
     // a recall that was not checked must never read like one that was.
@@ -184,22 +188,22 @@
     }
     if (block.detail === 'reused') {
       col.appendChild(el('p', { class: 'ac-reused', style: 'font-size:12.5px;color:var(--fg-2);margin:0 0 4px',
-        text: 'Same question, same memories: the verdict from the earlier check was reused.' }));
+        label: 'Same question, same memories: the verdict from the earlier check was reused.' }));
     }
     if (typeof block.answer_confidence === 'number') {
-      var line = 'Confidence ' + block.answer_confidence.toFixed(2);
-      if (typeof block.threshold === 'number') {
-        line += ' — needs ' + block.threshold.toFixed(2) + ' to count as an answer';
-      }
-      col.appendChild(el('p', { class: 'ac-confidence', style: 'font-size:13px;margin:0 0 4px', text: line }));
+      var confidence = block.answer_confidence.toFixed(2);
+      var line = typeof block.threshold === 'number'
+        ? ['Confidence {0} — needs {1} to count as an answer', confidence, block.threshold.toFixed(2)]
+        : ['Confidence {0}', confidence];
+      col.appendChild(el('p', { class: 'ac-confidence', style: 'font-size:13px;margin:0 0 4px', label: line }));
     }
     col.appendChild(el('p', { style: 'font-size:12.5px;color:var(--fg-2);margin:0 0 4px',
-                              text: 'Judge: ' + judgeName(block.judge) }));
+                              label: ['Judge: {0}', [judgeName(block.judge)]] }));
     if (block.reordered) {
-      col.appendChild(el('p', { style: 'font-size:12.5px;margin:0 0 4px', text: 'Reordered by Jev' }));
+      col.appendChild(el('p', { style: 'font-size:12.5px;margin:0 0 4px', label: 'Reordered by Jev' }));
     }
-    col.appendChild(el('p', { class:'ac-confidence-help', text:'Answer confidence measures whether these memories answer this question. Stored fact confidence describes a saved statement; neither is a guarantee.' }));
-    if (block.status !== 'judged') col.appendChild(el('p', { text:'These memories may not answer your question.' }));
+    col.appendChild(el('p', { class:'ac-confidence-help', label: 'Answer confidence measures whether these memories answer this question. Stored fact confidence describes a saved statement; neither is a guarantee.' }));
+    if (block.status !== 'judged') col.appendChild(el('p', { label: 'These memories may not answer your question.' }));
     col.appendChild(latencyBar(block));
     // Same stage breakdown as the Recent checks list, from the same fields
     // (embed_ms, rerank_ms, retrieval_ms, judge_ms) — not just the two-segment
@@ -207,18 +211,18 @@
     var split = stageText(block.retrieval_ms, block.embed_ms, block.rerank_ms, block.judge_ms);
     if (split) {
       col.appendChild(el('p', { class: 'ac-split', style: 'font-size:12px;color:var(--fg-2);margin:2px 0 0',
-                                text: split }));
+                                label: split }));
     }
     if (typeof body.retrieval_time_ms === 'number') {
       col.appendChild(el('p', { style: 'font-size:11.5px;color:var(--fg-2);margin:2px 0 0',
-        text: 'Round trip including the request: ' + ms(body.retrieval_time_ms) }));
+        label: ['Round trip including the request: {0}', ms(body.retrieval_time_ms)] }));
     }
     heading.focus();
   }
 
-  function message(col, text) {
+  function message(col, label) {
     col.textContent = '';
-    col.appendChild(el('p', { class: 'ac-tryit-msg', style: 'font-size:13px', text: text }));
+    col.appendChild(el('p', { class: 'ac-tryit-msg', style: 'font-size:13px', label: label }));
   }
 
   function mount(root, getStatus) {
@@ -227,12 +231,12 @@
     var input = el('input', { id: 'ac-tryit-q', type: 'text', maxlength: '500', autocomplete: 'off',
       class: 'form-control', style: 'flex:1;min-width:220px;height:38px;padding:0 12px;' +
       'border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--fg)' });
-    var button = el('button', { type: 'submit', class: 'btn primary', text: 'Ask' });
+    var button = el('button', { type: 'submit', class: 'btn primary', label: 'Ask' });
     var notice = el('p', { class: 'ac-jev-notice', role: 'note', hidden: true,
                            style: 'font-size:12.5px;color:var(--warn);margin:6px 0 0' });
     var form = el('form', { class: 'ac-tryit-form', novalidate: true }, [
       el('label', { for: 'ac-tryit-q', style: 'display:block;font-size:13px;font-weight:600;margin-bottom:6px',
-                    text: 'Ask your memory a question' }),
+                    label: 'Ask your memory a question' }),
       el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [input, button]),
       notice,
     ]);
@@ -247,9 +251,11 @@
     function refreshNotice() {
       var status = typeof getStatus === 'function' ? getStatus() : null;
       if (status && status.active === 'jev') {
-        notice.textContent = 'Asking sends this question and the top memories to ' + providerName(status) + '.';
+        slmSetLabel(notice, ['Asking sends this question and the top memories to {0}.', providerName(status)]);
         notice.hidden = false;
       } else {
+        notice.removeAttribute('data-i18n');
+        notice.removeAttribute('data-i18n-args');
         notice.textContent = '';
         notice.hidden = true;
       }
@@ -282,7 +288,7 @@
           return;
         }
         if (r.body && r.body.code === 'RECALL_BUSY') {
-          message(found, r.body.message || 'SuperLocalMemory is busy. Ask again in a few seconds.');
+          message(found, r.body.message ? ['{0}', String(r.body.message)] : 'SuperLocalMemory is busy. Ask again in a few seconds.');
           verdict.textContent = '';
           return;
         }

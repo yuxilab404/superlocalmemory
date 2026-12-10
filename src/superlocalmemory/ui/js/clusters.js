@@ -205,7 +205,7 @@ function renderClusters(clusters) {
 
         var loadingText = document.createElement('div');
         loadingText.className = 'text-center text-muted small py-2';
-        loadingText.textContent = 'Loading members...';
+        loadingText.textContent = 'Loading members...'; loadingText.setAttribute("data-i18n", "Loading members...");
         memberArea.appendChild(loadingText);
 
         body.appendChild(memberArea);
@@ -237,7 +237,7 @@ async function loadClusterMembers(clusterId, container) {
             var summaryDiv = document.createElement('div');
             summaryDiv.className = 'alert alert-light border-start border-3 border-primary py-2 px-3 mb-2 small';
             var summaryLabel = document.createElement('strong');
-            summaryLabel.textContent = 'Summary: ';
+            summaryLabel.textContent = 'Summary: '; summaryLabel.setAttribute("data-i18n", "Summary: ");
             summaryDiv.appendChild(summaryLabel);
             summaryDiv.appendChild(document.createTextNode(data.summary));
             container.appendChild(summaryDiv);
@@ -246,7 +246,7 @@ async function loadClusterMembers(clusterId, container) {
         if (!data.members || data.members.length === 0) {
             var empty = document.createElement('div');
             empty.className = 'text-muted small';
-            empty.textContent = 'No members found.';
+            empty.textContent = 'No members found.'; empty.setAttribute("data-i18n", "No members found.");
             container.appendChild(empty);
             return;
         }
@@ -278,7 +278,7 @@ async function loadClusterMembers(clusterId, container) {
         // View in graph button
         var graphBtn = document.createElement('button');
         graphBtn.className = 'btn btn-sm btn-outline-primary mt-2';
-        graphBtn.textContent = 'View in Knowledge Graph';
+        graphBtn.textContent = 'View in Knowledge Graph'; graphBtn.setAttribute("data-i18n", "View in Knowledge Graph");
         graphBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             filterGraphToCluster(clusterId);
@@ -326,5 +326,5 @@ function filterGraphByEntity(entity) {
 function showClusterMemories(clusterId) {
     var memoriesTab = document.querySelector('a[href="#memories"]');
     if (memoriesTab) memoriesTab.click();
-    if (typeof showToast === 'function') showToast('Filtering memories for cluster ' + clusterId);
+    if (typeof showToast === 'function') showToast('Filtering memories for cluster ' + clusterId, undefined, ['Filtering memories for cluster {0}', clusterId]);
 }

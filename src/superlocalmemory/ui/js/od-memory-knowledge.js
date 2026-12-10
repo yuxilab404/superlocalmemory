@@ -24,9 +24,9 @@
         if (events.length === 0) {
           if (barsEl) barsEl.innerHTML =
             '<div style="display:grid;place-items:center;width:100%;height:100%;' +
-            'color:var(--fg-2);font-size:13px">No memory events in this range.</div>';
+            'color:var(--fg-2);font-size:13px" data-i18n="No memory events in this range.">No memory events in this range.</div>';
           if (ftEl) ftEl.innerHTML =
-            '<div style="color:var(--fg-2);font-size:13px">No category data available.</div>';
+            '<div style="color:var(--fg-2);font-size:13px" data-i18n="No category data available.">No category data available.</div>';
           return;
         }
         _renderBars(id, events, range, barsEl, startEl);
@@ -130,8 +130,8 @@
     var unusable = typeof data.unusable === 'number' ? data.unusable
                  : (all.length - usable.length);
 
-    var html = '<h3 style="font-size:15px;margin:0 0 4px">What your memory knows</h3>' +
-      '<p style="font-size:12px;color:var(--fg-2);margin:0 0 14px">' +
+    var html = '<h3 style="font-size:15px;margin:0 0 4px" data-i18n="What your memory knows">What your memory knows</h3>' +
+      '<p style="font-size:12px;color:var(--fg-2);margin:0 0 14px" data-i18n="Written by the summarizer from groups of your memories. These are a view of your memory, not memories themselves — they are never returned as answers.">' +
         'Written by the summarizer from groups of your memories. These are a ' +
         'view of your memory, not memories themselves — they are never returned ' +
         'as answers.' +
@@ -140,12 +140,12 @@
     if (health) html += _koverHealth(health);
 
     if (usable.length === 0) {
-      html += '<div style="padding:20px;color:var(--fg-2);font-size:13px">' +
-        (all.length === 0
-          ? 'No summaries yet. They are written in the background as related ' +
-            'memories accumulate.'
-          : 'None of the ' + all.length + ' stored summaries came back usable. ' +
-            'That usually means the summarizer had nothing in common to merge.') +
+      var message = all.length === 0
+        ? 'No summaries yet. They are written in the background as related memories accumulate.'
+        : 'None of the {0} stored summaries came back usable. That usually means the summarizer had nothing in common to merge.';
+      var args = all.length ? ' data-i18n-args="[' + all.length + ']"' : '';
+      html += '<div style="padding:20px;color:var(--fg-2);font-size:13px" data-i18n="' + message + '"' + args + '>' +
+        message.replace('{0}', all.length) +
         '</div>';
       return html;
     }
@@ -281,7 +281,7 @@
         if (cntEl) cntEl.textContent = (d.total_clusters || 0).toLocaleString();
         if (clus.length === 0) {
           grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;' +
-            'color:var(--fg-2)">No clusters yet. Clusters form as memories accumulate.</div>';
+            'color:var(--fg-2)" data-i18n="No clusters yet. Clusters form as memories accumulate.">No clusters yet. Clusters form as memories accumulate.</div>';
           return;
         }
         _renderClusters(id, clus, grid);
@@ -317,7 +317,7 @@
           '</svg>' +
         '</div>' +
         '<h3>' + _esc(preview) + '</h3>' +
-        '<p><b class="num">' + _esc(String(c.member_count)) + '</b> memories · expand →</p>' +
+        '<p><b class="num">' + _esc(String(c.member_count)) + '</b> <span data-i18n="memories · expand →">memories · expand →</span></p>' +
         '<div style="display:none;margin-top:14px;border-top:1px solid var(--border);' +
           'padding-top:12px;font-size:13px" id="' + id + '-clu-' + _esc(cid) + '"></div>' +
       '</div>';
@@ -331,12 +331,12 @@
     detEl.style.display = 'block';
     if (detEl.dataset.loaded) return;
     detEl.dataset.loaded = '1';
-    detEl.textContent = 'Loading members…';
+    detEl.textContent = 'Loading members…'; detEl.setAttribute("data-i18n", "Loading members…");
     fetch('/api/clusters/' + encodeURIComponent(cid) + '?limit=5')
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var members = d.members || [];
-        if (members.length === 0) { detEl.textContent = 'No members found.'; return; }
+        if (members.length === 0) { detEl.textContent = 'No members found.'; detEl.setAttribute("data-i18n", "No members found."); return; }
         detEl.innerHTML = members.map(function (m, i) {
           var txt = m.content || m.summary || '';
           return '<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--border)">' +
@@ -344,7 +344,7 @@
               _esc(txt.substring(0, 120)) + '</div></div>';
         }).join('');
       })
-      .catch(function () { detEl.textContent = 'Failed to load members.'; });
+      .catch(function () { detEl.textContent = 'Failed to load members.'; detEl.setAttribute("data-i18n", "Failed to load members."); });
   }
 
   // ── Provenance drawer ────────────────────────────────────────────────────────

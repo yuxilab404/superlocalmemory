@@ -40,7 +40,7 @@ async function loadScopeSettings() {
         if (globalScope) globalScope.checked = data.recall_include_global === true;
     } catch (error) {
         var status = document.getElementById('settings-scope-status');
-        if (status) status.textContent = 'Could not load runtime visibility settings.';
+        if (status) { status.textContent = 'Could not load runtime visibility settings.'; status.setAttribute("data-i18n", "Could not load runtime visibility settings."); }
     }
 }
 
@@ -51,7 +51,7 @@ async function saveScopeSettings() {
         recall_include_shared: document.getElementById('settings-recall-shared')?.checked === true,
         recall_include_global: document.getElementById('settings-recall-global')?.checked === true,
     };
-    if (status) status.textContent = 'Applying to daemon...';
+    if (status) { status.textContent = 'Applying to daemon...'; status.setAttribute("data-i18n", "Applying to daemon..."); }
     try {
         var response = await fetch('/api/v3/scope/config', {
             method: 'PUT',
@@ -62,7 +62,7 @@ async function saveScopeSettings() {
         if (!response.ok || data.success !== true) {
             throw new Error(data.error || 'daemon rejected visibility settings');
         }
-        if (status) status.textContent = 'Applied to the resident daemon.';
+        if (status) { status.textContent = 'Applied to the resident daemon.'; status.setAttribute("data-i18n", "Applied to the resident daemon."); }
         return true;
     } catch (error) {
         if (status) status.textContent = 'Not applied: ' + error.message;
@@ -199,20 +199,20 @@ async function loadModeSettings() {
 
         var bannerDetail = document.getElementById('settings-current-detail');
         if (bannerDetail) {
-            if (mode === 'a') bannerDetail.textContent = 'Local inference — legal classification requires deployment assessment';
-            else if (data.has_key) bannerDetail.textContent = 'API key configured';
-            else if (provider === 'ollama') bannerDetail.textContent = 'No API key needed';
-            else bannerDetail.textContent = 'API key not set';
+            if (mode === 'a') { bannerDetail.textContent = 'Local inference — legal classification requires deployment assessment'; bannerDetail.setAttribute("data-i18n", "Local inference — legal classification requires deployment assessment"); }
+            else if (data.has_key) { bannerDetail.textContent = 'API key configured'; bannerDetail.setAttribute("data-i18n", "API key configured"); }
+            else if (provider === 'ollama') { bannerDetail.textContent = 'No API key needed'; bannerDetail.setAttribute("data-i18n", "No API key needed"); }
+            else { bannerDetail.textContent = 'API key not set'; bannerDetail.setAttribute("data-i18n", "API key not set"); }
         }
 
         var postureBadge = document.querySelector('.badge-local');
         if (postureBadge) {
             if (mode === 'c') {
                 postureBadge.innerHTML = '<i class="bi bi-cloud" aria-hidden="true"></i> CLOUD MODE';
-                postureBadge.title = 'Mode C can use configured cloud providers and integrations.';
+                postureBadge.title = 'Mode C can use configured cloud providers and integrations.'; postureBadge.setAttribute("data-i18n-title", "Mode C can use configured cloud providers and integrations.");
             } else {
                 postureBadge.innerHTML = '<i class="bi bi-lock-fill" aria-hidden="true"></i> LOCAL INFERENCE';
-                postureBadge.title = 'Inference is local; mesh, integrations, and backups have separate egress controls.';
+                postureBadge.title = 'Inference is local; mesh, integrations, and backups have separate egress controls.'; postureBadge.setAttribute("data-i18n-title", "Inference is local; mesh, integrations, and backups have separate egress controls.");
             }
         }
 
@@ -304,7 +304,7 @@ function updateProviderUI() {
 
     // For Ollama: check live status and populate real models
     if (provider === 'ollama') {
-        if (modelHint) modelHint.textContent = 'Checking Ollama...';
+        if (modelHint) { modelHint.textContent = 'Checking Ollama...'; modelHint.setAttribute("data-i18n", "Checking Ollama..."); }
         fetch('/api/v3/ollama/status').then(function(r) { return r.json(); }).then(function(data) {
             if (modelSelect) {
                 modelSelect.textContent = '';
@@ -320,14 +320,14 @@ function updateProviderUI() {
                 } else {
                     var opt = document.createElement('option');
                     opt.value = '';
-                    opt.textContent = 'Ollama not running!';
+                    opt.textContent = 'Ollama not running!'; opt.setAttribute("data-i18n", "Ollama not running!");
                     modelSelect.appendChild(opt);
-                    if (modelHint) modelHint.textContent = 'Ollama not detected. Run: ollama serve';
+                    if (modelHint) { modelHint.textContent = 'Ollama not detected. Run: ollama serve'; modelHint.setAttribute("data-i18n", "Ollama not detected. Run: ollama serve"); }
                     if (modelHint) modelHint.className = 'text-danger small';
                 }
             }
         }).catch(function() {
-            if (modelHint) { modelHint.textContent = 'Ollama not reachable'; modelHint.className = 'text-danger small'; }
+            if (modelHint) { modelHint.textContent = 'Ollama not reachable'; modelHint.setAttribute("data-i18n", "Ollama not reachable"); modelHint.className = 'text-danger small'; }
         });
         return;
     }
@@ -339,7 +339,7 @@ function updateProviderUI() {
         if (options.length === 0) {
             var opt = document.createElement('option');
             opt.value = '';
-            opt.textContent = 'N/A (Mode A)';
+            opt.textContent = 'N/A (Mode A)'; opt.setAttribute("data-i18n", "N/A (Mode A)");
             modelSelect.appendChild(opt);
         } else {
             options.forEach(function(o) {
@@ -393,11 +393,11 @@ async function testConnection() {
     var resultEl = document.getElementById('settings-test-result');
 
     if (!provider) {
-        if (resultEl) { resultEl.textContent = 'Select a provider first'; resultEl.className = 'ms-2 small text-danger'; }
+        if (resultEl) { resultEl.textContent = 'Select a provider first'; resultEl.setAttribute("data-i18n", "Select a provider first"); resultEl.className = 'ms-2 small text-danger'; }
         return;
     }
 
-    if (resultEl) { resultEl.textContent = 'Testing...'; resultEl.className = 'ms-2 small text-muted'; }
+    if (resultEl) { resultEl.textContent = 'Testing...'; resultEl.setAttribute("data-i18n", "Testing..."); resultEl.className = 'ms-2 small text-muted'; }
 
     try {
         var testBody = {provider: provider, model: model};
@@ -432,7 +432,7 @@ async function saveAllSettings() {
     var statusEl = document.getElementById('settings-save-status');
     var saveBtn = document.getElementById('settings-save-all');
     if (saveBtn) saveBtn.disabled = true;
-    if (statusEl) { statusEl.textContent = 'Saving...'; statusEl.style.display = 'inline'; statusEl.className = 'ms-2 text-muted'; }
+    if (statusEl) { statusEl.textContent = 'Saving...'; statusEl.setAttribute("data-i18n", "Saving..."); statusEl.style.display = 'inline'; statusEl.className = 'ms-2 text-muted'; }
 
     try {
         // V3.4.24: Include embedding params in save payload
@@ -539,7 +539,7 @@ function showEmbeddingConfigUnavailable() {
     if (!info) return;
     // Do not alter any form values here: rendering fallback values would make
     // a transient daemon/config failure look like a valid Mode A setup.
-    info.textContent = 'Embedding configuration unavailable. Check daemon health and retry.';
+    info.textContent = 'Embedding configuration unavailable. Check daemon health and retry.'; info.setAttribute("data-i18n", "Embedding configuration unavailable. Check daemon health and retry.");
     info.className = 'text-warning small';
 }
 
@@ -572,11 +572,11 @@ async function testEmbeddingEndpoint() {
     var resultEl = document.getElementById('settings-emb-test-result');
 
     if (!endpoint) {
-        if (resultEl) { resultEl.textContent = 'Enter an endpoint first'; resultEl.className = 'ms-2 small text-danger'; }
+        if (resultEl) { resultEl.textContent = 'Enter an endpoint first'; resultEl.setAttribute("data-i18n", "Enter an endpoint first"); resultEl.className = 'ms-2 small text-danger'; }
         return;
     }
 
-    if (resultEl) { resultEl.textContent = 'Testing...'; resultEl.className = 'ms-2 small text-muted'; }
+    if (resultEl) { resultEl.textContent = 'Testing...'; resultEl.setAttribute("data-i18n", "Testing..."); resultEl.className = 'ms-2 small text-muted'; }
 
     try {
         var resp = await fetch('/api/v3/embedding/test', {

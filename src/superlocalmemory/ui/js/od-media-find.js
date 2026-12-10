@@ -77,7 +77,7 @@
     var q = ui.input.value.trim();
     if (!q) return Promise.resolve();
     var seq = ++ui.seq;
-    ui.note.textContent = 'Searching…';
+    ui.note.textContent = 'Searching…'; ui.note.setAttribute("data-i18n", "Searching…");
     ui.list.textContent = '';
     return search(q).then(function (data) {
       if (seq === ui.seq) show(ui, data && data.results);
@@ -89,16 +89,16 @@
 
   function mount(host) {
     var box = el('div', 'card card-pad od-media-section');
-    box.appendChild(el('h3', null, 'Find a picture'));
-    box.appendChild(el('p', 'muted', 'Type what is in it, or words written on it.'));
+    box.appendChild(el('h3', null, ['Find a picture']));
+    box.appendChild(el('p', 'muted', ['Type what is in it, or words written on it.']));
     var form = el('form', 'od-find');
     form.setAttribute('role', 'search');
     var input = el('input');
     input.type = 'search';
-    input.setAttribute('aria-label', 'Find a picture');
-    input.setAttribute('placeholder', 'the slide with the quarterly numbers');
+    input.setAttribute('aria-label', 'Find a picture'); input.setAttribute("data-i18n-aria-label", "Find a picture");
+    input.setAttribute('placeholder', 'the slide with the quarterly numbers'); input.setAttribute("data-i18n-placeholder", "the slide with the quarterly numbers");
     input.setAttribute('autocomplete', 'off');
-    var go = el('button', 'btn sm primary', 'Find');
+    var go = el('button', 'btn sm primary', ['Find']);
     go.type = 'submit';
     form.appendChild(input);
     form.appendChild(go);

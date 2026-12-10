@@ -253,10 +253,10 @@
         var dim = q('emb-dim'); if (dim) dim.value = d.dimension || '';
         var ep = q('emb-endpoint'); if (ep) ep.value = d.api_endpoint || '';
         var inf = q('emb-info');
-        if (inf) inf.textContent = 'Current: ' + (d.model_name || 'nomic-embed-text') + ' (' + (d.dimension || 768) + 'd)';
+        if (inf) slmSetLabel(inf, ['Current: {0} ({1}d)', String(d.model_name || 'nomic-embed-text'), d.dimension || 768]);
       }).catch(function () {
         var inf = q('emb-info');
-        if (inf) inf.textContent = 'Embedding configuration unavailable. Check daemon health and retry.';
+        if (inf) { inf.textContent = 'Embedding configuration unavailable. Check daemon health and retry.'; inf.setAttribute("data-i18n", "Embedding configuration unavailable. Check daemon health and retry."); }
       }).then(fillModelSuggestions);
     if (window.odReindex) window.odReindex.refresh();
     if (window.odEngineUpgrade) window.odEngineUpgrade.refresh();

@@ -13,7 +13,7 @@ function openMemoryDetail(mem, source) {
     var fromRecall = source === 'recall';
     var body = document.getElementById('memory-detail-body');
     if (!mem) {
-        body.textContent = 'No memory data';
+        body.textContent = 'No memory data'; body.setAttribute("data-i18n", "No memory data");
         return;
     }
 
@@ -123,7 +123,7 @@ function openMemoryDetail(mem, source) {
             viewBtn.onclick = function() {
                 var mid = mem.memory_id || mem.id;
                 viewBtn.disabled = true;
-                viewBtn.textContent = 'Loading...';
+                viewBtn.textContent = 'Loading...'; viewBtn.setAttribute("data-i18n", "Loading...");
                 fetch('/api/memories/' + encodeURIComponent(mid) + '/facts')
                     .then(function(r) { return r.json(); })
                     .then(function(data) {
@@ -162,12 +162,12 @@ function openMemoryDetail(mem, source) {
                                 contentDiv.appendChild(toggle);
                                 contentDiv.appendChild(factsDiv);
                             }
-                            viewBtn.textContent = 'Showing original';
+                            viewBtn.textContent = 'Showing original'; viewBtn.setAttribute("data-i18n", "Showing original");
                         } else {
-                            viewBtn.textContent = 'Not available';
+                            viewBtn.textContent = 'Not available'; viewBtn.setAttribute("data-i18n", "Not available");
                         }
                     }).catch(function() {
-                        viewBtn.textContent = 'Failed to load';
+                        viewBtn.textContent = 'Failed to load'; viewBtn.setAttribute("data-i18n", "Failed to load");
                         viewBtn.disabled = false;
                     });
             };
@@ -231,7 +231,7 @@ function openMemoryDetail(mem, source) {
             contentDiv.appendChild(textarea);
             var saveBtn = document.createElement('button');
             saveBtn.className = 'btn btn-sm btn-success me-1';
-            saveBtn.textContent = 'Save';
+            saveBtn.textContent = 'Save'; saveBtn.setAttribute("data-i18n", "Save");
             saveBtn.onclick = function() {
                 var newContent = textarea.value.trim();
                 if (!newContent) return;
@@ -243,13 +243,13 @@ function openMemoryDetail(mem, source) {
                     if (d.success) {
                         contentDiv.textContent = newContent;
                         mem.content = newContent;
-                        if (typeof showToast === 'function') showToast('Memory updated');
+                        if (typeof showToast === 'function') showToast('Memory updated', undefined, true);
                     }
                 });
             };
             var cancelBtn = document.createElement('button');
             cancelBtn.className = 'btn btn-sm btn-secondary';
-            cancelBtn.textContent = 'Cancel';
+            cancelBtn.textContent = 'Cancel'; cancelBtn.setAttribute("data-i18n", "Cancel");
             cancelBtn.onclick = function() { contentDiv.textContent = currentText; };
             contentDiv.appendChild(saveBtn);
             contentDiv.appendChild(cancelBtn);
@@ -262,7 +262,7 @@ function openMemoryDetail(mem, source) {
         var forgetBtn = document.createElement('button');
         forgetBtn.className = 'btn btn-outline-warning btn-sm';
         forgetBtn.innerHTML = '<i class="bi bi-archive"></i> Forget';
-        forgetBtn.title = 'Archive this memory — hidden from recall but recoverable';
+        forgetBtn.title = 'Archive this memory — hidden from recall but recoverable'; forgetBtn.setAttribute("data-i18n-title", "Archive this memory — hidden from recall but recoverable");
         forgetBtn.onclick = async function() {
             var confirmed = await confirmDestructive({
                 title: 'Forget memory',
@@ -278,7 +278,7 @@ function openMemoryDetail(mem, source) {
                     if (d.success) {
                         modal.hide();
                         if (typeof showToast === 'function') {
-                            showToast('Memory archived');
+                            showToast('Memory archived', undefined, true);
                         }
                         if (typeof loadMemories === 'function') {
                             setTimeout(loadMemories, 300);
@@ -295,7 +295,7 @@ function openMemoryDetail(mem, source) {
         var mergeBtn = document.createElement('button');
         mergeBtn.className = 'btn btn-outline-info btn-sm';
         mergeBtn.innerHTML = '<i class="bi bi-union"></i> Merge into...';
-        mergeBtn.title = 'Mark this as a duplicate of another fact';
+        mergeBtn.title = 'Mark this as a duplicate of another fact'; mergeBtn.setAttribute("data-i18n-title", "Mark this as a duplicate of another fact");
         mergeBtn.onclick = function() {
             var target = prompt(
                 'Merge this memory INTO which fact_id?\n\n'
@@ -313,7 +313,7 @@ function openMemoryDetail(mem, source) {
                 if (d.success) {
                     modal.hide();
                     if (typeof showToast === 'function') {
-                        showToast('Merged into ' + d.into);
+                        showToast('Merged into ' + d.into, undefined, ['Merged into {0}', d.into]);
                     }
                     if (typeof loadMemories === 'function') {
                         setTimeout(loadMemories, 300);
@@ -334,7 +334,7 @@ function openMemoryDetail(mem, source) {
         var scopeBtn = document.createElement('button');
         scopeBtn.className = 'btn btn-outline-secondary btn-sm';
         scopeBtn.innerHTML = '<i class="bi bi-globe"></i> Set Scope…';
-        scopeBtn.title = 'Change memory visibility: personal, shared, or global';
+        scopeBtn.title = 'Change memory visibility: personal, shared, or global'; scopeBtn.setAttribute("data-i18n-title", "Change memory visibility: personal, shared, or global");
         (function() {
             var scopeFormEl = null;
             scopeBtn.addEventListener('click', function() {
@@ -374,12 +374,12 @@ function openMemoryDetail(mem, source) {
                 });
                 var saveBtn = document.createElement('button');
                 saveBtn.className = 'btn btn-sm btn-primary';
-                saveBtn.textContent = 'Save';
+                saveBtn.textContent = 'Save'; saveBtn.setAttribute("data-i18n", "Save");
                 saveBtn.addEventListener('click', function() {
                     var scope = scopeSel.value;
                     var sharedWith = scope === 'shared' ? sharedInput.value : '';
                     saveBtn.disabled = true;
-                    saveBtn.textContent = 'Saving…';
+                    saveBtn.textContent = 'Saving…'; saveBtn.setAttribute("data-i18n", "Saving…");
                     fetch('/api/memories/' + encodeURIComponent(mem.fact_id || mem.id) + '/scope', {
                         method: 'PATCH',
                         headers: {'Content-Type': 'application/json'},
@@ -388,16 +388,16 @@ function openMemoryDetail(mem, source) {
                     .then(function(d) {
                         if (d.success) {
                             mem.scope = scope;
-                            if (typeof showToast === 'function') showToast('Scope set to ' + scope);
+                            if (typeof showToast === 'function') showToast('Scope set to ' + scope, undefined, ['Scope set to {0}', scope]);
                             scopeFormEl.remove(); scopeFormEl = null;
                             if (typeof loadMemories === 'function') setTimeout(loadMemories, 300);
                         } else {
-                            if (typeof showToast === 'function') showToast('Scope update failed: ' + (d.detail || d.error || 'unknown'));
-                            saveBtn.disabled = false; saveBtn.textContent = 'Save';
+                            if (typeof showToast === 'function') showToast('Scope update failed: ' + (d.detail || d.error || 'unknown'), undefined, ['Scope update failed: {0}', d.detail || d.error || 'unknown']);
+                            saveBtn.disabled = false; saveBtn.textContent = 'Save'; saveBtn.setAttribute("data-i18n", "Save");
                         }
                     }).catch(function() {
-                        if (typeof showToast === 'function') showToast('Network error setting scope.');
-                        saveBtn.disabled = false; saveBtn.textContent = 'Save';
+                        if (typeof showToast === 'function') showToast('Network error setting scope.', undefined, true);
+                        saveBtn.disabled = false; saveBtn.textContent = 'Save'; saveBtn.setAttribute("data-i18n", "Save");
                     });
                 });
                 scopeFormEl.appendChild(scopeSel);
@@ -413,7 +413,7 @@ function openMemoryDetail(mem, source) {
         var pinBtn = document.createElement('button');
         pinBtn.className = 'btn btn-outline-success btn-sm';
         pinBtn.innerHTML = '<i class="bi bi-pin-fill"></i> Pin';
-        pinBtn.title = 'Pin to active tier — this fact will not be demoted by lifecycle';
+        pinBtn.title = 'Pin to active tier — this fact will not be demoted by lifecycle'; pinBtn.setAttribute("data-i18n-title", "Pin to active tier — this fact will not be demoted by lifecycle");
         pinBtn.addEventListener('click', function() {
             pinBtn.disabled = true;
             fetch('/api/tiers/pin', {
@@ -428,7 +428,7 @@ function openMemoryDetail(mem, source) {
                 }
             }).catch(function() {
                 pinBtn.disabled = false;
-                if (typeof showToast === 'function') showToast('Network error pinning fact.');
+                if (typeof showToast === 'function') showToast('Network error pinning fact.', undefined, true);
             });
         });
         actionsDiv.appendChild(pinBtn);
@@ -437,7 +437,7 @@ function openMemoryDetail(mem, source) {
         var unpinBtn = document.createElement('button');
         unpinBtn.className = 'btn btn-outline-warning btn-sm';
         unpinBtn.innerHTML = '<i class="bi bi-pin-angle"></i> Unpin';
-        unpinBtn.title = 'Unpin — allow normal lifecycle tier demotion';
+        unpinBtn.title = 'Unpin — allow normal lifecycle tier demotion'; unpinBtn.setAttribute("data-i18n-title", "Unpin — allow normal lifecycle tier demotion");
         unpinBtn.addEventListener('click', function() {
             unpinBtn.disabled = true;
             fetch('/api/tiers/unpin', {
@@ -452,7 +452,7 @@ function openMemoryDetail(mem, source) {
                 }
             }).catch(function() {
                 unpinBtn.disabled = false;
-                if (typeof showToast === 'function') showToast('Network error unpinning fact.');
+                if (typeof showToast === 'function') showToast('Network error unpinning fact.', undefined, true);
             });
         });
         actionsDiv.appendChild(unpinBtn);
@@ -461,7 +461,7 @@ function openMemoryDetail(mem, source) {
         var deleteBtn = document.createElement('button');
         deleteBtn.className = 'btn btn-outline-danger btn-sm';
         deleteBtn.innerHTML = '<i class="bi bi-trash"></i> Delete';
-        deleteBtn.title = 'Permanently delete (cannot be undone) — prefer Forget';
+        deleteBtn.title = 'Permanently delete (cannot be undone) — prefer Forget'; deleteBtn.setAttribute("data-i18n-title", "Permanently delete (cannot be undone) — prefer Forget");
         deleteBtn.onclick = async function() {
             var confirmed = await confirmDestructive({
                 title: 'Delete memory',
@@ -475,7 +475,7 @@ function openMemoryDetail(mem, source) {
                 .then(function(d) {
                     if (d.success) {
                         modal.hide();
-                        if (typeof showToast === 'function') showToast('Memory deleted');
+                        if (typeof showToast === 'function') showToast('Memory deleted', undefined, true);
                         if (typeof loadMemories === 'function') setTimeout(loadMemories, 300);
                     }
                 });
@@ -491,7 +491,7 @@ function openMemoryDetail(mem, source) {
         feedbackDiv.className = 'mt-3 pt-2 border-top';
         var feedbackLabel = document.createElement('small');
         feedbackLabel.className = 'text-muted d-block mb-1';
-        feedbackLabel.textContent = 'Was this memory useful?';
+        feedbackLabel.textContent = 'Was this memory useful?'; feedbackLabel.setAttribute("data-i18n", "Was this memory useful?");
         feedbackDiv.appendChild(feedbackLabel);
         feedbackDiv.appendChild(createFeedbackButtons(mem.id));
         body.appendChild(feedbackDiv);
@@ -557,7 +557,7 @@ function addDetailTagsRow(parent, label, tags) {
     var tagList = typeof tags === 'string' ? tags.split(',') : (tags || []);
     if (tagList.length === 0 || (tagList.length === 1 && !tagList[0].trim())) {
         dd.className = 'text-muted';
-        dd.textContent = 'None';
+        dd.textContent = 'None'; dd.setAttribute("data-i18n", "None");
     } else {
         tagList.forEach(function(t) {
             var tag = t.trim();
@@ -608,21 +608,22 @@ function confirmDestructive(opts) {
                 '<div class="modal-header border-0 pb-1">' +
                 '<h5 class="modal-title slm-cd-title text-danger"></h5>' +
                 '<button type="button" class="btn-close"' +
-                ' data-slm-cd-action="cancel" aria-label="Close"></button>' +
+                ' data-slm-cd-action="cancel" aria-label="Close" data-i18n-aria-label="Close"></button>' +
                 '</div>' +
                 '<div class="modal-body pt-1">' +
                 '<p class="slm-cd-target fw-semibold mb-1"></p>' +
                 '<p class="slm-cd-consequence text-muted small mb-2"></p>' +
                 '<label class="form-label small mb-1" for="slm-cd-challenge">' +
-                'Type <code class="slm-cd-confirmation-text"></code> to continue</label>' +
+                '<span data-i18n="Type ">Type </span><code class="slm-cd-confirmation-text"></code>' +
+                '<span data-i18n=" to continue"> to continue</span></label>' +
                 '<input id="slm-cd-challenge" class="form-control form-control-sm slm-cd-challenge"' +
                 ' type="text" autocomplete="off" spellcheck="false">' +
                 '</div>' +
                 '<div class="modal-footer border-0 pt-0">' +
                 '<button type="button" class="btn btn-secondary btn-sm"' +
-                ' data-slm-cd-action="cancel">Cancel</button>' +
+                ' data-slm-cd-action="cancel" data-i18n="Cancel">Cancel</button>' +
                 '<button type="button" class="btn btn-danger btn-sm"' +
-                ' data-slm-cd-action="confirm">Confirm</button>' +
+                ' data-slm-cd-action="confirm" data-i18n="Confirm">Confirm</button>' +
                 '</div>' +
                 '</div>' +
                 '</div>';
@@ -637,13 +638,24 @@ function confirmDestructive(opts) {
         var confirmBtn = modalEl.querySelector('[data-slm-cd-action="confirm"]');
         var confirmationText = opts.confirmationText || opts.target || 'CONFIRM';
 
-        if (titleEl) titleEl.textContent = opts.title || 'Confirm action';
-        if (targetEl) targetEl.textContent = opts.target || '';
-        if (consequenceEl) consequenceEl.textContent = opts.consequence || '';
+        function setCopy(element, field, fallback) {
+            if (!element) return;
+            var value = opts[field];
+            if (!value || (opts.localize || []).includes(field)) slmSetLabel(element, value || fallback);
+            else {
+                element.removeAttribute('data-i18n');
+                element.removeAttribute('data-i18n-args');
+                element.textContent = value;
+            }
+        }
+
+        setCopy(titleEl, 'title', 'Confirm action');
+        setCopy(targetEl, 'target', '');
+        setCopy(consequenceEl, 'consequence', '');
         if (confirmationTextEl) confirmationTextEl.textContent = confirmationText;
         if (challengeInput) challengeInput.value = '';
         if (confirmBtn) {
-            confirmBtn.textContent = opts.confirmLabel || 'Confirm';
+            setCopy(confirmBtn, 'confirmLabel', 'Confirm');
             confirmBtn.disabled = true;
         }
 
@@ -705,7 +717,7 @@ function copyMemoryToClipboard() {
     if (!currentMemoryDetail) return;
     var text = currentMemoryDetail.content || currentMemoryDetail.summary || '';
     navigator.clipboard.writeText(text).then(function() {
-        showToast('Copied to clipboard');
+        showToast('Copied to clipboard', undefined, true);
     }).catch(function() {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -713,7 +725,7 @@ function copyMemoryToClipboard() {
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('Copied to clipboard');
+        showToast('Copied to clipboard', undefined, true);
     });
 }
 

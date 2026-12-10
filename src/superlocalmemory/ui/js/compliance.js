@@ -68,7 +68,7 @@ function renderCompliancePolicies(data) {
     if (policies.length === 0) {
         var empty = document.createElement('div');
         empty.className = 'text-center text-muted py-3';
-        empty.textContent = 'No retention policies yet. Create one above.';
+        empty.textContent = 'No retention policies yet. Create one above.'; empty.setAttribute("data-i18n", "No retention policies yet. Create one above.");
         container.appendChild(empty);
         return;
     }
@@ -108,7 +108,7 @@ function renderCompliancePolicies(data) {
             catBadge.textContent = pol.category;
             catCell.appendChild(catBadge);
         } else {
-            catCell.textContent = 'All';
+            catCell.textContent = 'All'; catCell.setAttribute("data-i18n", "All");
         }
         row.appendChild(catCell);
 
@@ -129,7 +129,7 @@ function renderCompliancePolicies(data) {
         var actCell = document.createElement('td');
         var delBtn = document.createElement('button');
         delBtn.className = 'btn btn-sm btn-outline-danger';
-        delBtn.textContent = 'Delete';
+        delBtn.textContent = 'Delete'; delBtn.setAttribute("data-i18n", "Delete");
         delBtn.addEventListener('click', (function(policyName) {
             return async function() {
                 var confirmed = await confirmDestructive({
@@ -147,14 +147,14 @@ function renderCompliancePolicies(data) {
                     );
                     var d = await r.json().catch(function() { return {}; });
                     if (d.success !== false) {
-                        showToast('Policy deleted.');
+                        showToast('Policy deleted.', undefined, true);
                         loadCompliance();
                     } else {
-                        showToast((d.error || 'Delete failed.'));
+                        showToast((d.error || 'Delete failed.'), undefined, !d.error);
                         delBtn.disabled = false;
                     }
                 } catch (e) {
-                    showToast('Network error deleting policy.');
+                    showToast('Network error deleting policy.', undefined, true);
                     delBtn.disabled = false;
                 }
             };
@@ -179,7 +179,7 @@ function renderComplianceAudit(data) {
     if (events.length === 0) {
         var empty = document.createElement('div');
         empty.className = 'text-center text-muted py-3';
-        empty.textContent = 'No audit events recorded yet.';
+        empty.textContent = 'No audit events recorded yet.'; empty.setAttribute("data-i18n", "No audit events recorded yet.");
         container.appendChild(empty);
         return;
     }
@@ -273,13 +273,13 @@ async function createRetentionPolicy() {
 
     var policyName = (nameInput.value || '').trim();
     if (!policyName) {
-        showToast('Enter a policy name.');
+        showToast('Enter a policy name.', undefined, true);
         return;
     }
 
     var days = parseInt(daysInput.value, 10);
     if (isNaN(days) || days <= 0) {
-        showToast('Enter a valid number of days.');
+        showToast('Enter a valid number of days.', undefined, true);
         return;
     }
 
@@ -296,16 +296,16 @@ async function createRetentionPolicy() {
         });
         var data = await response.json();
         if (response.ok) {
-            showToast('Retention policy created.');
+            showToast('Retention policy created.', undefined, true);
             nameInput.value = '';
             daysInput.value = '90';
             categoryInput.value = '';
             loadCompliance(); // Refresh
         } else {
-            showToast(data.detail || 'Failed to create policy.');
+            showToast(data.detail || 'Failed to create policy.', undefined, !data.detail);
         }
     } catch (error) {
         console.error('Error creating retention policy:', error);
-        showToast('Error creating retention policy.');
+        showToast('Error creating retention policy.', undefined, true);
     }
 }

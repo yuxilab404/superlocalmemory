@@ -33,6 +33,7 @@
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
+    if (Array.isArray(text)) { e.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) e.textContent = String(text);
     return e;
   }
@@ -97,11 +98,11 @@
 
   function memoryRow(res) {
     if (res.ok) {
-      var ok = row('memory', 'Your memory is working', status('ok', '✓ Working'));
-      ok.appendChild(line('SuperLocalMemory is running on this computer.'));
+      var ok = row('memory', ['Your memory is working'], status('ok', ['✓ Working']));
+      ok.appendChild(line(['SuperLocalMemory is running on this computer.']));
       return ok;
     }
-    var bad = row('memory', 'Your memory is working', status('warn', 'Not answering'));
+    var bad = row('memory', ['Your memory is working'], status('warn', ['Not answering']));
     bad.appendChild(line(memoryProblem(res)));
     return bad;
   }
@@ -135,37 +136,37 @@
   function copyPrompt(box, note) {
     function manual() {
       selectText(box);
-      note.textContent = 'Press Ctrl+C (⌘C on a Mac) to copy.';
+      note.textContent = 'Press Ctrl+C (⌘C on a Mac) to copy.'; note.setAttribute("data-i18n", "Press Ctrl+C (⌘C on a Mac) to copy.");
     }
     var clip = window.navigator && window.navigator.clipboard;
     if (!clip || typeof clip.writeText !== 'function') { manual(); return; }
     try {
-      clip.writeText(PROMPT).then(function () { note.textContent = 'Copied.'; }, manual);
+      clip.writeText(box.textContent).then(function () { note.textContent = 'Copied.'; note.setAttribute("data-i18n", "Copied."); }, manual);
     } catch (e) { manual(); }
   }
 
   function promptBlock(r) {
-    r.appendChild(line('To connect another agent, paste this into it:'));
-    var box = el('pre', 'od-welcome-prompt', PROMPT);
+    r.appendChild(line(['To connect another agent, paste this into it:']));
+    var box = el('pre', 'od-welcome-prompt', [PROMPT]);
     var note = el('p', 'muted od-welcome-note');
     note.setAttribute('role', 'status');
     r.appendChild(box);
     var actions = el('div', 'od-welcome-actions');
-    actions.appendChild(button('Copy', 'btn sm primary', function () { copyPrompt(box, note); }));
+    actions.appendChild(button(['Copy'], 'btn sm primary', function () { copyPrompt(box, note); }));
     actions.appendChild(note);
     r.appendChild(actions);
   }
 
   function agentsRow(res) {
     var names = res.ok ? agentNames(res.data) : [];
-    var badge = names.length ? status('ok', '✓ ' + names.length + ' connected') : status('neutral', 'None yet');
-    var r = row('agents', 'Your AI agents', badge);
+    var badge = names.length ? status('ok', '✓ ' + names.length + ' connected') : status('neutral', ['None yet']);
+    var r = row('agents', ['Your AI agents'], badge);
     if (!res.ok) {
       r.appendChild(line(res.status === 0 ? 'Could not read your connected agents: the local service did not answer.'
         : res.status === 404 ? 'The list of connected agents is not available in this build.'
           : 'Could not read your connected agents (error ' + res.status + ').'));
     } else if (!names.length) {
-      r.appendChild(line('No agent is connected yet.'));
+      r.appendChild(line(['No agent is connected yet.']));
     } else {
       var list = el('ul', 'od-welcome-list');
       names.forEach(function (n) { list.appendChild(el('li', null, n)); });
@@ -207,19 +208,19 @@
       : m.enabled && m.env_state === 'failed' ? (m.step || m.error || 'Setup did not finish.')
         : 'Almost done. Open Documents & Images to finish.';
     r.appendChild(line(text));
-    r.appendChild(button('Open Documents & Images', 'btn sm primary', goToMedia));
+    r.appendChild(button(['Open Documents & Images'], 'btn sm primary', goToMedia));
   }
 
   function mediaRow(res) {
-    var title = 'Pictures and documents (optional)';
+    var title = ['Pictures and documents (optional)'];
     if (!res.ok || !res.data.media) {
-      var bad = row('media', title, status('neutral', 'Unavailable'));
+      var bad = row('media', title, status('neutral', ['Unavailable']));
       bad.appendChild(line(mediaProblem(res.ok ? { status: 404 } : res)));
       return bad;
     }
     var m = res.data.media;
-    if (mediaIsOn(m)) return row('media', title, status('ok', '✓ On'));
-    var r = row('media', title, status('neutral', m.enabled ? 'Setting up' : 'Off'));
+    if (mediaIsOn(m)) return row('media', title, status('ok', ['✓ On']));
+    var r = row('media', title, status('neutral', [m.enabled ? 'Setting up' : 'Off']));
     if (m.enabled) mediaInProgress(r, m); else mediaOff(r, m);
     return r;
   }
@@ -228,12 +229,12 @@
 
   function draw(host, token, stats, agents, features) {
     var card = el('div', 'card card-pad od-welcome');
-    card.appendChild(el('h3', null, 'Welcome to SuperLocalMemory'));
+    card.appendChild(el('h3', null, ['Welcome to SuperLocalMemory']));
     card.appendChild(memoryRow(stats));
     card.appendChild(agentsRow(agents));
     card.appendChild(mediaRow(features));
     var foot = el('div', 'od-welcome-foot');
-    foot.appendChild(button('Done', 'btn sm primary', function () {
+    foot.appendChild(button(['Done'], 'btn sm primary', function () {
       host.__odWelcomeToken = token + 1;
       remember();
       host.textContent = '';

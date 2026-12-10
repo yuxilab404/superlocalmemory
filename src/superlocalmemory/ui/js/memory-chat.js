@@ -34,10 +34,10 @@ function initMemoryChat() {
         + '<div class="card" style="height:550px; display:flex; flex-direction:column;">'
         + '  <div class="card-header py-2 d-flex align-items-center justify-content-between">'
         + '    <div>'
-        + '      <button class="btn btn-sm btn-outline-primary active me-1" id="chat-tab-btn" data-act-click="show-chat-panel"><i class="bi bi-chat-dots"></i> Ask Memory</button>'
-        + '      <button class="btn btn-sm btn-outline-secondary" id="detail-tab-btn" data-act-click="show-detail-panel"><i class="bi bi-info-circle"></i> Detail</button>'
+        + '      <button class="btn btn-sm btn-outline-primary active me-1" id="chat-tab-btn" data-act-click="show-chat-panel"><i class="bi bi-chat-dots"></i> <span data-i18n="Ask Memory">Ask Memory</span></button>'
+        + '      <button class="btn btn-sm btn-outline-secondary" id="detail-tab-btn" data-act-click="show-detail-panel"><i class="bi bi-info-circle"></i> <span data-i18n="Detail">Detail</span></button>'
         + '    </div>'
-        + '    <span class="badge bg-secondary" id="chat-mode-badge" style="font-size:0.7rem;">Mode A</span>'
+        + '    <span class="badge bg-secondary" id="chat-mode-badge" style="font-size:0.7rem;"><span data-i18n="Mode A">Mode A</span></span>'
         + '  </div>'
 
         // Chat panel
@@ -55,7 +55,7 @@ function initMemoryChat() {
         + '    <div class="p-2 border-top">'
         + '      <div class="input-group input-group-sm">'
         + '        <input type="text" class="form-control" id="chat-input" placeholder="Ask your memory..."'
-        + '               data-act-keydown="chat-submit-on-enter">'
+        + '               data-act-keydown="chat-submit-on-enter" data-i18n-placeholder="Ask your memory...">'
         + '        <button class="btn btn-primary" data-act-click="send-chat-from-input" id="chat-send-btn">'
         + '          <i class="bi bi-send"></i>'
         + '        </button>'
@@ -68,7 +68,7 @@ function initMemoryChat() {
 
         // Detail panel (hidden by default)
         + '  <div id="detail-panel" style="flex:1; overflow-y:auto; padding:8px; font-size:0.85rem; display:none;">'
-        + '    <div id="sigma-detail-content" class="text-muted">Click a node to see its details.</div>'
+        + '    <div id="sigma-detail-content" class="text-muted"><span data-i18n="Click a node to see its details.">Click a node to see its details.</span></div>'
         + '  </div>'
 
         + '</div>';
@@ -309,7 +309,7 @@ function _loadChatMode() {
             badge.textContent = modeNames[mode] || 'Mode ' + mode.toUpperCase();
             badge.className = 'badge ' + (modeColors[mode] || 'bg-secondary');
             badge.style.fontSize = '0.7rem';
-            badge.title = 'Change mode in Settings tab';
+            badge.title = 'Change mode in Settings tab'; badge.setAttribute("data-i18n-title", "Change mode in Settings tab");
         }
 
         // Show guidance for Mode A users
@@ -317,10 +317,10 @@ function _loadChatMode() {
             var msgs = document.getElementById('chat-messages');
             if (msgs && msgs.children.length === 0) {
                 msgs.innerHTML = '<div class="text-muted small p-3 text-center">'
-                    + '<i class="bi bi-info-circle"></i> <strong>Mode A</strong> — No LLM connected.<br>'
-                    + 'Chat returns raw memory retrieval results.<br>'
-                    + 'For AI-powered conversation, switch to <strong>Mode B</strong> (Ollama) or <strong>Mode C</strong> (Cloud) in the <strong>Settings</strong> tab.<br>'
-                    + '<br>You can also use the <strong>Recall Lab</strong> tab for full recall search.'
+                    + '<i class="bi bi-info-circle"></i> <strong data-i18n="Mode A">Mode A</strong> <span data-i18n="— No LLM connected.">— No LLM connected.</span><br>'
+                    + '<span data-i18n="Chat returns raw memory retrieval results.">Chat returns raw memory retrieval results.</span><br>'
+                    + '<span data-i18n="For AI-powered conversation, switch to">For AI-powered conversation, switch to</span> <strong data-i18n="Mode B">Mode B</strong> <span data-i18n="(Ollama) or">(Ollama) or</span> <strong data-i18n="Mode C">Mode C</strong> <span data-i18n="(Cloud) in the">(Cloud) in the</span> <strong data-i18n="Settings">Settings</strong> <span data-i18n="tab.">tab.</span><br>'
+                    + '<br><span data-i18n="You can also use the">You can also use the</span> <strong data-i18n="Recall Lab">Recall Lab</strong> <span data-i18n="tab for full recall search.">tab for full recall search.</span>'
                     + '</div>';
             }
         }

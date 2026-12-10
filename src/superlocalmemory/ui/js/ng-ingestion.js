@@ -65,15 +65,14 @@
     // Overview cards
     el.innerHTML =
       '<div class="row g-3 mb-4">' +
-        overviewCard('Available', adapters.length + ' adapters', 'bi-plug') +
-        overviewCard('Enabled', enabledCount + ' of ' + adapters.length, 'bi-toggle-on') +
-        overviewCard('Running', runningCount + ' active', 'bi-play-circle') +
+        overviewCard('Available', adapters.length + ' adapters', 'bi-plug', '{0} adapters', [adapters.length]) +
+        overviewCard('Enabled', enabledCount + ' of ' + adapters.length, 'bi-toggle-on', '{0} of {1}', [enabledCount, adapters.length]) +
+        overviewCard('Running', runningCount + ' active', 'bi-play-circle', '{0} active', [runningCount]) +
         overviewCard('Privacy', 'All local', 'bi-shield-lock') +
       '</div>' +
       '<div style="background:var(--ng-accent-muted);border:1px solid rgba(124,106,239,0.2);border-radius:var(--ng-radius-md);padding:12px 16px;margin-bottom:24px;font-size:0.8125rem">' +
-        '<strong>How Ingestion Works:</strong> Enable an adapter below → configure it → start it. ' +
-        'SLM will automatically process new items and add them to your memory. ' +
-        'All data stays on your machine. Disable anytime.' +
+        '<strong data-i18n="How Ingestion Works:">How Ingestion Works:</strong> ' +
+        copy('Enable an adapter below → configure it → start it. SLM will automatically process new items and add them to your memory. All data stays on your machine. Disable anytime.') +
       '</div>';
 
     // Adapter cards
@@ -93,12 +92,12 @@
     if (logEl) {
       if (runningCount === 0 && enabledCount === 0) {
         logEl.innerHTML =
-          '<div style="text-align:center;padding:20px;color:var(--ng-text-tertiary);font-size:0.8125rem">' +
+          '<div style="text-align:center;padding:20px;color:var(--ng-text-tertiary);font-size:0.8125rem" data-i18n="No adapters active. Enable one above to start building your memory from external sources.">' +
             'No adapters active. Enable one above to start building your memory from external sources.' +
           '</div>';
       } else {
         logEl.innerHTML =
-          '<div style="text-align:center;padding:20px;color:var(--ng-text-tertiary);font-size:0.8125rem">' +
+          '<div style="text-align:center;padding:20px;color:var(--ng-text-tertiary);font-size:0.8125rem" data-i18n="Ingestion log will show here as items are processed.">' +
             'Ingestion log will show here as items are processed.' +
           '</div>';
       }
@@ -131,8 +130,8 @@
             '<i class="bi ' + info.icon + '" style="font-size:1.5rem;color:' + info.color + '"></i>' +
           '</div>' +
           '<div>' +
-            '<div style="font-size:1.125rem;font-weight:590">' + info.title + '</div>' +
-            '<span class="ng-badge ' + statusClass + '">' + statusText + '</span>' +
+            '<div style="font-size:1.125rem;font-weight:590">' + copy(info.title) + '</div>' +
+            '<span class="ng-badge ' + statusClass + '">' + copy(statusText) + '</span>' +
           '</div>' +
         '</div>' +
         // Action buttons
@@ -140,22 +139,22 @@
           (isEnabled ?
             (isRunning ?
               '<button class="ng-btn" data-act-click="adapter-action" data-adapter="' + escapeHtml(adapter.name) + '" data-adapter-action="stop">' +
-                '<i class="bi bi-stop-circle"></i> Stop</button>' :
+                '<i class="bi bi-stop-circle"></i> <span data-i18n="Stop">Stop</span></button>' :
               '<button class="ng-btn ng-btn-accent" data-act-click="adapter-action" data-adapter="' + escapeHtml(adapter.name) + '" data-adapter-action="start">' +
-                '<i class="bi bi-play-circle"></i> Start</button>'
+                '<i class="bi bi-play-circle"></i> <span data-i18n="Start">Start</span></button>'
             ) +
             '<button class="ng-btn" data-act-click="adapter-action" data-adapter="' + escapeHtml(adapter.name) + '" data-adapter-action="disable" style="color:var(--ng-status-error)">' +
-              '<i class="bi bi-x-circle"></i> Disable</button>' :
+              '<i class="bi bi-x-circle"></i> <span data-i18n="Disable">Disable</span></button>' :
             '<button class="ng-btn ng-btn-accent" data-act-click="adapter-action" data-adapter="' + escapeHtml(adapter.name) + '" data-adapter-action="enable">' +
-              '<i class="bi bi-power"></i> Enable</button>'
+              '<i class="bi bi-power"></i> <span data-i18n="Enable">Enable</span></button>'
           ) +
         '</div>' +
       '</div>' +
       // Setup failures are recoverable and visible without reading logs.
       (adapter.setup_error ? '<p role="status">' + escapeHtml(adapter.setup_error) + '</p>' : '') +
-      '<button class="ng-btn" data-adapter-config="' + escapeHtml(adapter.name) + '">Configure local import</button>' +
+      '<button class="ng-btn" data-adapter-config="' + escapeHtml(adapter.name) + '" data-i18n="Configure local import">Configure local import</button>' +
       // Description
-      '<p style="color:var(--ng-text-secondary);font-size:0.875rem;margin-bottom:12px">' + info.description + '</p>' +
+      '<p style="color:var(--ng-text-secondary);font-size:0.875rem;margin-bottom:12px">' + copy(info.description) + '</p>' +
       // Details grid
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:0.8125rem">' +
         detailBox('How it works', info.howItWorks, 'bi-gear') +
@@ -174,8 +173,8 @@
   function detailBox(title, text, icon) {
     return '<div style="padding:10px;background:var(--ng-bg-glass);border-radius:var(--ng-radius-sm);border:1px solid var(--ng-border-subtle)">' +
       '<div style="font-weight:590;margin-bottom:4px;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--ng-text-tertiary)">' +
-        '<i class="bi ' + icon + '"></i> ' + title + '</div>' +
-      '<div style="color:var(--ng-text-secondary)">' + text + '</div>' +
+        '<i class="bi ' + icon + '"></i> ' + copy(title) + '</div>' +
+      '<div style="color:var(--ng-text-secondary)">' + copy(text) + '</div>' +
     '</div>';
   }
 
@@ -206,14 +205,18 @@
     });
   };
 
-  function overviewCard(label, value, icon) {
+  function overviewCard(label, value, icon, key, args) {
     return '<div class="col-md-3 col-6">' +
       '<div class="ng-glass" style="padding:16px;text-align:center">' +
         '<i class="bi ' + icon + '" style="font-size:1.25rem;color:var(--ng-accent);display:block;margin-bottom:8px"></i>' +
-        '<div class="ng-stat-value" style="font-size:1.5rem">' + value + '</div>' +
-        '<div class="ng-stat-label">' + label + '</div>' +
+        '<div class="ng-stat-value" style="font-size:1.5rem">' + copy(key || value, value, args) + '</div>' +
+        '<div class="ng-stat-label">' + copy(label) + '</div>' +
       '</div>' +
     '</div>';
+  }
+  function copy(label, text, args) {
+    var params = args ? ' data-i18n-args="' + escapeHtml(JSON.stringify(args)) + '"' : '';
+    return '<span data-i18n="' + escapeHtml(label) + '"' + params + '>' + escapeHtml(text || label) + '</span>';
   }
   function escapeHtml(text) { return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   document.addEventListener('click', function (e) {
@@ -225,8 +228,8 @@
     box.className = 'card'; box.setAttribute('role', 'region');
     var field = document.createElement('input');
     field.setAttribute('aria-label', label); field.placeholder = 'Path to the ' + label.toLowerCase() + ' inside an import folder';
-    var save = document.createElement('button'); save.textContent = 'Save setup'; save.className = 'ng-btn';
-    var close = document.createElement('button'); close.textContent = 'Cancel'; close.className = 'ng-btn';
+    var save = document.createElement('button'); save.textContent = 'Save setup'; save.setAttribute("data-i18n", "Save setup"); save.className = 'ng-btn';
+    var close = document.createElement('button'); close.textContent = 'Cancel'; close.setAttribute("data-i18n", "Cancel"); close.className = 'ng-btn';
     var status = document.createElement('p'); status.setAttribute('role', 'status');
     box.append(label, field, save, close, status); button.after(box); field.focus();
     close.addEventListener('click', function () { box.remove(); button.focus(); });

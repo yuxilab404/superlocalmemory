@@ -51,7 +51,7 @@
         '<div class="page-head" style="margin-bottom:16px">' +
           '<h2 style="font-size:20px;margin-bottom:6px" data-i18n="Bounded Loops">Bounded Loops</h2>' +
           '<p style="font-size:13.5px">An iteration control pattern for agentic ' +
-            'frameworks &mdash; the loop advances only when an <strong>independent ' +
+            'frameworks &mdash; the loop advances only when an <strong data-i18n="independent gate">independent ' +
             'gate</strong> passes, not when the agent claims success. Prevents ' +
             'rationalisation: the model cannot self-certify completion.</p>' +
         '</div>' +
@@ -63,30 +63,30 @@
             '<div class="card-head"><h3 data-i18n="How it works">How it works</h3></div>' +
             '<div class="card-pad">' +
               '<p style="font-size:13px;line-height:1.6;margin-bottom:12px">' +
-                'Standard agentic loops let the model declare itself done &mdash; ' +
+                '<span data-i18n="Standard agentic loops let the model declare itself done — a known failure mode when the model rationalises instead of verifying. A bounded loop separates">Standard agentic loops let the model declare itself done &mdash; ' +
                 'a known failure mode when the model rationalises instead of verifying. ' +
-                'A bounded loop separates <em>execution</em> (the agent) from ' +
-                '<em>verification</em> (an independent gate such as a test suite, ' +
-                'linter, or judge LLM).' +
+                'A bounded loop separates</span> <em data-i18n="execution">execution</em> <span data-i18n="(the agent) from">(the agent) from</span> ' +
+                '<em data-i18n="verification">verification</em> <span data-i18n="(an independent gate such as a test suite, linter, or judge LLM).">(an independent gate such as a test suite, ' +
+                'linter, or judge LLM).</span>' +
               '</p>' +
               '<p style="font-size:13px;line-height:1.6;margin-bottom:12px">' +
-                'The loop terminates only when the gate returns <code>DONE</code>, ' +
-                'or when a hard lap cap is reached (<code>HALT</code>). Each lap is ' +
-                'persisted as a queryable SLM memory tagged ' +
+                '<span data-i18n="The loop terminates only when the gate returns">The loop terminates only when the gate returns</span> <code>DONE</code><span data-i18n=", or when a hard lap cap is reached (">, ' +
+                'or when a hard lap cap is reached (</span><code>HALT</code><span data-i18n="). Each lap is persisted as a queryable SLM memory tagged">). Each lap is ' +
+                'persisted as a queryable SLM memory tagged</span> ' +
                 '<code>loop:&lt;name&gt;</code>.' +
               '</p>' +
               '<div style="background:var(--card-2);border-radius:var(--r-md);' +
                 'padding:10px 14px;font-size:12.5px;line-height:1.7">' +
                 '<div><span class="badge ok" style="margin-right:8px">DONE</span>' +
-                  'Gate passed &mdash; loop succeeded cleanly</div>' +
+                  '<span data-i18n="Gate passed — loop succeeded cleanly">Gate passed &mdash; loop succeeded cleanly</span></div>' +
                 '<div style="margin-top:6px"><span class="badge warn" style="margin-right:8px">HALT</span>' +
-                  'Lap cap reached &mdash; hard stop applied</div>' +
+                  '<span data-i18n="Lap cap reached — hard stop applied">Lap cap reached &mdash; hard stop applied</span></div>' +
                 '<div style="margin-top:6px"><span class="badge cyan" style="margin-right:8px">PAUSE</span>' +
-                  'Awaiting external input or approval</div>' +
+                  '<span data-i18n="Awaiting external input or approval">Awaiting external input or approval</span></div>' +
                 '<div style="margin-top:6px"><span class="badge danger" style="margin-right:8px">KILLED</span>' +
-                  'Manually stopped by the operator</div>' +
+                  '<span data-i18n="Manually stopped by the operator">Manually stopped by the operator</span></div>' +
                 '<div style="margin-top:6px"><span class="badge neutral" style="margin-right:8px">ERROR</span>' +
-                  'Unrecoverable failure during a lap</div>' +
+                  '<span data-i18n="Unrecoverable failure during a lap">Unrecoverable failure during a lap</span></div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -94,7 +94,7 @@
           '<div class="card">' +
             '<div class="card-head"><h3 data-i18n="Run it: CLI · command · MCP">Run it: CLI &middot; command &middot; MCP</h3></div>' +
             '<div class="card-pad">' +
-              '<p style="font-size:13px;margin-bottom:14px">' +
+              '<p style="font-size:13px;margin-bottom:14px" data-i18n="Bounded loops ship on three surfaces — the same engine and the same queryable ledger behind each.">' +
                 'Bounded loops ship on three surfaces &mdash; the same engine and ' +
                 'the same queryable ledger behind each.' +
               '</p>' +
@@ -115,33 +115,33 @@
                 '</div>' +
               '</div>' +
 
-              '<div style="font-size:12px;font-weight:600;color:var(--fg-2);margin-bottom:6px">Command (Claude Code / Codex)</div>' +
+              '<div style="font-size:12px;font-weight:600;color:var(--fg-2);margin-bottom:6px" data-i18n="Command (Claude Code / Codex)">Command (Claude Code / Codex)</div>' +
               '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">/slm-loop</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">Slash command bound to the slm-loop skill + runner agent</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="Slash command bound to the slm-loop skill + runner agent">Slash command bound to the slm-loop skill + runner agent</span>' +
                 '</div>' +
               '</div>' +
 
-              '<div style="font-size:12px;font-weight:600;color:var(--fg-2);margin-bottom:6px">MCP tools (code / full / power profiles)</div>' +
+              '<div style="font-size:12px;font-weight:600;color:var(--fg-2);margin-bottom:6px" data-i18n="MCP tools (code / full / power profiles)">MCP tools (code / full / power profiles)</div>' +
               '<div style="display:flex;flex-direction:column;gap:8px">' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm_loop_run</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">Run a gated loop &mdash; the gate is an independent SLM recall</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="Run a gated loop — the gate is an independent SLM recall">Run a gated loop &mdash; the gate is an independent SLM recall</span>' +
                 '</div>' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm_loop_history</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">List runs (read-only)</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="List runs (read-only)">List runs (read-only)</span>' +
                 '</div>' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm_loop_show</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">Show a run lap-by-lap (read-only)</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="Show a run lap-by-lap (read-only)">Show a run lap-by-lap (read-only)</span>' +
                 '</div>' +
               '</div>' +
               '<div style="margin-top:18px;padding:10px 14px;background:var(--card-2);' +
                 'border-radius:var(--r-md);font-size:12.5px;line-height:1.6">' +
-                '<b>Memory tagging:</b> each lap is stored with tag ' +
-                '<code>loop:&lt;name&gt;</code>. Recall the full history with ' +
+                '<b data-i18n="Memory tagging:">Memory tagging:</b> <span data-i18n="each lap is stored with tag">each lap is stored with tag</span> ' +
+                '<code>loop:&lt;name&gt;</code><span data-i18n=". Recall the full history with">. Recall the full history with</span> ' +
                 '<br><code>slm recall --tag loop:my-loop-name</code>' +
               '</div>' +
             '</div>' +
@@ -154,10 +154,10 @@
           '<div class="card-head"><h3 data-i18n="Framework adapters">Framework adapters</h3></div>' +
           '<div class="card-pad">' +
             '<p style="font-size:13px;line-height:1.6;margin-bottom:14px">' +
-              'Bounded loops integrate with any agentic framework that supports ' +
+              '<span data-i18n="Bounded loops integrate with any agentic framework that supports tool-call round-trips. The gate is an ordinary SLM memory check — no special framework wiring required. Each framework stamps">Bounded loops integrate with any agentic framework that supports ' +
               'tool-call round-trips. The gate is an ordinary SLM memory check &mdash; ' +
-              'no special framework wiring required. Each framework stamps ' +
-              '<code>SLM_AGENT_ID</code> so lap history is attribution-aware.' +
+              'no special framework wiring required. Each framework stamps</span> ' +
+              '<code>SLM_AGENT_ID</code> <span data-i18n="so lap history is attribution-aware.">so lap history is attribution-aware.</span>' +
             '</p>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
               '<span style="padding:4px 12px;border-radius:99px;font-size:12px;' +
@@ -179,11 +179,11 @@
               '<span style="padding:4px 12px;border-radius:99px;font-size:12px;' +
                 'background:var(--card-2);color:var(--fg-2)">OpenAI Agents</span>' +
               '<span style="padding:4px 12px;border-radius:99px;font-size:12px;' +
-                'background:var(--card-2);color:var(--fg-2)">Any MCP-compatible agent</span>' +
+                'background:var(--card-2);color:var(--fg-2)" data-i18n="Any MCP-compatible agent">Any MCP-compatible agent</span>' +
             '</div>' +
             '<p style="margin-top:12px;font-size:12.5px;color:var(--fg-2)">' +
-              'Learn the full pattern: run <code>/slm-loop</code> (the slm-loop skill) ' +
-              'inside Claude Code for an interactive walkthrough with live examples.' +
+              '<span data-i18n="Learn the full pattern: run">Learn the full pattern: run</span> <code>/slm-loop</code> <span data-i18n="(the slm-loop skill) inside Claude Code for an interactive walkthrough with live examples.">(the slm-loop skill) ' +
+              'inside Claude Code for an interactive walkthrough with live examples.</span>' +
             '</p>' +
           '</div>' +
         '</div>' +
@@ -254,7 +254,7 @@
 
     // Optional by design — "not installed" is a normal, complete state.
     if (installed === false) {
-      return head + '<p style="font-size:13px;line-height:1.6;color:var(--fg-2)">' +
+      return head + '<p style="font-size:13px;line-height:1.6;color:var(--fg-2)" data-i18n="Bounded Loops is a separate product and SuperLocalMemory does not require it. Install it and SLM can import read-only evidence about finished runs — it never sends anything back.">' +
         'Bounded Loops is a separate product and SuperLocalMemory does not ' +
         'require it. Install it and SLM can import read-only evidence about ' +
         'finished runs — it never sends anything back.</p>';
@@ -263,22 +263,22 @@
     var guarantees =
       '<div style="background:var(--card-2);border-radius:var(--r-md);' +
         'padding:12px 14px;font-size:12.5px;line-height:1.75;margin-bottom:12px">' +
-        '<div><strong>Observation only.</strong> Evidence records what a run did. ' +
+        '<div><strong data-i18n="Observation only.">Observation only.</strong> <span data-i18n="Evidence records what a run did. It never authorises SLM to learn from it, re-rank memories, or change routing — every document carries">Evidence records what a run did. ' +
           'It never authorises SLM to learn from it, re-rank memories, or change ' +
-          'routing — every document carries <code>eligible_for_learning: false</code>.</div>' +
-        '<div style="margin-top:6px"><strong>No paths leave the workspace.</strong> ' +
-          'Locations travel as digests, so a project directory name never reaches ' +
-          'the memory store. Gate text and artifact contents are excluded at source.</div>' +
-        '<div style="margin-top:6px"><strong>Tamper-evident, not verified.</strong> ' +
-          'Receipts form a local append-only hash chain (<code>local_hash_chain_only</code>). ' +
-          'That makes edits detectable — it is not authentication or independent audit.</div>' +
+          'routing — every document carries</span> <code>eligible_for_learning: false</code>.</div>' +
+        '<div style="margin-top:6px"><strong data-i18n="No paths leave the workspace.">No paths leave the workspace.</strong> ' +
+          '<span data-i18n="Locations travel as digests, so a project directory name never reaches the memory store. Gate text and artifact contents are excluded at source.">Locations travel as digests, so a project directory name never reaches ' +
+          'the memory store. Gate text and artifact contents are excluded at source.</span></div>' +
+        '<div style="margin-top:6px"><strong data-i18n="Tamper-evident, not verified.">Tamper-evident, not verified.</strong> ' +
+          '<span data-i18n="Receipts form a local append-only hash chain (">Receipts form a local append-only hash chain (</span><code>local_hash_chain_only</code>' +
+          '<span data-i18n="). That makes edits detectable — it is not authentication or independent audit.">). That makes edits detectable — it is not authentication or independent audit.</span></div>' +
       '</div>';
 
     if (!runs.length) {
       return head + guarantees +
         '<p style="font-size:13px;color:var(--fg-2)">' +
-          'No runs observed yet. Import one with the <code>observe_bounded_loop_evidence</code> ' +
-          'tool — nothing is imported automatically.</p>';
+          '<span data-i18n="No runs observed yet. Import one with the">No runs observed yet. Import one with the</span> <code>observe_bounded_loop_evidence</code> ' +
+          '<span data-i18n="tool — nothing is imported automatically.">tool — nothing is imported automatically.</span></p>';
     }
 
     var demoNote = d.demonstration_count

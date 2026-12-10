@@ -23,7 +23,7 @@
     try {
       var resp = await fetch('/api/optimize/config');
       if (!resp.ok) {
-        showPaneError(CFG_CARD, paneErrorMessage(resp.status), _loadOptimizeConfig, true);
+        showPaneError(CFG_CARD, paneErrorMessage(resp.status, true), _loadOptimizeConfig, true);
         return;
       }
       var cfg = await resp.json();
@@ -38,7 +38,7 @@
       var verEl = document.getElementById('opt-config-version');
       if (verEl) verEl.textContent = cfg.config_version || '-';
     } catch (e) {
-      showPaneError(CFG_CARD, paneErrorMessage(0), _loadOptimizeConfig, true);
+      showPaneError(CFG_CARD, paneErrorMessage(0, true), _loadOptimizeConfig, true);
       console.log('Optimize config load error:', e);
     }
   }
@@ -50,7 +50,7 @@
       var resp = await fetch('/api/optimize/savings');
       if (!resp.ok) {
         // D-3: no Retry on polling loader \u2014 auto-heals on next poll
-        showPaneError(SAV_CARD, paneErrorMessage(resp.status), null, true);
+        showPaneError(SAV_CARD, paneErrorMessage(resp.status, true), null, true);
         return;
       }
       var data = await resp.json();
@@ -72,7 +72,7 @@
       }
     } catch (e) {
       // D-3: no Retry on polling loader
-      showPaneError(SAV_CARD, paneErrorMessage(0), null, true);
+      showPaneError(SAV_CARD, paneErrorMessage(0, true), null, true);
       console.log('Savings load error:', e);
     }
   }
@@ -153,8 +153,8 @@
       } else {
         _fallbackCopy(url);
       }
-      e.target.textContent = 'Copied!';
-      setTimeout(function() { e.target.textContent = 'Copy URL'; }, 2000);
+      e.target.textContent = 'Copied!'; e.target.setAttribute("data-i18n", "Copied!");
+      setTimeout(function() { e.target.textContent = 'Copy URL'; e.target.setAttribute("data-i18n", "Copy URL"); }, 2000);
     }
   });
 

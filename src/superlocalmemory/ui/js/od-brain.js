@@ -68,6 +68,7 @@
     var p = props || {};
     Object.keys(p).forEach(function (k) {
       if (k === 'className') el.className = String(p[k]);
+      else if (k === 'label') slmSetLabel(el, p[k]);
       else if (k === 'text') el.textContent = p[k] == null ? '' : String(p[k]);
       else el.setAttribute(k, String(p[k]));
     });
@@ -96,7 +97,7 @@
       cold_start: 'Starting out',
     };
     var key = (raw || 'cold_start').toLowerCase().replace(/-/g, '_').replace(/\s+/g, '_');
-    return LABELS[key] || (raw ? String(raw).replace(/[-_]/g, ' ') : 'Starting out');
+    return Object.hasOwn(LABELS, key) ? [LABELS[key]] : ['{0}', raw ? String(raw).replace(/[-_]/g, ' ') : 'Starting out'];
   }
 
   // ======================================================================
@@ -131,7 +132,7 @@
       var cnt = (dateMap && dateMap[ds]) || 0;
       var cell = document.createElement('i');
       cell.setAttribute('data-l', String(signalLevel(cnt)));
-      cell.setAttribute('title', ds + ': ' + cnt + ' event' + (cnt === 1 ? '' : 's'));
+      slmSetLabel(cell, [cnt === 1 ? '{0}: {1} event' : '{0}: {1} events', ds, cnt], 'title');
       el.appendChild(cell);
     }
   }
@@ -191,9 +192,9 @@
 
   function heatLegend() {
     var w = EL('div', { className: 'heat-legend' });
-    w.appendChild(document.createTextNode('less '));
+    w.appendChild(EL('span', { label: 'less' }));
     for (var i = 0; i <= 4; i++) w.appendChild(EL('i', { 'data-l': String(i) }));
-    w.appendChild(document.createTextNode(' more'));
+    w.appendChild(EL('span', { label: 'more' }));
     return w;
   }
 
@@ -207,13 +208,14 @@
       ic.innerHTML = window.slmIcon(icon);
       lbl.appendChild(ic);
     }
-    lbl.appendChild(document.createTextNode(' ' + label));
-    var val = EL('div', { className: isNumeric ? 'value num' : 'value', text: value });
+    lbl.appendChild(document.createTextNode(' '));
+    lbl.appendChild(EL('span', { label: label }));
+    var val = EL('div', { className: isNumeric ? 'value num' : 'value', label: Array.isArray(value) ? value : ['{0}', value] });
     if (!isNumeric) val.style.fontSize = '24px';
     if (vColor) val.style.color = vColor;
     card.appendChild(lbl);
     card.appendChild(val);
-    card.appendChild(EL('div', { className: 'delta ' + (dUp ? 'up' : ''), text: delta }));
+    card.appendChild(EL('div', { className: 'delta ' + (dUp ? 'up' : ''), label: delta }));
     return card;
   }
 
@@ -257,7 +259,7 @@
     var phaseDelta = modelActive
       ? 'Personalised model active'
       : signals < mlGate
-        ? fmtNum(mlGate - signals) + ' more interactions to unlock personalisation'
+        ? ['{0} more interactions to unlock personalisation', fmtNum(mlGate - signals)]
         : 'Ready to personalise — awaiting model verification';
     var healthStatus = (eng.health_status || 'INACTIVE').toUpperCase();
     var healthColor = healthStatus === 'HEALTHY' ? 'var(--ok)'
@@ -275,10 +277,10 @@
 
     function truthCount(section, key, unit) {
       if (!section || section.availability === 'unavailable') {
-        return 'Unavailable' + (section && section.reason ? ': ' + section.reason : '');
+        return section && section.reason ? ['{0}: {1}', ['Unavailable'], String(section.reason)] : ['Unavailable'];
       }
       var value = section[key];
-      return value == null ? 'No data yet' : String(value) + (unit ? ' ' + unit : '');
+      return value == null ? ['No data yet'] : unit ? ['{0} {1}', String(value), [unit]] : String(value);
     }
 
     // KPI strip
@@ -291,17 +293,17 @@
     var uniqueQ = Number(stats.unique_queries || 0);
     strip.appendChild(kpiCard('optimize', 'Questions answered', fmtNum(uniqueQ),
       uniqueQ > 0
-        ? fmtNum(signals) + ' total interactions'
+        ? ['{0} total interactions', fmtNum(signals)]
         : 'no questions asked yet',
       uniqueQ > 0, undefined, true));
     // Engagement health: text label → isNumeric=false
     strip.appendChild(kpiCard('health', 'Engagement health',
-      healthStatus.charAt(0) + healthStatus.slice(1).toLowerCase(),
-      (eng.days_active || 0) + ' days active · ' + Number(eng.memories_per_day || 0).toFixed(1) + ' saves/day',
+      [healthStatus.charAt(0) + healthStatus.slice(1).toLowerCase()],
+      ['{0} days active · {1} saves/day', eng.days_active || 0, Number(eng.memories_per_day || 0).toFixed(1)],
       healthStatus === 'HEALTHY', healthColor, false));
     // Patterns: numeric → isNumeric=true
     strip.appendChild(kpiCard('brain', 'Patterns learned', String(pCount),
-      (beh.cross_project_transfers || 0) + ' used across projects', pCount > 0, undefined, true));
+      ['{0} used across projects', beh.cross_project_transfers || 0], pCount > 0, undefined, true));
     sec.appendChild(strip);
 
     // 2-column grid
@@ -310,8 +312,8 @@
     // Progress card
     var pcrd = EL('div', { className: 'card' });
     var ph = EL('div', { className: 'card-head' });
-    ph.appendChild(EL('h3', { text: 'Adaptive ranking progress' }));
-    ph.appendChild(EL('span', { className: 'sub', text: 'baseline → rule-based → ML model' }));
+    ph.appendChild(EL('h3', { text: 'Adaptive ranking progress', "data-i18n": "Adaptive ranking progress" }));
+    ph.appendChild(EL('span', { className: 'sub', text: 'baseline → rule-based → ML model', "data-i18n": "baseline → rule-based → ML model" }));
     pcrd.appendChild(ph);
     var pb = EL('div', { className: 'card-pad' });
     var pmeta = EL('div', {
@@ -320,12 +322,12 @@
     if (signals >= mlGate) {
       // Gate already passed — showing the overrun fraction (e.g. "5,339 / 200") is
       // misleading. Show the done state and what comes next instead.
-      pmeta.appendChild(EL('span', { text: fmtNum(signals) + ' interactions · gate passed' }));
+      pmeta.appendChild(EL('span', { label: ['{0} interactions · gate passed', fmtNum(signals)] }));
       var gdBadge = EL('span', { className: 'badge ' + (modelActive ? 'ok' : 'warn') });
-      gdBadge.appendChild(document.createTextNode(modelActive ? 'model active' : 'awaiting verification'));
+      slmSetLabel(gdBadge, modelActive ? 'model active' : 'awaiting verification');
       pmeta.appendChild(gdBadge);
     } else {
-      pmeta.appendChild(EL('span', { text: fmtNum(signals) + ' of ' + fmtNum(mlGate) + ' interactions' }));
+      pmeta.appendChild(EL('span', { label: ['{0} of {1} interactions', fmtNum(signals), fmtNum(mlGate)] }));
       pmeta.appendChild(EL('span', { className: 'num', text: pct + '%' }));
     }
     pb.appendChild(pmeta);
@@ -336,19 +338,19 @@
     [
       {
         t: 'Baseline',
-        d: '0–' + Math.max(0, ruleGate - 1) + ' signals',
+        d: ['{0}–{1} signals', 0, Math.max(0, ruleGate - 1)],
         done: phaseNumber > 1,
         now: phaseNumber === 1,
       },
       {
         t: 'Rule-Based',
-        d: fmtNum(ruleGate) + '–' + fmtNum(Math.max(ruleGate, mlGate - 1)) + ' signals',
+        d: ['{0}–{1} signals', fmtNum(ruleGate), fmtNum(Math.max(ruleGate, mlGate - 1))],
         done: phaseNumber > 2,
         now: phaseNumber === 2,
       },
       {
         t: 'ML Model',
-        d: fmtNum(mlGate) + '+ · ' + (modelActive ? 'verified active' : 'verified model required'),
+        d: [modelActive ? '{0}+ · verified active' : '{0}+ · verified model required', fmtNum(mlGate)],
         done: false,
         now: phaseNumber === 3 && modelActive,
       },
@@ -356,8 +358,8 @@
       var el = EL('div', {
         className: 'phase' + (phI.done ? ' done' : '') + (phI.now ? ' now' : ''),
       });
-      el.appendChild(EL('b', { text: phI.t }));
-      el.appendChild(EL('span', { text: phI.d }));
+      el.appendChild(EL('b', { label: phI.t }));
+      el.appendChild(EL('span', { label: phI.d }));
       phasesRow.appendChild(el);
     });
     pb.appendChild(phasesRow);
@@ -367,8 +369,8 @@
     // Privacy card
     var priv = EL('div', { className: 'card' });
     var prvh = EL('div', { className: 'card-head' });
-    prvh.appendChild(EL('h3', { text: 'Privacy & data' }));
-    prvh.appendChild(EL('span', { className: 'sub', text: 'learning.db — separate from memory.db' }));
+    prvh.appendChild(EL('h3', { text: 'Privacy & data', "data-i18n": "Privacy & data" }));
+    prvh.appendChild(EL('span', { className: 'sub', text: 'learning.db — separate from memory.db', "data-i18n": "learning.db — separate from memory.db" }));
     priv.appendChild(prvh);
     var prvb = EL('div', { className: 'card-pad', style: 'display:flex;flex-direction:column;gap:2px' });
     [
@@ -385,19 +387,18 @@
       )],
       ['External observations', truthCount(externalEvidence, 'receipts_total', '')],
       ['Correction quality', truthCount(correctionQuality, 'cases_total', '')],
-      ['Graph evidence', String(graph.fact_nodes || 0) + ' nodes · ' +
-        String(graph.association_edges || 0) + ' edges'],
+      ['Graph evidence', ['{0} nodes · {1} edges', graph.fact_nodes || 0, graph.association_edges || 0]],
     ].forEach(function (row) {
       var r = EL('div', { className: 'list-row' });
-      r.appendChild(EL('span', { className: 'muted', style: 'flex:1', text: row[0] }));
-      r.appendChild(EL('b', { className: 'num', text: row[1] }));
+      r.appendChild(EL('span', { className: 'muted', style: 'flex:1', label: row[0] }));
+      r.appendChild(EL('b', { className: 'num', label: Array.isArray(row[1]) ? row[1] : ['{0}', row[1]] }));
       prvb.appendChild(r);
     });
     var lr = EL('div', { className: 'list-row' });
-    lr.appendChild(EL('span', { className: 'muted', style: 'flex:1', text: 'Never leaves device' }));
+    lr.appendChild(EL('span', { className: 'muted', style: 'flex:1', text: 'Never leaves device', "data-i18n": "Never leaves device" }));
     var badge = EL('span', { className: 'badge ok' });
     badge.appendChild(EL('span', { className: 'dot' }));
-    badge.appendChild(document.createTextNode(' local'));
+    badge.appendChild(EL('span', { label: 'local' }));
     lr.appendChild(badge);
     prvb.appendChild(lr);
     priv.appendChild(prvb);
@@ -408,14 +409,14 @@
     // can see what SLM observed without inferring an automatic behavior change.
     var evc = EL('div', { className: 'card', style: 'margin-top:16px' });
     var evh = EL('div', { className: 'card-head' });
-    evh.appendChild(EL('h3', { text: 'Agent evidence' }));
-    evh.appendChild(EL('span', { className: 'sub', text: 'local receipts · observation only' }));
+    evh.appendChild(EL('h3', { text: 'Agent evidence', "data-i18n": "Agent evidence" }));
+    evh.appendChild(EL('span', { className: 'sub', text: 'local receipts · observation only', "data-i18n": "local receipts · observation only" }));
     evc.appendChild(evh);
     var evb = EL('div', { className: 'card-pad' });
     evb.appendChild(EL('p', {
       className: 'muted',
       style: 'margin:0 0 14px;font-size:12px;line-height:1.55',
-      text: 'SLM records completed work when an integration supplies evidence. These records do not change recall, ranking, or model routing by themselves.',
+      text: 'SLM records completed work when an integration supplies evidence. These records do not change recall, ranking, or model routing by themselves.', "data-i18n": "SLM records completed work when an integration supplies evidence. These records do not change recall, ranking, or model routing by themselves.",
     }));
     // Three plain-language KPI cards.
     // Technical labels (Claimed evidence, Independently verified evidence,
@@ -437,7 +438,7 @@
       truthCount(externalEvidence, 'receipts_total', ''),
       externalEvidence.availability === 'available' &&
         Number(externalEvidence.demonstrations_total || 0) > 0
-        ? String(externalEvidence.demonstrations_total) + ' demonstrations'
+        ? ['{0} demonstrations', externalEvidence.demonstrations_total]
         : 'no external demonstrations yet',
       obsCount > 0, undefined, true));
     evb.appendChild(evGrid);
@@ -447,8 +448,8 @@
     // Activity heatmap (tool events are activity, never reward labels)
     var hmc = EL('div', { className: 'card', style: 'margin-top:16px' });
     var hmh = EL('div', { className: 'card-head' });
-    hmh.appendChild(EL('h3', { text: 'Memory activity' }));
-    hmh.appendChild(EL('span', { className: 'sub', text: 'tool events · last 26 weeks' }));
+    hmh.appendChild(EL('h3', { text: 'Memory activity', "data-i18n": "Memory activity" }));
+    hmh.appendChild(EL('span', { className: 'sub', text: 'tool events · last 26 weeks', "data-i18n": "tool events · last 26 weeks" }));
     hmh.appendChild(EL('div', { className: 'spacer' }));
     hmh.appendChild(heatLegend());
     hmc.appendChild(hmh);
@@ -477,10 +478,10 @@
     // Density heatmap
     var hmcr = EL('div', { className: 'card', style: 'margin-bottom:16px' });
     var hmhr = EL('div', { className: 'card-head' });
-    hmhr.appendChild(EL('h3', { text: 'Reward signal density' }));
+    hmhr.appendChild(EL('h3', { text: 'Reward signal density', "data-i18n": "Reward signal density" }));
     hmhr.appendChild(EL('span', {
       className: 'sub',
-      text: 'feedback events per day · last ' + Number(reward.window_days || 182) + ' days',
+      label: ['feedback events per day · last {0} days', Number(reward.window_days || 182)],
     }));
     hmhr.appendChild(EL('div', { className: 'spacer' }));
     hmhr.appendChild(heatLegend());
@@ -508,10 +509,10 @@
     // Recall quality card: average reward score + real daily sparkline
     var fbCard = EL('div', { className: 'card' });
     var fbH = EL('div', { className: 'card-head' });
-    fbH.appendChild(EL('h3', { text: 'Recall quality' }));
+    fbH.appendChild(EL('h3', { text: 'Recall quality', "data-i18n": "Recall quality" }));
     fbH.appendChild(EL('span', {
       className: 'sub',
-      text: fmtNum(reward.count || 0) + (isUnmeasuredPrior ? ' interactions · default score' : ' interactions'),
+      label: [isUnmeasuredPrior ? '{0} interactions · default score' : '{0} interactions', fmtNum(reward.count || 0)],
     }));
     fbCard.appendChild(fbH);
     var fbB = EL('div', { className: 'card-pad' });
@@ -525,7 +526,7 @@
         fbB.appendChild(EL('p', {
           className: 'muted',
           style: 'font-size:12px;margin-top:4px;margin-bottom:0',
-          text: 'Starting value — no differentiated engagement yet.',
+          text: 'Starting value — no differentiated engagement yet.', "data-i18n": "Starting value — no differentiated engagement yet.",
         }));
       }
     }
@@ -541,7 +542,7 @@
       fbSp.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:32px;text-align:center;font-size:13px',
-        text: 'No recall history is available yet.',
+        text: 'No recall history is available yet.', "data-i18n": "No recall history is available yet.",
       }));
     }
     fbB.appendChild(fbSp);
@@ -551,18 +552,17 @@
     // Settled reward distribution
     var outCard = EL('div', { className: 'card' });
     var outH = EL('div', { className: 'card-head' });
-    outH.appendChild(EL('h3', { text: 'Reward distribution' }));
-    outH.appendChild(EL('span', { className: 'sub', text: 'based on how you engage with recalled results' }));
+    outH.appendChild(EL('h3', { text: 'Reward distribution', "data-i18n": "Reward distribution" }));
+    outH.appendChild(EL('span', { className: 'sub', text: 'based on how you engage with recalled results', "data-i18n": "based on how you engage with recalled results" }));
     outCard.appendChild(outH);
     var outB = EL('div', { className: 'card-pad', id: 'od-brain-outcomes' });
     if (total === 0 || isUnmeasuredPrior) {
       outB.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: total === 0
-          ? 'No reward labels yet. Recall engagement will populate this view.'
-          : 'All ' + fmtNum(total) + ' labels carry the default score. ' +
-            'Differentiated results appear after consistent recall use.',
+        label: total === 0
+          ? ['No reward labels yet. Recall engagement will populate this view.']
+          : ['All {0} labels carry the default score. Differentiated results appear after consistent recall use.', fmtNum(total)],
       }));
     } else {
       [
@@ -600,8 +600,8 @@
     // Tech preferences table
     var tc = EL('div', { className: 'card' });
     var tch = EL('div', { className: 'card-head' });
-    tch.appendChild(EL('h3', { text: 'Tech preferences' }));
-    tch.appendChild(EL('span', { className: 'sub', text: 'your tools and technology preferences' }));
+    tch.appendChild(EL('h3', { text: 'Tech preferences', "data-i18n": "Tech preferences" }));
+    tch.appendChild(EL('span', { className: 'sub', text: 'your tools and technology preferences', "data-i18n": "your tools and technology preferences" }));
     tc.appendChild(tch);
     var tcb = EL('div', { className: 'card-pad' });
     var techItems = l.tech_preferences || [];
@@ -609,7 +609,7 @@
       tcb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No tech preferences learned yet. These emerge after consistent cross-session usage.',
+        text: 'No tech preferences learned yet. These emerge after consistent cross-session usage.', "data-i18n": "No tech preferences learned yet. These emerge after consistent cross-session usage.",
       }));
     } else {
       var tbl = EL('table', { className: 'tbl' });
@@ -641,8 +641,8 @@
     // Workflow patterns
     var wc = EL('div', { className: 'card' });
     var wch = EL('div', { className: 'card-head' });
-    wch.appendChild(EL('h3', { text: 'Workflow patterns' }));
-    wch.appendChild(EL('span', { className: 'sub', text: 'how you sequence your work over time' }));
+    wch.appendChild(EL('h3', { text: 'Workflow patterns', "data-i18n": "Workflow patterns" }));
+    wch.appendChild(EL('span', { className: 'sub', text: 'how you sequence your work over time', "data-i18n": "how you sequence your work over time" }));
     wc.appendChild(wch);
     var wcb = EL('div', { className: 'card-pad' });
     var wfPats = l.workflow_patterns || [];
@@ -650,7 +650,7 @@
       wcb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No sequence or temporal patterns recorded yet. Interest signals are not shown as workflows.',
+        text: 'No sequence or temporal patterns recorded yet. Interest signals are not shown as workflows.', "data-i18n": "No sequence or temporal patterns recorded yet. Interest signals are not shown as workflows.",
       }));
     } else {
       wfPats.slice(0, 3).forEach(function (wf) {
@@ -674,8 +674,8 @@
     // Cross-project transfers
     var xc = EL('div', { className: 'card' });
     var xch = EL('div', { className: 'card-head' });
-    xch.appendChild(EL('h3', { text: 'Cross-project transfers' }));
-    xch.appendChild(EL('span', { className: 'sub', text: 'patterns reused across projects' }));
+    xch.appendChild(EL('h3', { text: 'Cross-project transfers', "data-i18n": "Cross-project transfers" }));
+    xch.appendChild(EL('span', { className: 'sub', text: 'patterns reused across projects', "data-i18n": "patterns reused across projects" }));
     xc.appendChild(xch);
     var xcb = EL('div', { className: 'card-pad' });
     var xPats = beh.cross_project_patterns || [];
@@ -683,7 +683,7 @@
       xcb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No cross-project patterns yet. These appear when the same behaviour is detected in 2+ projects.',
+        text: 'No cross-project patterns yet. These appear when the same behaviour is detected in 2+ projects.', "data-i18n": "No cross-project patterns yet. These appear when the same behaviour is detected in 2+ projects.",
       }));
     } else {
       xPats.slice(0, 5).forEach(function (x) {
@@ -708,7 +708,7 @@
     // Recent outcomes
     var rc = EL('div', { className: 'card' });
     var rch = EL('div', { className: 'card-head' });
-    rch.appendChild(EL('h3', { text: 'Recent outcomes' }));
+    rch.appendChild(EL('h3', { text: 'Recent outcomes', "data-i18n": "Recent outcomes" }));
     rc.appendChild(rch);
     var rcb = EL('div', { className: 'card-pad' });
     var recOuts = beh.recent_outcomes || [];
@@ -716,7 +716,7 @@
       rcb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No outcome reports yet. Use /report-outcome to teach the ranker.',
+        text: 'No outcome reports yet. Use /report-outcome to teach the ranker.', "data-i18n": "No outcome reports yet. Use /report-outcome to teach the ranker.",
       }));
     } else {
       recOuts.slice(0, 8).forEach(function (r) {
@@ -768,8 +768,8 @@
     // different truths, rendered as separate cards.
     var evc = EL('div', { className: 'card', style: 'margin-bottom:16px' });
     var evh = EL('div', { className: 'card-head' });
-    evh.appendChild(EL('h3', { text: 'Recent client activity' }));
-    evh.appendChild(EL('span', { className: 'sub', text: 'host lifecycle presence · last 5 minutes' }));
+    evh.appendChild(EL('h3', { text: 'Recent client activity', "data-i18n": "Recent client activity" }));
+    evh.appendChild(EL('span', { className: 'sub', text: 'host lifecycle presence · last 5 minutes', "data-i18n": "host lifecycle presence · last 5 minutes" }));
     evc.appendChild(evh);
     var evb = EL('div', { className: 'card-pad' });
 
@@ -805,14 +805,14 @@
       evb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No presence records found. Hook events may not have fired yet on this install.',
+        text: 'No presence records found. Hook events may not have fired yet on this install.', "data-i18n": "No presence records found. Hook events may not have fired yet on this install.",
       }));
     } else if (clients.length === 0) {
       // Registry is live (recent writes) but no clients in the 5-min window.
       evb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No host activity in the last 5 minutes. This does not mean an integration is uninstalled.',
+        text: 'No host activity in the last 5 minutes. This does not mean an integration is uninstalled.', "data-i18n": "No host activity in the last 5 minutes. This does not mean an integration is uninstalled.",
       }));
     } else {
       clients.forEach(function (client) {
@@ -833,8 +833,8 @@
     // badge reads 'configured' rather than 'available' to be explicit.
     var tc = EL('div', { className: 'card', style: 'margin-bottom:16px' });
     var tch = EL('div', { className: 'card-head' });
-    tch.appendChild(EL('h3', { text: 'Configured integrations' }));
-    tch.appendChild(EL('span', { className: 'sub', text: 'installation and sync availability' }));
+    tch.appendChild(EL('h3', { text: 'Configured integrations', "data-i18n": "Configured integrations" }));
+    tch.appendChild(EL('span', { className: 'sub', text: 'installation and sync availability', "data-i18n": "installation and sync availability" }));
     tc.appendChild(tch);
     var tcb = EL('div', { className: 'card-pad' });
     Object.keys(configuredData).sort().forEach(function (kind) {
@@ -862,7 +862,7 @@
     if (bl.section_enabled) {
       var blc = EL('div', { className: 'card' });
       var blh = EL('div', { className: 'card-head' });
-      blh.appendChild(EL('h3', { text: 'Bounded Loops' }));
+      blh.appendChild(EL('h3', { text: 'Bounded Loops', "data-i18n": "Bounded Loops" }));
       blh.appendChild(EL('span', {
         className: 'sub',
         text: 'local installation' + (bl.version ? ' · v' + bl.version : ''),
@@ -899,8 +899,8 @@
     });
     var card = EL('div', { className: 'card' });
     var ch = EL('div', { className: 'card-head' });
-    ch.appendChild(EL('h3', { text: 'Source quality' }));
-    ch.appendChild(EL('span', { className: 'sub', text: 'how well each source has performed · 0.0–1.0' }));
+    ch.appendChild(EL('h3', { text: 'Source quality', "data-i18n": "Source quality" }));
+    ch.appendChild(EL('span', { className: 'sub', text: 'how well each source has performed · 0.0–1.0', "data-i18n": "how well each source has performed · 0.0–1.0" }));
     card.appendChild(ch);
     var cb = EL('div', { className: 'card-pad' });
     var aggregate = (living && living.source_quality) || {};
@@ -909,7 +909,7 @@
       cb.appendChild(EL('p', {
         className: 'muted',
         style: 'padding:16px;text-align:center;font-size:13px',
-        text: 'No source-quality evidence has settled yet. Recall hits alone do not establish source quality.',
+        text: 'No source-quality evidence has settled yet. Recall hits alone do not establish source quality.', "data-i18n": "No source-quality evidence has settled yet. Recall hits alone do not establish source quality.",
       }));
     } else if (entries.length === 0) {
       cb.appendChild(EL('p', {
@@ -971,7 +971,7 @@
       ['sources',    'Source quality',      null],
     ].forEach(function (td, i) {
       var btn = EL('button', { className: 'tab' + (i === 0 ? ' active' : ''), 'data-t': td[0] });
-      btn.appendChild(document.createTextNode(td[1]));
+      btn.appendChild(EL('span', { label: td[1] }));
       if (td[2] !== null) {
         btn.appendChild(document.createTextNode(' '));
         btn.appendChild(EL('span', { className: 'cnt', text: String(td[2]) }));
@@ -1007,24 +1007,24 @@
     container.replaceChildren();
     var w = EL('div', { style: 'padding:32px;text-align:center' });
     var spin = EL('div', { className: 'spinner-border text-primary', role: 'status' });
-    spin.appendChild(EL('span', { className: 'visually-hidden', text: 'Loading' }));
+    spin.appendChild(EL('span', { className: 'visually-hidden', text: 'Loading', "data-i18n": "Loading" }));
     w.appendChild(spin);
-    w.appendChild(EL('span', { className: 'text-muted ms-2', text: ' Loading Brain…' }));
+    w.appendChild(EL('span', { className: 'text-muted ms-2', text: ' Loading Brain…', "data-i18n": " Loading Brain…" }));
     container.appendChild(w);
   }
 
   function showError(container, err) {
     container.replaceChildren();
     var w = EL('div', { style: 'padding:24px' });
-    w.appendChild(EL('p', { className: 'text-danger fw-bold', text: 'Could not load Brain data.' }));
+    w.appendChild(EL('p', { className: 'text-danger fw-bold', text: 'Could not load Brain data.', "data-i18n": "Could not load Brain data." }));
     w.appendChild(EL('p', {
       className: 'text-muted',
-      text: 'The daemon may be starting up. Details in the browser console.',
+      text: 'The daemon may be starting up. Details in the browser console.', "data-i18n": "The daemon may be starting up. Details in the browser console.",
     }));
     var btn = EL('button', {
       className: 'btn btn-sm btn-outline-secondary',
       type: 'button',
-      text: 'Retry',
+      text: 'Retry', "data-i18n": "Retry",
     });
     btn.addEventListener('click', function () { render(container); });
     w.appendChild(btn);
@@ -1048,7 +1048,7 @@
       var pCount = ((behavioral.patterns) || []).length;
 
       var head = EL('div', { className: 'page-head' });
-      head.appendChild(EL('h2', { text: 'The living brain' }));
+      head.appendChild(EL('h2', { text: 'The living brain', "data-i18n": "The living brain" }));
       head.appendChild(EL('p', {
         text: 'A local view of memory activity, feedback, and evidence. Observations are shown separately ' +
               'from ranking and do not change recall, ranking, or model routing by themselves.',

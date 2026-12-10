@@ -226,7 +226,7 @@
     var html =
       '<div class="brand">' +
         '<div class="logo"><img src="static/assets/slm-icon.svg" alt="SLM" width="26" height="26"></div>' +
-        '<div><div class="name">SuperLocalMemory</div><div class="sub">by Qualixar</div></div>' +
+        '<div><div class="name">SuperLocalMemory</div><div class="sub" data-i18n="by Qualixar">by Qualixar</div></div>' +
       '</div>' +
       '<nav class="nav">';
 
@@ -248,7 +248,7 @@
       '</nav>' +
       '<div class="sidebar-foot" id="od-sidebar-foot">' +
         '<span class="dot pulse"></span>' +
-        '<span id="od-version">Local daemon</span>' +
+        '<span id="od-version"><span data-i18n="Local daemon">Local daemon</span></span>' +
       '</div>' +
       '<div id="od-profile-container" style="padding:0 12px 12px;display:flex;gap:4px;align-items:center"></div>';
 
@@ -778,10 +778,10 @@
       starLink.href        = LINKS.repo;
       starLink.target      = '_blank';
       starLink.rel         = 'noopener';
-      starLink.title       = 'Star SuperLocalMemory on GitHub';
+      starLink.title       = 'Star SuperLocalMemory on GitHub'; starLink.setAttribute("data-i18n-title", "Star SuperLocalMemory on GitHub");
       starLink.innerHTML   =
         svg('github', 'gh') +
-        "<span class='lbl'>Star us on GitHub</span>";
+        "<span class='lbl' data-i18n=\"Star us on GitHub\">Star us on GitHub</span>";
       if (themeBtn) topbar.insertBefore(starLink, themeBtn);
       else topbar.appendChild(starLink);
     }
@@ -795,15 +795,15 @@
             '<span class="foot-logo">' +
               '<img src="static/assets/slm-icon.svg" alt="" width="22" height="22">' +
             '</span>' +
-            '<div><b>SuperLocalMemory</b><span>by Qualixar · local-first AI memory</span></div>' +
+            '<div><b>SuperLocalMemory</b><span data-i18n="by Qualixar · local-first AI memory">by Qualixar · local-first AI memory</span></div>' +
           '</div>' +
           '<nav class="foot-links">' +
-            '<a href="' + LINKS.author  + '" target="_blank" rel="noopener">Built by Varun Pratap Bhardwaj</a>' +
+            '<a href="' + LINKS.author  + '" target="_blank" rel="noopener" data-i18n="Built by Varun Pratap Bhardwaj">Built by Varun Pratap Bhardwaj</a>' +
             '<a href="' + LINKS.qualixar + '" target="_blank" rel="noopener">qualixar.com</a>' +
             '<a href="' + LINKS.repo    + '" target="_blank" rel="noopener">' + svg('github') + 'GitHub</a>' +
             '<a href="' + LINKS.npm     + '" target="_blank" rel="noopener">' + svg('pkg')    + 'npm</a>' +
             '<a href="' + LINKS.pip     + '" target="_blank" rel="noopener">' + svg('pkg')    + 'pip</a>' +
-            '<a href="' + LINKS.license + '" target="_blank" rel="noopener">License · AGPL-3.0</a>' +
+            '<a href="' + LINKS.license + '" target="_blank" rel="noopener" data-i18n="License · AGPL-3.0">License · AGPL-3.0</a>' +
           '</nav>' +
         '</footer>');
     }
@@ -902,7 +902,7 @@
         var recency = w / weeks;
         var base = Math.random() * 0.5 + recency * 0.6;
         var l = base < 0.35 ? 0 : base < 0.55 ? 1 : base < 0.72 ? 2 : base < 0.88 ? 3 : 4;
-        html += '<i data-l="' + l + '" title="reward signal"></i>';
+        html += '<i data-l="' + l + '" title="reward signal" data-i18n-title="reward signal"></i>';
       }
     }
     el.innerHTML = html;

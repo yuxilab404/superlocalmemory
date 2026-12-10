@@ -151,7 +151,7 @@
       '<div id="' + id + '">' +
         '<div class="page-head">' +
           '<h2 data-i18n="Canonical entities">Canonical entities</h2>' +
-          '<p style="color:var(--fg-2);margin-top:5px">' +
+          '<p style="color:var(--fg-2);margin-top:5px" data-i18n="People, orgs, concepts and events resolved from your facts — each with a temporal timeline of how its knowledge changed over time.">' +
             'People, orgs, concepts and events resolved from your facts — ' +
             'each with a temporal timeline of how its knowledge changed over time.' +
           '</p>' +
@@ -411,7 +411,7 @@
             '<button data-od-act="recompile-entity" ' +
               'data-ename="' + _esc(d.entity_name || '') + '" ' +
               'style="padding:5px 14px;border:1px solid var(--border);border-radius:5px;' +
-                'font-size:12px;cursor:pointer;background:var(--bg-2);color:var(--fg)">' +
+                'font-size:12px;cursor:pointer;background:var(--bg-2);color:var(--fg)" data-i18n="Recompile">' +
               'Recompile</button>' +
             '<span id="' + id + '-recompile-status" ' +
               'style="font-size:12px;color:var(--fg-2)"></span>' +
@@ -425,8 +425,8 @@
       // Temporal timeline
       '<div class="card" style="margin-top:16px">' +
         '<div class="card-head">' +
-          '<h3>Temporal timeline</h3>' +
-          '<span class="sub">how this entity\'s facts changed · 3-date model</span>' +
+          '<h3 data-i18n="Temporal timeline">Temporal timeline</h3>' +
+          '<span class="sub" data-i18n="how this entity&#x27;s facts changed · 3-date model">how this entity\'s facts changed · 3-date model</span>' +
         '</div>' +
         '<div class="card-pad">' +
           _renderTimeline(d) +
@@ -540,13 +540,13 @@
     if (!name) return;
     var statusEl = document.getElementById(id + '-recompile-status');
     btn.disabled = true;
-    btn.textContent = 'Recompiling…';
+    btn.textContent = 'Recompiling…'; btn.setAttribute("data-i18n", "Recompiling…");
     if (statusEl) { statusEl.textContent = ''; }
     fetch('/api/entity/' + encodeURIComponent(name) + '/recompile', { method: 'POST' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         btn.disabled = false;
-        btn.textContent = 'Recompile';
+        btn.textContent = 'Recompile'; btn.setAttribute("data-i18n", "Recompile");
         if (statusEl) {
           statusEl.style.color = 'var(--accent)';
           statusEl.textContent = data.message || 'Recompiled successfully';
@@ -554,7 +554,7 @@
       })
       .catch(function (err) {
         btn.disabled = false;
-        btn.textContent = 'Recompile';
+        btn.textContent = 'Recompile'; btn.setAttribute("data-i18n", "Recompile");
         if (statusEl) {
           statusEl.style.color = 'var(--danger, #e05)';
           statusEl.textContent = 'Recompile failed: ' + (err.message || 'unknown error');

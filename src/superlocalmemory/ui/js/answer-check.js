@@ -50,7 +50,9 @@
   function el(tag, attrs, css) {
     var e = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
-      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+      if (k === 'label') slmSetLabel(e, attrs[k]);
+      else if (k === 'text') e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
     });
     if (css) Object.assign(e.style, css);
     return e;
@@ -58,13 +60,14 @@
   function btn(text, primary, id) {
     var b = el('button', { type: 'button', 'data-ac': id || '' });
     b.className = 'btn sm ' + (primary ? 'primary' : 'ghost');
-    b.textContent = text;
+    slmSetLabel(b, text);
     if (!canManage) b.disabled = true;
     return b;
   }
   function input(id, placeholder, type) {
-    var i = el('input', { type: type || 'text', placeholder: placeholder || '', 'data-ac': id,
-                          'aria-label': placeholder || id });
+    var i = el('input', { type: type || 'text', 'data-ac': id });
+    slmSetLabel(i, placeholder || '', 'placeholder');
+    slmSetLabel(i, placeholder || id, 'aria-label');
     Object.assign(i.style, { height: '34px', borderRadius: 'var(--r-md)',
       border: '1px solid var(--border)', background: 'var(--card-2)', color: 'var(--fg)',
       padding: '0 10px', fontSize: '13px', minWidth: '220px', maxWidth: '420px',
@@ -80,17 +83,17 @@
   }
   function note(text, tone, cls) {
     var colors = { ok: 'var(--ok-text)', bad: 'var(--danger-text)', dim: 'var(--fg-3)' };
-    return el('div', { text: text, class: cls || '' },
+    return el('div', { label: text, class: cls || '' },
       { fontSize: '12.5px', color: colors[tone] || 'var(--fg-2)', marginTop: '6px' });
   }
   function card(title, cls) {
     var box = el('div', { class: cls }, { border: '1px solid var(--border)',
       borderRadius: 'var(--r-md)', padding: '12px 14px', marginBottom: '14px' });
-    box.appendChild(el('h4', { text: title }, { fontSize: '13px', fontWeight: '640', margin: '0 0 6px' }));
+    box.appendChild(el('h4', { label: title }, { fontSize: '13px', fontWeight: '640', margin: '0 0 6px' }));
     return box;
   }
   function toast(message) {
-    if (typeof window.showToast === 'function') window.showToast(message);
+    if (typeof window.showToast === 'function') window.showToast(slmFormatLabel(message));
   }
 
   /* ── server calls ─────────────────────────────────────────────── */
@@ -107,14 +110,15 @@
           return { ok: r.ok, status: r.status, data: data };
         });
       }).catch(function () {
-        return { ok: false, status: 0, data: { error: 'Could not reach SLM. Try again in a moment.' } };
+        return { ok: false, status: 0, data: {} };
       });
   }
   function why(result) {
     if (result.status === 403) return 'Ask an admin to change this.';
     var d = result.data || {};
-    return (typeof d.error === 'string' && d.error) ||
-      (typeof d.detail === 'string' && d.detail) || 'That did not work. Try again in a moment.';
+    if (result.status === 0) return 'Could not reach SLM. Try again in a moment.';
+    var detail = (typeof d.error === 'string' && d.error) || (typeof d.detail === 'string' && d.detail);
+    return detail ? ['{0}', detail] : 'That did not work. Try again in a moment.';
   }
 
   /* ── what the saved settings are, and what the form says ──────── */
@@ -143,7 +147,7 @@
   var NAMES = { laya: 'On this Mac', jev: 'Online with Jev', off: 'Off', auto: 'Automatic' };
   function runningText(s) {
     if (s.active === 'laya') return 'On this Mac — your memories never leave it.';
-    if (s.active === 'jev') return 'Online with Jev (' + providerLabel(s.jev.provider) + ').';
+    if (s.active === 'jev') return ['Online with Jev ({0}).', providerLabel(s.jev.provider)];
     return 'Nothing — answers are not checked.';
   }
   function providerLabel(p) { return p === 'openrouter' ? 'OpenRouter' : 'TypeSafe'; }
@@ -152,7 +156,7 @@
   function layaReadiness() {
     var laya = status.laya;
     if (!status.apple_silicon) return { ready: false, text: 'Needs a Mac with Apple Silicon. Choose Online with Jev instead.' };
-    if (status.execution && status.execution.state !== 'ready' && status.active === 'laya') return { ready: false, text: status.execution.detail, action: 'check' };
+    if (status.execution && status.execution.state !== 'ready' && status.active === 'laya') return { ready: false, text: ['{0}', status.execution.detail], action: 'check' };
     if (laya.state === 'ready') return { ready: true, text: 'Ready.' };
     if (laya.state === 'installing') return { ready: false, text: 'Being set up — you can Save once it says Ready.' };
     if (laya.action === 'check') return { ready: false, text: 'SLM found an install it hasn’t checked yet. Choose “Check this install” below — nothing is downloaded.', action: 'check' };
@@ -171,12 +175,12 @@
     var focused = document.activeElement && mountEl.contains(document.activeElement)
       ? document.activeElement.getAttribute('data-ac') : null;
     mountEl.innerHTML = '';
-    mountEl.appendChild(el('p', { text: 'Lets your memory say “I don’t have that” instead of guessing. One option runs at a time.' },
+    mountEl.appendChild(el('p', { label: 'Lets your memory say “I don’t have that” instead of guessing. One option runs at a time.' },
       { fontSize: '12.5px', color: 'var(--fg-2)', margin: '0 0 10px' }));
     var running = el('div', { class: 'ac-running', role: 'status' },
       { fontSize: '13px', marginBottom: '12px' });
-    running.appendChild(el('strong', { text: 'Running now: ' }));
-    running.appendChild(document.createTextNode(runningText(status)));
+    running.appendChild(el('strong', { label: 'Running now: ' }));
+    running.appendChild(el('span', { label: runningText(status) }));
     mountEl.appendChild(running);
     if (!canManage) mountEl.appendChild(note('You can look, but only an admin can change this.', 'bad'));
     mountEl.appendChild(buildChoices());
@@ -192,7 +196,7 @@
   function buildChoices() {
     var wrap = el('fieldset', { class: 'ac-choices' },
       { border: '0', padding: '0', margin: '0 0 10px' });
-    wrap.appendChild(el('legend', { text: 'Check answers' }, { fontSize: '12px', color: 'var(--fg-2)', marginBottom: '6px' }));
+    wrap.appendChild(el('legend', { label: 'Check answers' }, { fontSize: '12px', color: 'var(--fg-2)', marginBottom: '6px' }));
     if (draft.mode === 'auto') wrap.appendChild(buildAutomaticState());
     [['laya', 'On this Mac — private (recommended)'], ['jev', 'Online with Jev'], ['off', 'Off']]
       .forEach(function (opt) {
@@ -204,10 +208,11 @@
         radio.addEventListener('change', function () { choose(opt[0]); });
         label.appendChild(radio);
         var words = el('span');
-        words.appendChild(document.createTextNode(opt[1]));
+        words.appendChild(el('span', { label: opt[1] }));
         var state = choiceState(opt[0]);
         if (state) {
-          words.appendChild(el('span', { text: ' ' + state.text, class: 'ac-choice-state' },
+          words.appendChild(document.createTextNode(' '));
+          words.appendChild(el('span', { label: state.text, class: 'ac-choice-state' },
             { fontSize: '12px', color: state.ready ? 'var(--success, #1a7f37)' : 'var(--fg-3)' }));
         }
         label.appendChild(words);
@@ -223,11 +228,11 @@
   function buildAutomaticState() {
     var box = el('div', { class: 'ac-auto-state', role: 'status' },
       { fontSize: '13.5px', marginBottom: '8px' });
-    box.appendChild(el('strong', { text: 'Automatic' }));
-    box.appendChild(document.createTextNode(status.active === 'laya'
+    box.appendChild(el('strong', { label: 'Automatic' }));
+    box.appendChild(el('span', { label: status.active === 'laya'
       ? ' — checking on this Mac. It turned on by itself once it was set up and checked.'
-      : ' — not checking yet. On this Mac turns on by itself once it is set up and checked.'));
-    box.appendChild(el('div', { text: 'Choose an option below to decide yourself.' },
+      : ' — not checking yet. On this Mac turns on by itself once it is set up and checked.' }));
+    box.appendChild(el('div', { label: 'Choose an option below to decide yourself.' },
       { fontSize: '12px', color: 'var(--fg-3)' }));
     return box;
   }
@@ -260,7 +265,7 @@
     var box = el('div', { class: 'ac-guidance', role: 'note' }, { background: 'var(--violet-soft)',
       border: '1px solid var(--violet-line)', borderRadius: 'var(--r-md)', padding: '10px 12px',
       margin: '6px 0 4px', fontSize: '12.5px' });
-    box.appendChild(el('div', { text: 'To use ' + NAMES[draft.mode] + ': ' + ready.text }));
+    box.appendChild(el('div', { label: ['To use {0}: {1}', [NAMES[draft.mode]], Array.isArray(ready.text) ? ready.text : [ready.text]] }));
     var actions = [];
     if (ready.action === 'check') actions.push(['Check this install', layaCheck]);
     if (ready.action === 'repair') actions.push(['Repair', layaSetup]);
@@ -294,13 +299,13 @@
 
   /* ── On this Mac ─────────────────────────────────────────────── */
   function layaHeadline(laya) {
-    if (status.active === 'laya' && status.execution && status.execution.state !== 'ready') return status.execution.detail;
+    if (status.active === 'laya' && status.execution && status.execution.state !== 'ready') return ['{0}', status.execution.detail];
     if (contactLost && laya.state === 'installing') return 'Lost contact with SLM, so progress is unknown. Reload the page.';
     switch (laya.state) {
-      case 'ready': return 'Ready' + (laya.managed ? '.' : ' — using an install you already had.');
-      case 'installing': return (laya.step || 'Setting up') + '… ' + Math.round((laya.progress || 0) * 100) + '%';
+      case 'ready': return laya.managed ? 'Ready.' : 'Ready — using an install you already had.';
+      case 'installing': return ['{0}… {1}%', laya.step ? String(laya.step) : ['Setting up'], Math.round((laya.progress || 0) * 100)];
       case 'unsupported': return 'Needs a Mac with Apple Silicon.';
-      case 'failed': return laya.error || 'It needs attention.';
+      case 'failed': return laya.error ? ['{0}', laya.error] : 'It needs attention.';
       default: return 'Not set up yet.';
     }
   }
@@ -322,7 +327,7 @@
     }
     if (status.adopt && !status.adopt.running && status.adopt.state === 'failed' && status.adopt.error &&
         laya.state !== 'ready') {
-      box.appendChild(note('Last check of an install: ' + status.adopt.error, 'bad', 'ac-adopt-error'));
+      box.appendChild(note(['Last check of an install: {0}', status.adopt.error], 'bad', 'ac-adopt-error'));
     }
     var buttons = row();
     if (laya.state === 'installing') {
@@ -375,7 +380,8 @@
         });
         buttons.appendChild(cancelCalibration);
       }
-      box.appendChild(note('Calibration ' + calibration.state + ': ' + (calibration.done || 0) + '/' + (calibration.total || 0) + '. ' + (calibration.detail || 'Questions and labels stay on this machine; uses your installed GPU model.'), 'dim'));
+      box.appendChild(note(['Calibration {0}: {1}/{2}. {3}', calibration.state, calibration.done || 0, calibration.total || 0,
+        calibration.detail ? String(calibration.detail) : ['Questions and labels stay on this machine; uses your installed GPU model.']], 'dim'));
     }
   }
   function onClick(b, fn) { b.addEventListener('click', fn); return b; }
@@ -384,8 +390,8 @@
     if (!result) return el('div', { class: cls });
     var when = '';
     try { when = new Date(result.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { when = ''; }
-    var secs = result.seconds == null ? '' : ' — answered in ' + result.seconds + ' s';
-    return note(result.ok ? 'Tested ✓ at ' + when + secs : 'Test failed at ' + when + ': ' + result.message,
+    var secs = result.seconds == null ? '' : [' — answered in {0} s', result.seconds];
+    return note(result.ok ? ['Tested ✓ at {0}{1}', when, secs] : ['Test failed at {0}: {1}', when, result.message],
       result.ok ? 'ok' : 'bad', cls);
   }
 
@@ -393,7 +399,7 @@
     var d = el('details', { class: 'ac-existing' }, { marginTop: '10px' });
     d.open = ui.existingOpen;
     d.addEventListener('toggle', function () { ui.existingOpen = d.open; });
-    d.appendChild(el('summary', { text: 'Use an install you already have' },
+    d.appendChild(el('summary', { label: 'Use an install you already have' },
       { fontSize: '12.5px', color: 'var(--fg-2)', cursor: 'pointer' }));
     if (!ui.python && laya.python && !laya.managed) {
       ui.python = laya.python; ui.model = laya.model_path || ''; ui.cache = laya.hf_home || '';
@@ -421,16 +427,16 @@
     var d = el('details', { class: 'ac-details' }, { marginTop: '8px' });
     d.open = ui.detailsOpen;
     d.addEventListener('toggle', function () { ui.detailsOpen = d.open; });
-    d.appendChild(el('summary', { text: 'Details' }, { fontSize: '12px', color: 'var(--fg-3)', cursor: 'pointer' }));
+    d.appendChild(el('summary', { label: 'Details' }, { fontSize: '12px', color: 'var(--fg-3)', cursor: 'pointer' }));
     var lines = [
-      'Status: ' + laya.state + (laya.step ? ' — ' + laya.step : ''),
-      'Installed by SLM: ' + (laya.managed ? 'yes' : 'no'),
-      'Python program: ' + (homeShort(laya.python) || '—'),
-      'Model folder: ' + (homeShort(laya.model_path) || '—'),
-      'Model cache folder: ' + (homeShort(laya.hf_home) || '—'),
+      ['Status: {0}{1}', laya.state, laya.step ? [' — {0}', laya.step] : ''],
+      ['Installed by SLM: {0}', [laya.managed ? 'yes' : 'no']],
+      ['Python program: {0}', homeShort(laya.python) || '—'],
+      ['Model folder: {0}', homeShort(laya.model_path) || '—'],
+      ['Model cache folder: {0}', homeShort(laya.hf_home) || '—'],
     ];
     lines.forEach(function (t) {
-      d.appendChild(el('div', { text: t, class: 'mono' }, { fontSize: '11.5px', color: 'var(--fg-2)', wordBreak: 'break-all' }));
+      d.appendChild(el('div', { label: t, class: 'mono' }, { fontSize: '11.5px', color: 'var(--fg-2)', wordBreak: 'break-all' }));
     });
     return d;
   }
@@ -463,7 +469,7 @@
     var question = external
       ? 'Stop using this install? Its files stay where they are.'
       : 'Remove the on-device check from this Mac? You can set it up again later.';
-    if (!window.confirm(question)) return;
+    if (!window.confirm(slmFormatLabel(question))) return;
     send('/laya/remove', 'POST').then(function (r) {
       if (!r.ok) toast(why(r));
       ui.python = ''; ui.model = ''; ui.cache = '';
@@ -482,7 +488,8 @@
   function buildJev() {
     var jev = status.jev || {};
     var box = card('Online with Jev', 'ac-jev');
-    var provider = el('select', { 'data-ac': 'jev-provider', 'aria-label': 'Provider' });
+    var provider = el('select', { 'data-ac': 'jev-provider' });
+    slmSetLabel(provider, 'Provider', 'aria-label');
     Object.assign(provider.style, { height: '34px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)',
       background: 'var(--card-2)', color: 'var(--fg)', padding: '0 10px', fontSize: '13px' });
     [['typesafe', 'TypeSafe'], ['openrouter', 'OpenRouter']].forEach(function (p) {
@@ -493,7 +500,7 @@
     provider.disabled = !canManage;
     provider.addEventListener('change', function () { draft.provider = provider.value; savedNote = ''; render(); });
     var saved = jevKeySaved();
-    var key = input('jev-key', saved ? 'Key saved (' + jev.key_hint + ') — paste a new one to replace it' : 'Paste your key', 'password');
+    var key = input('jev-key', saved ? ['Key saved ({0}) — paste a new one to replace it', jev.key_hint] : 'Paste your key', 'password');
     key.value = draft.key;
     key.setAttribute('autocomplete', 'off');
     key.addEventListener('input', function () {
@@ -502,7 +509,7 @@
       if (had !== !!draft.key.trim()) render(); else markDirty();
     });
     box.appendChild(row(provider, key));
-    if (jev.key_problem) box.appendChild(note(jev.key_problem, 'bad'));
+    if (jev.key_problem) box.appendChild(note(['{0}', jev.key_problem], 'bad'));
     if (draft.key.trim()) box.appendChild(note('Not saved yet — choose Save below.', 'dim', 'ac-key-unsaved'));
 
     var test = btn('Test connection', false, 'jev-test');
@@ -515,19 +522,19 @@
       box.appendChild(note(draft.key.trim() ? 'Test uses the saved key — Save first, then Test.'
         : 'Test needs a saved key — paste one and Save.', 'dim'));
     } else {
-      box.appendChild(note('A test sends one small request to ' + providerLabel(draft.provider) + ' and uses a little of your credit.', 'dim'));
+      box.appendChild(note(['A test sends one small request to {0} and uses a little of your credit.', providerLabel(draft.provider)], 'dim'));
     }
     box.appendChild(testResult(jev.provider === draft.provider ? status.tests && status.tests.jev : null, 'ac-jev-test'));
 
-    box.appendChild(checkbox('jev-consent', CONSENT_TEXT.replace('{provider}', providerLabel(draft.provider)),
+    box.appendChild(checkbox('jev-consent', [CONSENT_TEXT.replace('{provider}', '{0}'), providerLabel(draft.provider)],
       draft.consent, function (on) {
         draft.consent = on;
         if (!on) draft.rerank = false;
         savedNote = ''; render();
       }));
     var k = (jev.rerank && jev.rerank.k) || 20;
-    var reorder = checkbox('jev-rerank', 'Also use Jev to reorder results. ' +
-      RERANK_CONSENT_TEXT.replace('{k}', String(k)).replace('{provider}', providerLabel(draft.provider)),
+    var reorder = checkbox('jev-rerank', ['Also use Jev to reorder results. ' +
+      RERANK_CONSENT_TEXT.replace('{k}', '{0}').replace('{provider}', '{1}'), k, providerLabel(draft.provider)],
       draft.rerank, function (on) {
         if (on && !draft.consent) { draft.rerank = false; render(); toast('Tick the notice above first.'); return; }
         // A Jev option must never look on while a different judge is chosen —
@@ -536,8 +543,8 @@
         // the judge. Declining leaves the previous judge selected and the box
         // unticked; there is no middle state.
         if (on && draft.mode !== 'jev') {
-          if (!window.confirm('Switch to Jev? ' + NAMES[draft.mode] +
-              ' would stop checking answers; Jev would take over, with reordering on.')) {
+          if (!window.confirm(slmFormatLabel(['Switch to Jev? {0} would stop checking answers; Jev would take over, with reordering on.',
+              [NAMES[draft.mode]]]))) {
             draft.rerank = false; render(); return;
           }
           draft.mode = 'jev';
@@ -548,7 +555,7 @@
     box.appendChild(note('Ticking a box above accepts its notice. Reordering works only while Jev is chosen.', 'dim'));
     if (!draft.consent) box.appendChild(note('Reordering needs the notice above ticked first.', 'dim'));
     else if (draft.rerank && draft.mode !== 'jev') {
-      box.appendChild(note('Reordering with Jev is off while ' + NAMES[draft.mode] + ' is chosen. Your choice is kept for when you choose Jev again.', 'dim', 'ac-rerank-paused'));
+      box.appendChild(note(['Reordering with Jev is off while {0} is chosen. Your choice is kept for when you choose Jev again.', [NAMES[draft.mode]]], 'dim', 'ac-rerank-paused'));
     }
     box.appendChild(buildLadder(jev));
     return box;
@@ -559,15 +566,15 @@
   function buildLadder(jev) {
     var ladder = jev.ladder || {};
     var wrap = el('div', { class: 'ac-ladder' }, { marginTop: '14px', borderTop: '1px solid var(--border)', paddingTop: '10px' });
-    wrap.appendChild(el('div', { text: 'Background judges' }, { fontWeight: '600', fontSize: '13px' }));
+    wrap.appendChild(el('div', { label: 'Background judges' }, { fontWeight: '600', fontSize: '13px' }));
     var ready = status.mode === 'jev' && !!jev.consent;
     if (!ready) {
       wrap.appendChild(note('Turn on the online answer check with Jev and save first: the background judges use the same connection.', 'dim', 'ac-ladder-needs'));
       return wrap;
     }
-    wrap.appendChild(note(ladder.notice || '', null, 'ac-ladder-notice'));
+    wrap.appendChild(note(['{0}', ladder.notice || ''], null, 'ac-ladder-notice'));
     if (ladder.consent) {
-      wrap.appendChild(note('Allowed' + (ladder.since ? ' since ' + String(ladder.since).slice(0, 10) : '') + '.', 'ok', 'ac-ladder-state'));
+      wrap.appendChild(note(ladder.since ? ['Allowed since {0}.', String(ladder.since).slice(0, 10)] : 'Allowed.', 'ok', 'ac-ladder-state'));
       if (ladder.flag !== 'on') {
         wrap.appendChild(note('They only watch for now: they will not ask Jev until they are switched on (slm flags).', 'dim', 'ac-ladder-watch'));
       }
@@ -592,7 +599,7 @@
     box.disabled = !canManage;
     box.addEventListener('change', function () { onChange(box.checked); });
     label.appendChild(box);
-    label.appendChild(el('span', { text: text }));
+    label.appendChild(el('span', { label: text }));
     return label;
   }
   function jevTest() {
@@ -602,14 +609,14 @@
       return;
     }
     var b = mountEl.querySelector('[data-ac="jev-test"]');
-    if (b) { b.disabled = true; b.textContent = 'Testing…'; }
+    if (b) { b.disabled = true; slmSetLabel(b, 'Testing…'); }
     send('/jev/test', 'POST', { provider: draft.provider }).then(function (r) {
       if (!r.ok) toast(why(r));
       refresh();
     });
   }
   function jevRemoveKey() {
-    if (!window.confirm('Remove the saved key for ' + providerLabel(draft.provider) + '? Jev turns off until you add one again.')) return;
+    if (!window.confirm(slmFormatLabel(['Remove the saved key for {0}? Jev turns off until you add one again.', providerLabel(draft.provider)]))) return;
     send('/jev/key', 'DELETE', { provider: draft.provider }).then(function (r) {
       if (!r.ok) toast(why(r));
       refresh(true);
@@ -624,29 +631,29 @@
     save.addEventListener('click', saveAll);
     bar.appendChild(save);
     var state = el('span', { class: 'ac-save-state', role: 'status', 'aria-live': 'polite' }, { fontSize: '12.5px' });
-    if (formError) { state.textContent = formError; state.style.color = 'var(--danger)'; }
-    else if (isDirty()) { state.textContent = '● Unsaved changes'; state.style.color = 'var(--warning, #b26b00)'; }
-    else if (savedNote) { state.textContent = savedNote; state.style.color = 'var(--success, #1a7f37)'; }
+    if (formError) { slmSetLabel(state, formError); state.style.color = 'var(--danger)'; }
+    else if (isDirty()) { slmSetLabel(state, '● Unsaved changes'); state.style.color = 'var(--warning, #b26b00)'; }
+    else if (savedNote) { slmSetLabel(state, savedNote); state.style.color = 'var(--success, #1a7f37)'; }
     bar.appendChild(state);
     return bar;
   }
   function markDirty() {
     var state = mountEl && mountEl.querySelector('.ac-save-state');
-    if (state && isDirty() && !formError) { state.textContent = '● Unsaved changes'; state.style.color = 'var(--warning, #b26b00)'; }
+    if (state && isDirty() && !formError) { slmSetLabel(state, '● Unsaved changes'); state.style.color = 'var(--warning, #b26b00)'; }
   }
   function saveAll() {
     var saved = savedForm(status);
     var leavingJev = saved.mode === 'jev' && draft.mode !== 'jev';
-    if (leavingJev && saved.rerank && !window.confirm('Reordering with Jev turns off while ' +
-        NAMES[draft.mode] + ' is selected. It comes back when you choose Jev again. Save?')) return;
+    if (leavingJev && saved.rerank && !window.confirm(slmFormatLabel(['Reordering with Jev turns off while {0} is selected. It comes back when you choose Jev again. Save?',
+        [NAMES[draft.mode]]]))) return;
     var running = effectiveMode(status);
     if (running !== draft.mode && running !== 'off' && draft.mode !== 'off' && draft.mode !== 'auto' &&
-        !leavingJev && !window.confirm('Only one option runs at a time: this turns ' + NAMES[running] + ' off. Save?')) return;
+        !leavingJev && !window.confirm(slmFormatLabel(['Only one option runs at a time: this turns {0} off. Save?', [NAMES[running]]]))) return;
     var body = { provider: draft.provider, key: draft.key.trim(), consent: draft.consent, rerank: draft.rerank };
     // The never-chosen start state stays as it is unless the person picked something.
     if (draft.mode !== 'auto') body.mode = draft.mode;
     var b = mountEl.querySelector('[data-ac="ac-save"]');
-    if (b) { b.disabled = true; b.textContent = 'Saving…'; }
+    if (b) { b.disabled = true; slmSetLabel(b, 'Saving…'); }
     send('/save', 'POST', body).then(function (r) {
       if (!r.ok) {
         formError = why(r); savedNote = '';
@@ -654,7 +661,7 @@
         return;
       }
       formError = '';
-      savedNote = '✓ ' + (r.data.message || 'Saved.');
+      savedNote = ['✓ {0}', r.data.message ? String(r.data.message) : ['Saved.']];
       draft.key = '';
       status = r.data;
       draft = savedForm(status);
@@ -698,7 +705,7 @@
     });
     if (pendingAdopt && !(s.adopt && s.adopt.running)) {
       pendingAdopt = false;
-      toast(s.laya.state === 'ready' ? 'That install works — it is ready to use.' : (s.adopt.error || 'That install could not be used.'));
+      toast(s.laya.state === 'ready' ? 'That install works — it is ready to use.' : (s.adopt.error ? ['{0}', s.adopt.error] : 'That install could not be used.'));
       if (s.laya.state === 'ready') ui.existingOpen = false;
     }
     render();
@@ -718,7 +725,7 @@
   window.addEventListener('beforeunload', function (e) {
     if (!isDirty()) return undefined;
     e.preventDefault();
-    e.returnValue = 'You have unsaved answer-check changes.';
+    e.returnValue = slmFormatLabel('You have unsaved answer-check changes.');
     return e.returnValue;
   });
 

@@ -23,21 +23,21 @@
   function buildHeader(ui) {
     var h = ui.h;
     var titleRow = h('div', { className: 'apps-title-row' }, [
-      h('h2', { className: 'apps-title', id: 'apps-page-title', text: 'Connected apps' }),
-      h('span', { className: 'badge violet', text: 'Free daily allowance' })
+      h('h2', { className: 'apps-title', id: 'apps-page-title', text: 'Connected apps', "data-i18n": "Connected apps" }),
+      h('span', { className: 'badge violet', text: 'Free daily allowance', "data-i18n": "Free daily allowance" })
     ]);
-    var trust = h('ul', { className: 'apps-trust', 'aria-label': 'How your memory is protected' });
+    var trust = h('ul', { className: 'apps-trust', 'aria-label': 'How your memory is protected', "data-i18n-aria-label": "How your memory is protected" });
     TRUST.forEach(function (item) {
       trust.appendChild(h('li', { className: 'apps-trust-item' }, [
         h('span', { className: 'apps-trust-icon', 'aria-hidden': 'true' }, [ui.icon(item.icon, 20)]),
-        h('div', { className: 'apps-trust-text' }, [h('strong', { text: item.title }), h('span', { text: item.text })])
+        h('div', { className: 'apps-trust-text' }, [h('strong', { text: item.title, 'data-i18n': item.title }), h('span', { text: item.text, 'data-i18n': item.text })])
       ]));
     });
     return h('header', { className: 'apps-hero' }, [
       titleRow,
-      h('p', { className: 'apps-lead', text: 'See the AI apps connected on this computer and choose their memory tools. You can also connect internet apps — like ChatGPT, Claude on the web, Composio or Muse — below.' }),
+      h('p', { className: 'apps-lead', text: 'See the AI apps connected on this computer and choose their memory tools. You can also connect internet apps — like ChatGPT, Claude on the web, Composio or Muse — below.', "data-i18n": "See the AI apps connected on this computer and choose their memory tools. You can also connect internet apps — like ChatGPT, Claude on the web, Composio or Muse — below." }),
       trust,
-      h('p', { className: 'apps-note', text: 'Results an app reads are shared with that app. This computer must be on and online for apps to reach your memory.' })
+      h('p', { className: 'apps-note', text: 'Results an app reads are shared with that app. This computer must be on and online for apps to reach your memory.', "data-i18n": "Results an app reads are shared with that app. This computer must be on and online for apps to reach your memory." })
     ]);
   }
 

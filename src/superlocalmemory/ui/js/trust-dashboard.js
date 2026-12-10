@@ -112,7 +112,7 @@
         var info = document.getElementById('trust-page-info');
         if (info) {
             if (total === 0) {
-                info.textContent = 'No rows';
+                info.textContent = 'No rows'; info.setAttribute("data-i18n", "No rows");
             } else {
                 info.textContent = (start + 1) + '\u2013' + end
                     + ' of ' + total.toLocaleString();
@@ -137,7 +137,7 @@
             var resp = await fetch('/api/dashboard/trust?limit=' + STATE.pageSize + '&offset=' + (STATE.page * STATE.pageSize) + '&sort=' + encodeURIComponent(STATE.sort));
             if (!resp.ok) {
                 // CRIT-1: pass lexically-scoped loadTrustDashboard (inside IIFE)
-                showPaneError(TRUST_PANE_ID, paneErrorMessage(resp.status), loadTrustDashboard, true);
+                showPaneError(TRUST_PANE_ID, paneErrorMessage(resp.status, true), loadTrustDashboard, true);
                 return;
             }
             var data = await resp.json();
@@ -162,7 +162,7 @@
 
             _renderPage();
         } catch (e) {
-            showPaneError(TRUST_PANE_ID, paneErrorMessage(0), loadTrustDashboard, true);
+            showPaneError(TRUST_PANE_ID, paneErrorMessage(0, true), loadTrustDashboard, true);
             if (window.console && window.console.debug) {
                 window.console.debug('Trust dashboard error:', e);
             }

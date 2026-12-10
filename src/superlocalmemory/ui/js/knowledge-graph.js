@@ -707,11 +707,11 @@ function detectCommunitiesInBrowser(resolution) {
         // Warn about edge cases
         var nodeCount = sigmaGraph.order;
         if (commCount === 1) {
-            showToast('All nodes in one community. Try increasing resolution.', 'info');
+            showToast('All nodes in one community. Try increasing resolution.', 'info', true);
         } else if (commCount >= nodeCount * 0.9) {
-            showToast('Nearly every node is its own community. Lower resolution.', 'warning');
+            showToast('Nearly every node is its own community. Lower resolution.', 'warning', true);
         } else if (commCount > 100) {
-            showToast('Very fine resolution: ' + commCount + ' communities.', 'info');
+            showToast('Very fine resolution: ' + commCount + ' communities.', 'info', ['Very fine resolution: {0} communities.', commCount]);
         }
     } catch (e) {
         console.warn('[knowledge-graph] Frontend Louvain failed, falling back to backend:', e.message);

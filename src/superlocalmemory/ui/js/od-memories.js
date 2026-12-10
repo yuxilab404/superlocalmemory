@@ -180,7 +180,7 @@
       '<div id="' + id + '">' +
         '<div class="page-head">' +
           '<h2 data-i18n="Everything you\'ve remembered">Everything you\'ve remembered</h2>' +
-          '<p id="' + id + '-sub" style="color:var(--fg-2);margin-top:5px">Loading…</p>' +
+          '<p id="' + id + '-sub" style="color:var(--fg-2);margin-top:5px"><span data-i18n="Loading…">Loading…</span></p>' +
         '</div>' +
         '<div class="tabs" id="' + id + '-tabs">' +
           '<button class="tab active" data-od-act="tab" data-tab="recall" data-i18n="Recall Lab">Recall Lab</button>' +
@@ -234,9 +234,9 @@
       '<div class="tabpane active" id="' + id + '-pane-recall" style="padding-top:12px">' +
           '<div style="margin-bottom:14px">' +
             '<p style="font-size:13px;color:var(--fg-2);margin-bottom:10px">' +
-              'Ask your memory a question and watch it answer. This shows you the ' +
-              'same result an AI assistant gets — plus <em>why</em> each memory was ' +
-              'chosen, how strongly it matched, and how long the lookup took.' +
+              '<span data-i18n="Ask your memory a question and watch it answer. This shows you the same result an AI assistant gets — plus">Ask your memory a question and watch it answer. This shows you the ' +
+              'same result an AI assistant gets — plus</span> <em data-i18n="why">why</em> ' +
+              '<span data-i18n="each memory was chosen, how strongly it matched, and how long the lookup took.">each memory was chosen, how strongly it matched, and how long the lookup took.</span>' +
             '</p>' +
             '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
               '<input id="recall-lab-query" placeholder="Enter recall query…" data-i18n-placeholder="Enter recall query…" autocomplete="off" ' +
@@ -293,11 +293,11 @@
       '<div class="card">' +
         '<div class="card-head">' +
           '<h3 data-i18n="Memory creation timeline">Memory creation timeline</h3>' +
-          '<span class="sub" id="' + id + '-tl-sub">facts stored per day</span>' +
+          '<span class="sub" id="' + id + '-tl-sub"><span data-i18n="facts stored per day">facts stored per day</span></span>' +
           '<div style="flex:1"></div>' +
           '<div class="seg">' +
-            '<button data-od-act="tl-range" data-range="7d">7d</button>' +
-            '<button class="active" data-od-act="tl-range" data-range="30d">30d</button>' +
+            '<button data-od-act="tl-range" data-range="7d" data-i18n="7d">7d</button>' +
+            '<button class="active" data-od-act="tl-range" data-range="30d" data-i18n="30d">30d</button>' +
           '</div>' +
         '</div>' +
         '<div class="card-pad">' +
@@ -482,11 +482,9 @@
         if (m.project_name) s.add(m.project_name);
         return s;
       }, new Set()).size;
-      var _pStr = _projs > 0
-        ? ' across ' + _projs + ' project' + (_projs === 1 ? '' : 's')
-        : '';
-      subEl.textContent = total.toLocaleString() + ' memories' + _pStr +
-        '. Every memory shows its provenance — why it was remembered and how strongly it scored.';
+      var projects = _projs > 0 ? [_projs === 1 ? ' across {0} project' : ' across {0} projects', _projs] : '';
+      slmSetLabel(subEl, ['{0} memories{1}. Every memory shows its provenance — why it was remembered and how strongly it scored.',
+        total.toLocaleString(), projects]);
     }
     if (!wrap) return;
 
@@ -520,7 +518,7 @@
         '</td>' +
         '<td><span class="badge ' + _esc(_catCls(kind)) + '">' + _esc(catLabel) + '</span>' +
           // A stored stub (receipt, session boilerplate): listed, never an answer.
-          (m.stub ? ' <span class="badge neutral" title="Kept, but never used as an answer">stub</span>' : '') +
+          (m.stub ? ' <span class="badge neutral" title="Kept, but never used as an answer" data-i18n-title="Kept, but never used as an answer" data-i18n="stub">stub</span>' : '') +
         '</td>' +
         '<td class="mono muted-info" style="font-size:12px">' + _esc(m.project_name || '—') + '</td>' +
         '<td><b class="num">' + imp + '</b>/10</td>' +
@@ -555,7 +553,8 @@
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;' +
         'font-size:12.5px;color:var(--fg-2)">' +
-        '<span>Showing ' + from + '–' + show + ' of ' + tot.toLocaleString() + '</span>' +
+        '<span data-i18n="Showing {0}–{1} of {2}" data-i18n-args="' + _esc(JSON.stringify([from, show, tot.toLocaleString()])) +
+        '">Showing ' + from + '–' + show + ' of ' + tot.toLocaleString() + '</span>' +
         '<div class="seg">' +
           '<button ' + (pg <= 0 ? 'disabled style="opacity:.4"' :
             'data-od-act="pg" data-page="' + (pg - 1) + '"') + ' data-i18n="← Prev">← Prev</button>' +
@@ -686,7 +685,7 @@
         drawer.textContent = '';
         var p = document.createElement('p');
         p.className = 'muted';
-        p.textContent = 'That memory could not be opened. It may have been deleted, or it belongs to a workspace you cannot read.';
+        p.textContent = 'That memory could not be opened. It may have been deleted, or it belongs to a workspace you cannot read.'; p.setAttribute("data-i18n", "That memory could not be opened. It may have been deleted, or it belongs to a workspace you cannot read.");
         drawer.appendChild(p);
         drawer.classList.add('open');
         var scrim = document.getElementById('od-mem-drawer-scrim');

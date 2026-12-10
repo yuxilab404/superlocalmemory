@@ -38,11 +38,11 @@
     var fix = '';
     if (c.status !== 'ok' && c.fix_cmd) {
       if (c.auto_fixable) {
-        fix = '<div class="muted" style="margin-top:2px;font-size:12px">'
+        fix = '<div class="muted" style="margin-top:2px;font-size:12px" data-i18n="SLM repairs this automatically.">'
             + 'SLM repairs this automatically.</div>';
       } else {
-        fix = '<div style="margin-top:4px"><a href="#settings-pane">Review settings</a>'
-            + ' · Use Repair in Daemon controls to check this installation.</div>';
+        fix = '<div style="margin-top:4px"><a href="#settings-pane" data-i18n="Review settings">Review settings</a>'
+            + ' <span data-i18n="· Use Repair in Daemon controls to check this installation.">· Use Repair in Daemon controls to check this installation.</span></div>';
       }
     }
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border,#8881)">'
@@ -51,7 +51,8 @@
       + v.g + '</span>'
       + '<div style="flex:1">'
       + '<span style="font-weight:600">' + esc(c.label) + '</span>'
-      + ' <span class="muted" style="font-size:12px">' + esc(c.detail || v.tip) + '</span>'
+      + ' <span class="muted" style="font-size:12px"' + (c.detail ? '' : ' data-i18n="' + v.tip + '"') + '>'
+      + esc(c.detail || v.tip) + '</span>'
       + fix
       + '</div></div></div>';
   }
@@ -62,27 +63,30 @@
     var healthy = !!s.healthy;
     var hasAutoFix = (s.auto_fixable_missing || 0) > 0;
 
+    var badge = healthy ? 'All good' : 'Needs attention';
     var head = '<div style="display:flex;justify-content:space-between;'
       + 'align-items:center;margin-bottom:6px">'
-      + '<h3 style="margin:0">System Health — Components</h3>'
+      + '<h3 style="margin:0" data-i18n="System Health — Components">System Health — Components</h3>'
       + '<span style="padding:2px 10px;border-radius:12px;font-size:12px;'
-      + 'background:' + (healthy ? 'var(--ok)' : 'var(--warn)') + ';color:#000">'
-      + (healthy ? 'All good' : 'Needs attention') + '</span></div>';
+      + 'background:' + (healthy ? 'var(--ok)' : 'var(--warn)') + ';color:#000" data-i18n="' + badge + '">'
+      + badge + '</span></div>';
 
+    var counts = [s.ok || 0, s.missing || 0, s.degraded || 0];
     var summary = '<div class="muted" style="font-size:12px;margin-bottom:8px">'
-      + (s.ok || 0) + ' ready · ' + (s.missing || 0) + ' missing · '
-      + (s.degraded || 0) + ' degraded'
-      + (s.retrying ? ' · ' + s.retrying + ' repairing' : '') + '</div>';
+      + '<span data-i18n="{0} ready · {1} missing · {2} degraded" data-i18n-args="' + esc(JSON.stringify(counts)) + '">'
+      + esc(counts[0]) + ' ready · ' + esc(counts[1]) + ' missing · ' + esc(counts[2]) + ' degraded</span>'
+      + (s.retrying ? ' <span data-i18n="· {0} repairing" data-i18n-args="' + esc(JSON.stringify([s.retrying])) +
+          '">· ' + esc(s.retrying) + ' repairing</span>' : '') + '</div>';
 
     var actions = '<div style="margin-top:10px;display:flex;gap:8px">'
-      + '<button id="od-comp-recheck" style="padding:4px 12px;cursor:pointer">Recheck</button>'
+      + '<button id="od-comp-recheck" style="padding:4px 12px;cursor:pointer"><span data-i18n="Recheck">Recheck</span></button>'
       + (hasAutoFix
           ? '<button id="od-comp-retry" style="padding:4px 12px;cursor:pointer;'
             + 'background:var(--accent,#4a9);color:#000;border:none;border-radius:4px">'
-            + 'Retry now</button>'
+            + '<span data-i18n="Retry now">Retry now</span></button>'
           : '')
       + '</div>'
-      + '<div class="muted" style="font-size:11px;margin-top:6px">'
+      + '<div class="muted" style="font-size:11px;margin-top:6px" data-i18n="SLM auto-repairs fixable items on start. Use Retry now, Repair or Review settings for anything that needs attention.">'
       + 'SLM auto-repairs fixable items on start. Use Retry now, Repair or Review settings '
       + 'for anything that needs attention.</div>';
 
@@ -94,7 +98,7 @@
       b.addEventListener('click', function () {
         var cmd = b.getAttribute('data-cmd') || '';
         if (navigator.clipboard) navigator.clipboard.writeText(cmd);
-        var old = b.textContent; b.textContent = 'Copied';
+        var old = b.textContent; b.textContent = 'Copied'; b.setAttribute("data-i18n", "Copied");
         setTimeout(function () { b.textContent = old; }, 1200);
       });
     });
@@ -106,19 +110,19 @@
 
   function load(el) {
     if (!el) return;
-    el.innerHTML = '<p class="muted" style="padding:8px 0">Checking components…</p>';
+    el.innerHTML = '<p class="muted" style="padding:8px 0" data-i18n="Checking components…">Checking components…</p>';
     fetch('/api/v3/components')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data) {
-          el.innerHTML = '<p class="muted" style="padding:8px 0">'
+          el.innerHTML = '<p class="muted" style="padding:8px 0" data-i18n="Component health unavailable (is the daemon running?).">'
             + 'Component health unavailable (is the daemon running?).</p>';
           return;
         }
         render(el, data);
       })
       .catch(function () {
-        el.innerHTML = '<p class="muted" style="padding:8px 0">'
+        el.innerHTML = '<p class="muted" style="padding:8px 0" data-i18n="Could not load component health.">'
           + 'Could not load component health.</p>';
       });
   }
@@ -126,7 +130,7 @@
   // Trigger a background heal, then poll a few times so the panel reflects
   // the retrying → ok transition without the user refreshing.
   function doRetry(el, btn) {
-    btn.disabled = true; btn.textContent = 'Repairing…';
+    btn.disabled = true; btn.textContent = 'Repairing…'; btn.setAttribute("data-i18n", "Repairing…");
     fetch('/api/v3/components/heal', { method: 'POST', credentials: 'same-origin' })
       .then(function () {
         var tries = 0;

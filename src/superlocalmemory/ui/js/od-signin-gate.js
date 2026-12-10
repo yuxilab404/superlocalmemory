@@ -12,6 +12,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -55,23 +56,26 @@
     var card = el('form', 'card');
     var img = el('img'); img.src = '/static/assets/mascot/hero-320.webp'; img.alt = '';
     card.appendChild(img);
-    var h = el('h2', null, 'Sign in to SuperLocalMemory'); h.id = 'slm-signin-title';
+    var h = el('h2', null, ['Sign in to SuperLocalMemory']); h.id = 'slm-signin-title';
     card.appendChild(h);
-    card.appendChild(el('p', null, 'This memory is shared by a team, so each person signs in with the ' +
-      'account an admin made for them. Ask your admin if you do not have one.'));
-    var u = el('input'); u.id = 'slm-signin-user'; u.placeholder = 'Username'; u.autocomplete = 'username';
-    var p = el('input'); p.id = 'slm-signin-pass'; p.type = 'password'; p.placeholder = 'Password';
+    card.appendChild(el('p', null, ['This memory is shared by a team, so each person signs in with the ' +
+      'account an admin made for them. Ask your admin if you do not have one.']));
+    var u = el('input'); u.id = 'slm-signin-user'; u.placeholder = 'Username'; u.setAttribute("data-i18n-placeholder", "Username"); u.autocomplete = 'username';
+    var p = el('input'); p.id = 'slm-signin-pass'; p.type = 'password'; p.placeholder = 'Password'; p.setAttribute("data-i18n-placeholder", "Password");
     p.autocomplete = 'current-password';
-    var go = el('button', 'primary', 'Sign in'); go.type = 'submit'; go.id = 'slm-signin-go';
+    var go = el('button', 'primary', ['Sign in']); go.type = 'submit'; go.id = 'slm-signin-go';
     var err = el('p', 'err'); err.setAttribute('role', 'alert'); err.id = 'slm-signin-err';
+    u.setAttribute('data-i18n-placeholder', 'Username');
+    p.setAttribute('data-i18n-placeholder', 'Password');
     card.appendChild(u); card.appendChild(p); card.appendChild(go); card.appendChild(err);
-    var manage = el('button', 'link', 'I own this computer: manage users');
+    var manage = el('button', 'link', ['I own this computer: manage users']);
     manage.type = 'button'; manage.id = 'slm-signin-manage';
     manage.addEventListener('click', function () {
       wrap.remove();
       window.location.hash = '#operations-pane';
     });
     card.appendChild(manage);
+    if (window.slmAddLanguagePicker) window.slmAddLanguagePicker(card);
     card.addEventListener('submit', function (e) {
       e.preventDefault();
       err.textContent = '';
@@ -81,8 +85,8 @@
         if (r.ok) { window.location.reload(); return; }
         err.textContent = (r.body && r.body.detail && (r.body.detail.message || r.body.detail)) ||
           'That username and password did not match.';
-        if (typeof err.textContent !== 'string') err.textContent = 'Sign in failed.';
-      }, function () { go.disabled = false; err.textContent = 'SuperLocalMemory did not answer. Try again.'; });
+        if (typeof err.textContent !== 'string') { err.textContent = 'Sign in failed.'; err.setAttribute("data-i18n", "Sign in failed."); }
+      }, function () { go.disabled = false; err.textContent = 'SuperLocalMemory did not answer. Try again.'; err.setAttribute("data-i18n", "SuperLocalMemory did not answer. Try again."); });
     });
     wrap.appendChild(card);
     document.body.appendChild(wrap);
@@ -101,7 +105,7 @@
     var b = el('span'); b.id = 'slm-whoami';
     b.appendChild(el('span', null, 'Signed in as ' + (who.display_name || who.username) + ' · ' +
       (who.role || 'no role') + ' · ' + (who.profile || '')));
-    var out = el('button', 'btn sm', 'Sign out'); out.type = 'button';
+    var out = el('button', 'btn sm', ['Sign out']); out.type = 'button';
     out.addEventListener('click', function () {
       post('/api/rbac/logout', {}).then(function () { window.location.reload(); });
     });
