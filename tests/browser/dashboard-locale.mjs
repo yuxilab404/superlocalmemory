@@ -120,10 +120,13 @@ try {
   assert.equal(response.status(), 200);
   assert.match((await response.allHeaders())['cache-control'], /no-cache/);
   originalVersion = await page.locator('meta[name="slm-version"]').getAttribute('content');
-  const asset = await page.locator('script[src*="/i18n.js"]').getAttribute('src');
-  const assetResponse = await page.request.get(new URL(asset, base).href);
-  assert.equal(new URL(asset, base).searchParams.get('v'),
-    createHash('sha256').update(await assetResponse.body()).digest('hex').slice(0, 8));
+  for (const filename of ['core.js', 'i18n.js']) {
+    const asset = await page.locator('script[src*="/' + filename + '"]').getAttribute('src');
+    const assetUrl = new URL(asset, base);
+    const assetResponse = await page.request.get(assetUrl.href);
+    assert.equal(assetUrl.searchParams.get('v'),
+      createHash('sha256').update(await assetResponse.body()).digest('hex').slice(0, 8));
+  }
 
   const language = page.locator('#slm-language');
   async function text(selector, value) {

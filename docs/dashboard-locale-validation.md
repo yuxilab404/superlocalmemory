@@ -60,4 +60,4 @@ In another terminal, run the browser regression with Chromium and Playwright ava
 node tests/browser/dashboard-locale.mjs
 ```
 
-The cache checks verify the content hashes in the entry point. The browser check also verifies the actual HTTP response's revalidation policy and the bytes of the fetched versioned locale asset.
+The cache checks cover source references and the daemon's content-based URL rewriting. The browser check verifies the entry point's HTTP revalidation policy and the hashes of the fetched core and locale assets.
