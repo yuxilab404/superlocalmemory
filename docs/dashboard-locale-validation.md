@@ -9,7 +9,7 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | Pane | Representative body and exercised screens |
 | --- | --- |
 | Answer Check | Active checker, settings link, guide, Try it and verdict, recording empty/off/denied/error/retry states, counts, reason breakdown, latency chart accessible name, clear-history confirmation and cancellation. |
-| Dashboard | Memory overview, setup and welcome cards, main runtime summary. |
+| Dashboard | Memory overview, setup and welcome cards, main runtime summary, living wiki and its populated detail. |
 | Memory Brain | Overview, reward signal, behaviour, clients and sources. |
 | Knowledge Graph | Layout controls, node-count control and graph guide. |
 | Memories | Recall Lab, summaries, saved views, all memories, created timeline and clusters. |
@@ -28,7 +28,7 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | Settings | Mode and provider selection, search and configuration controls. |
 | Cloud Backup | Unconfigured destinations, backup scope, schedule and local copy guidance. |
 
-Shared coverage includes the shell's local-first and help labels, company mode's first-run and returning-user gates, an accessible form placeholder, rerendering, a normal reload and a simulated version change. A memory containing the exact English button label `Save` and a question containing `Settings` remain literal.
+Shared coverage includes the shell's local-first and help labels, company mode's first-run and returning-user gates, the strict-mode key prompt, an accessible form placeholder, rerendering, a normal reload and a simulated version change. A memory containing the exact English button label `Save` and a question containing `Settings` remain literal.
 
 The matrix records representative fixture states. Provider calls, peer exchange, hardware and model downloads, backup restore, a real import, destructive actions, and every populated or failure combination were outside the browser run. No real account, working set or service is needed for this validation.
 

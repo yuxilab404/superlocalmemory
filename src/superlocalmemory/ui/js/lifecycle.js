@@ -48,8 +48,11 @@ async function loadLifecycle() {
             if (statesRow) statesRow.parentNode.insertBefore(pinnedInfo, statesRow.nextSibling);
         }
         var pinCount = data._pinned || 0;
-        pinnedInfo.innerHTML = '<i class="bi bi-pin-angle"></i> ' + pinCount + ' pinned facts (protected from demotion). ' +
-            '<span class="text-muted" style="font-size:11px;">Active = full weight | Warm = 0.7x | Cold = 0.3x | Archived = deep recall only</span>';
+        pinnedInfo.innerHTML = '<i class="bi bi-pin-angle"></i> <span></span> ' +
+            '<span class="text-muted" style="font-size:11px;"></span>';
+        var infoLabels = pinnedInfo.querySelectorAll('span');
+        slmSetLabel(infoLabels[0], ['{0} pinned facts (protected from demotion).', pinCount]);
+        slmSetLabel(infoLabels[1], 'Active = full weight | Warm = 0.7x | Cold = 0.3x | Archived = deep recall only');
 
         var badge = document.getElementById('lifecycle-profile-badge');
         if (badge) badge.textContent = data.active_profile || 'default';
@@ -255,12 +258,13 @@ async function compactDryRun() {
             var icon = document.createElement('i');
             icon.className = 'bi bi-check-circle';
             ok.appendChild(icon);
-            ok.appendChild(document.createTextNode(' No compaction needed. All memories are in optimal states.'));
+            ok.appendChild(document.createTextNode(' '));
+            ok.appendChild(slmSetLabel(document.createElement('span'), 'No compaction needed. All memories are in optimal states.'));
             contentEl.appendChild(ok);
         } else {
             var p = document.createElement('p');
             p.className = 'mb-2';
-            p.textContent = data.recommendations + ' memories would be transitioned:';
+            slmSetLabel(p, ['{0} memories would be transitioned:', data.recommendations]);
             contentEl.appendChild(p);
 
             var table = document.createElement('table');
@@ -269,7 +273,7 @@ async function compactDryRun() {
             var headRow = document.createElement('tr');
             ['Memory ID', 'From', 'To'].forEach(function(h) {
                 var th = document.createElement('th');
-                th.textContent = h;
+                slmSetLabel(th, h);
                 headRow.appendChild(th);
             });
             thead.appendChild(headRow);
@@ -316,7 +320,7 @@ async function compactExecute() {
         var resultsDiv = document.getElementById('compaction-results');
         var contentEl = document.getElementById('compaction-results-content');
         resultsDiv.classList.remove('d-none');
-        document.getElementById('compaction-results-title').textContent = 'Compaction Results';
+        slmSetLabel(document.getElementById('compaction-results-title'), 'Compaction Results');
 
         contentEl.textContent = '';
         var ok = document.createElement('span');
@@ -324,7 +328,9 @@ async function compactExecute() {
         var icon = document.createElement('i');
         icon.className = 'bi bi-check-circle';
         ok.appendChild(icon);
-        ok.appendChild(document.createTextNode(' ' + (data.transitioned || 0) + ' memories transitioned successfully.'));
+        ok.appendChild(document.createTextNode(' '));
+        ok.appendChild(slmSetLabel(document.createElement('span'),
+            ['{0} memories transitioned successfully.', data.transitioned || 0]));
         contentEl.appendChild(ok);
 
         loadLifecycle(); // Refresh

@@ -192,7 +192,9 @@
 
     // Info area
     var info = el('div', null, { flex:'1' });
-    info.appendChild(el('b', { text: prov.label }));
+    var name = el('b', { text: prov.label });
+    if (prov.id === 's3') name.setAttribute('data-i18n', prov.label);
+    info.appendChild(name);
     var detailEl = el('div');
     // Sync status / provider hint text is informational, not decorative
     // (2.91:1/4.09:1 under --fg-3, under WCAG AA 4.5:1).

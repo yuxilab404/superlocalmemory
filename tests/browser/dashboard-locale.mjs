@@ -57,6 +57,12 @@ const fixtures = {
   '/api/v3/connections/status': { connections: [] },
   '/api/v3/mode': { mode: 'A', provider: 'none' },
   '/api/v3/dashboard': { status: 'ok', overview: { facts: 0 }, mode: 'A' },
+  '/api/wiki/pages': { success: true, flag: 'on', pages: [
+    { page_id: 'fixture-page', title: 'Settings', kind: 'topic', shown_count: 3, withheld_count: 1 },
+  ], status: { dir: '/fixture/wiki' } },
+  '/api/wiki/pages/fixture-page': { success: true, page: {
+    title: 'Settings', sentences: [{ text: 'Save', type: 'span', citations: [{ origin: 'fixture' }] }],
+  } },
   '/api/profiles': { active_profile: 'Settings', profiles: [{ name: 'Settings' }, { name: 'Answer Check' }] },
   '/api/memories': { total: 0, memories: [] },
   '/api/backup/recovery/status': null,
@@ -222,6 +228,23 @@ try {
     }
     console.log(pane + ' ' + tabs.length + ' inner tabs');
   }
+
+  await navigate('dashboard-pane');
+  await text('#dash-wiki-body', '重建页面');
+  await text('#dash-wiki-body', 'Settings');
+  await page.locator('#dash-wiki-body button[data-i18n="Read"]').click();
+  await text('#dash-wiki-body .wiki-page', '逐字引用记忆');
+  await text('#dash-wiki-body .wiki-page', 'Save');
+  await language.selectOption('en');
+  await text('#dash-wiki-body .wiki-page', 'word for word from a memory');
+  await language.selectOption('zh-CN');
+
+  await page.evaluate(() => {
+    void window.slmInstallToken.keyFromRefusal(new Response(JSON.stringify({ error: 'key_required' }), { status: 403 }));
+  });
+  await text('#slm-key-prompt-text', 'slm token show');
+  await text('[data-slm-key-submit]', '使用此密钥');
+  await page.locator('[data-slm-key-prompt] button[data-i18n="Not now"]').click();
 
   fixtures['/api/rbac/status'] = { require_login: true, user_count: 0 };
   fixtures['/api/rbac/whoami'] = { kind: 'anonymous', require_login: true };

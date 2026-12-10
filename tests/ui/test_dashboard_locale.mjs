@@ -35,7 +35,7 @@ describe('dashboard language', () => {
     const h = mount('en');
     await flushPromises();
     const page = new h.window.DOMParser().parseFromString(index, 'text/html');
-    for (const marker of ['data-i18n', 'data-i18n-title', 'data-i18n-placeholder', 'data-i18n-aria-label', 'data-i18n-alt']) {
+    for (const marker of ['data-i18n', 'data-i18n-title', 'data-i18n-placeholder', 'data-i18n-aria-label', 'data-i18n-aria-description', 'data-i18n-alt']) {
       for (const node of page.querySelectorAll('[' + marker + ']')) {
         const source = node.getAttribute(marker);
         assert.notEqual(h.window.slmTranslate(source, 'zh-CN'), source, marker + ': ' + source);
