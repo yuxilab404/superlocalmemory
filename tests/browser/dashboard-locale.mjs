@@ -57,6 +57,16 @@ const fixtures = {
   '/api/v3/connections/status': { connections: [] },
   '/api/v3/mode': { mode: 'A', provider: 'none' },
   '/api/v3/dashboard': { status: 'ok', overview: { facts: 0 }, mode: 'A' },
+  '/api/graph': { nodes: [
+    { id: 'fixture-fact', content: 'Save', importance: 0.8, community_id: 0, category: 'semantic', entities: ['fixture-entity'] },
+  ], links: [] },
+  '/api/entity/list': { total: 1, entities: [
+    { entity_id: 'fixture-entity', name: 'Settings', type: 'concept', fact_count: 1, first_seen: '2026-12-01' },
+  ] },
+  '/api/entity/Settings': { entity_name: 'Settings', entity_type: 'concept', source_fact_ids: ['fixture-fact'] },
+  '/api/agents/memory-activity': { ok: true, profile_id: 'Settings', total_memories: 1, agent_count: 1, agents: [
+    { agent_id: 'Answer Check', count: 1, last_active: new Date().toISOString(), claimed: 1 },
+  ], recent: [{ agent_id: 'Answer Check', content: 'Save', source_type: 'manual', writer: 'Dashboard' }] },
   '/api/wiki/pages': { success: true, flag: 'on', pages: [
     { page_id: 'fixture-page', title: 'Settings', kind: 'topic', shown_count: 3, withheld_count: 1 },
   ], status: { dir: '/fixture/wiki' } },
@@ -228,6 +238,17 @@ try {
     }
     console.log(pane + ' ' + tabs.length + ' inner tabs');
   }
+
+  await navigate('graph-pane');
+  await text('#odg-insp', '点击任一节点');
+  await navigate('entities-pane');
+  await text('.od-ent-row', '1 条事实');
+  assert.equal(await page.locator('.od-ent-row').getAttribute('aria-label'), '查看实体 Settings');
+  await text('#entities-pane .od-tl', '首次在记忆库中发现此实体。');
+  await navigate('agents-pane');
+  await text('#od-agents-kpi-profile', '配置档案：Settings');
+  await text('#od-agents-grid', '调用方声明 1 条');
+  await text('#od-agents-table', 'Save');
 
   await navigate('dashboard-pane');
   await text('#dash-wiki-body', '重建页面');

@@ -43,13 +43,13 @@
   }
 
   function timeAgo(iso) {
-    if (!iso) return 'never';
+    if (!iso) return ['never'];
     var d = (Date.now() - new Date(iso).getTime()) / 1000;
-    if (d < 5)     return 'just now';
-    if (d < 60)    return Math.floor(d) + 's ago';
-    if (d < 3600)  return Math.floor(d / 60) + 'm ago';
-    if (d < 86400) return Math.floor(d / 3600) + 'h ago';
-    return Math.floor(d / 86400) + 'd ago';
+    if (d < 5)     return ['just now'];
+    if (d < 60)    return ['{0}s ago', Math.floor(d)];
+    if (d < 3600)  return ['{0}m ago', Math.floor(d / 60)];
+    if (d < 86400) return ['{0}h ago', Math.floor(d / 3600)];
+    return ['{0}d ago', Math.floor(d / 86400)];
   }
 
   // An agent is "active" only if it wrote memory recently. This page's data is
@@ -197,12 +197,12 @@
     var profEl = document.getElementById('od-agents-kpi-profile');
     if (totEl)  totEl.textContent  = Number(data.total_memories || 0).toLocaleString();
     if (cntEl)  cntEl.textContent  = Number(data.agent_count   || 0).toLocaleString();
-    if (profEl) profEl.textContent = 'profile: ' + escapeHtml(data.profile_id || 'default');
+    if (profEl) slmSetLabel(profEl, ['profile: {0}', data.profile_id || 'default']);
     var actEl = document.getElementById('od-agents-kpi-active');
     if (actEl) {
       var agents = Array.isArray(data.agents) ? data.agents : [];
       var live = agents.filter(function (a) { return isRecent(a.last_active); }).length;
-      actEl.textContent = live + (live === 1 ? ' active in last 10m' : ' active in last 10m');
+      slmSetLabel(actEl, ['{0} active in last 10m', live]);
     }
   }
 
@@ -225,8 +225,8 @@
           '</div>' +
           '<h3 style="font-size:15px;margin-bottom:6px" data-i18n="No multi-agent memory yet">No multi-agent memory yet</h3>' +
           '<p style="font-size:12.5px;color:var(--fg-2);max-width:44ch;line-height:1.55">' +
-            'When an AI app connected to this memory saves something, it appears ' +
-            'here under that app’s name. Connect an app with <code>slm connect</code>.' +
+            '<span data-i18n="When an AI app connected to this memory saves something, it appears here under that app’s name. Connect an app with">When an AI app connected to this memory saves something, it appears ' +
+            'here under that app’s name. Connect an app with</span> <code>slm connect</code>.' +
           '</p>' +
         '</div>';
       return;
@@ -239,8 +239,10 @@
       var count  = Number(a.count || 0);
       var letter = escapeHtml(rawId.charAt(0).toUpperCase());  // SEC: escape before innerHTML
       var bg     = avatarColor(rawId);
-      var ago    = escapeHtml(timeAgo(a.last_active));
       var live   = isRecent(a.last_active);
+      var action = live ? 'active {0}' : 'wrote {0}';
+      var elapsed = timeAgo(a.last_active);
+      var provenance = [Number(a.claimed || 0).toLocaleString(), Number(a.verified || 0).toLocaleString()];
       var dot    = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;' +
                    'margin-right:5px;vertical-align:middle;background:' +
                    (live ? 'var(--ok)' : 'var(--fg-3)') + '"></span>';
@@ -248,14 +250,16 @@
       // Clickable: card drills into this agent's memories (sets the filter).
       html +=
         '<div class="card launch-card slm-agent-card" data-agent="' + id + '" ' +
-          'style="cursor:pointer" title="View ' + id + '’s recent memories">' +
+          'style="cursor:pointer" title="View ' + id + '’s recent memories" ' +
+          'data-i18n-title="View {0}’s recent memories" data-i18n-title-args="' + escapeHtml(JSON.stringify([rawId])) + '">' +
           '<div style="display:flex;align-items:center;gap:11px;margin-bottom:12px">' +
             '<span class="avatar" style="background:' + bg + '">' + letter + '</span>' +
             '<div style="flex:1;min-width:0">' +
               '<h3 style="font-size:15px;white-space:nowrap;overflow:hidden;' +
                 'text-overflow:ellipsis" title="' + id + '">' + id + '</h3>' +
               '<span class="mono dim" style="font-size:11px">' + dot +
-                (live ? 'active ' : 'wrote ') + ago + '</span>' +
+                '<span data-i18n="' + action + '" data-i18n-args="' + escapeHtml(JSON.stringify([elapsed])) + '">' +
+                escapeHtml(slmFormatLabel([action, elapsed], 'en')) + '</span></span>' +
             '</div>' +
             '<span class="badge ok">' + count.toLocaleString() + '</span>' +
           '</div>' +
@@ -263,9 +267,10 @@
           (Number(a.claimed || 0) > 0
             ? '<div style="font-size:11.5px;color:var(--fg-3);margin-bottom:6px" ' +
                 'title="The agent name on these saves was given by the caller, ' +
-                'not by a connection configured for this agent." data-i18n-title="The agent name on these saves was given by the caller, not by a connection configured for this agent.">' +
-                Number(a.claimed).toLocaleString() + ' claimed by the caller, ' +
-                Number(a.verified || 0).toLocaleString() + ' from its connection</div>'
+                'not by a connection configured for this agent." data-i18n-title="The agent name on these saves was given by the caller, not by a connection configured for this agent." ' +
+                'data-i18n="{0} claimed by the caller, {1} from its connection" data-i18n-args="' +
+                escapeHtml(JSON.stringify(provenance)) + '">' +
+                provenance[0] + ' claimed by the caller, ' + provenance[1] + ' from its connection</div>'
             : '') +
           '<div style="font-size:12px;color:var(--fg-2);margin-bottom:6px">' +
             '<span class="dim" data-i18n="source types">source types</span>' +
@@ -369,7 +374,8 @@
                 letter +
               '</span>' +
               '<span class="mono" style="font-size:12px" title="' + agIdFull +
-                (r.writer ? ' — written by ' + escapeHtml(String(r.writer)) : '') + '">' + agId + '</span>' +
+                (r.writer ? ' — written by ' + escapeHtml(String(r.writer)) + '" data-i18n-title="{0} — written by {1}" ' +
+                  'data-i18n-title-args="' + escapeHtml(JSON.stringify([rawId, String(r.writer)])) : '') + '">' + agId + '</span>' +
               (r.verified === false
                 ? '<span class="dim" style="font-size:10.5px" title="The caller gave this ' +
                   'name; no connection vouched for it." data-i18n-title="The caller gave this name; no connection vouched for it." data-i18n="claimed">claimed</span>'
@@ -427,8 +433,7 @@
       return 'Not authorised to read agent memory. Sign in to the dashboard, then retry.';
     }
     if (status) {
-      return 'The SLM daemon returned an error (status ' + status + '). Retry, ' +
-             'or check the daemon logs.';
+      return ['The SLM daemon returned an error (status {0}). Retry, or check the daemon logs.', status];
     }
     // No status → the request never reached the daemon.
     return 'Could not reach the SLM daemon. Check that it is running, then retry.';
@@ -438,10 +443,7 @@
     var band  = document.getElementById('od-agents-err');
     var msgEl = document.getElementById('od-agents-err-msg');
     if (band)  band.style.display  = 'flex';
-    if (msgEl) {
-      msgEl.textContent = msg || 'Could not load agent memory data';
-      msgEl.setAttribute('data-i18n', msgEl.textContent);
-    }
+    if (msgEl) slmSetLabel(msgEl, msg || 'Could not load agent memory data');
 
     // Degrade gracefully — the actionable message lives in the band above;
     // the sub-panels just stop showing a stale "Loading…" state.

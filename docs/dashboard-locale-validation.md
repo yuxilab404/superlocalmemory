@@ -11,10 +11,10 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | Answer Check | Active checker, settings link, guide, Try it and verdict, recording empty/off/denied/error/retry states, counts, reason breakdown, latency chart accessible name, clear-history confirmation and cancellation. |
 | Dashboard | Memory overview, setup and welcome cards, main runtime summary, living wiki and its populated detail. |
 | Memory Brain | Overview, reward signal, behaviour, clients and sources. |
-| Knowledge Graph | Layout controls, node-count control and graph guide. |
+| Knowledge Graph | Layout controls, node-count control and inspector prompt with a populated graph. |
 | Memories | Recall Lab, summaries, saved views, all memories, created timeline and clusters. |
-| Entity Explorer | Canonical entities, category filters and list. |
-| Multi-Agent Memory | Agent activity, memory counts and an unavailable state. |
+| Entity Explorer | Canonical entities, category filters and populated list, accessible entity name and timeline. |
+| Multi-Agent Memory | Agent activity, populated profile, provenance counts and memory table. |
 | Documents & Images | Enabled media fixture, add and find controls, folders and optional media improvements. |
 | Skill Evolution | Lineage and engine controls with no recorded evolution. |
 | Health | System and memory health, local apps, component status and daemon controls. |

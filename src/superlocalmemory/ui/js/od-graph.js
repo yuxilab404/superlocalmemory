@@ -731,10 +731,7 @@
     var el = q('#odg-insp');
     if (!el) return;
     el.innerHTML = '<div class="inspector-empty"><div style="font-size:34px;margin-bottom:8px">&#9671;</div></div>';
-    var span = document.createElement('span');
-    span.textContent = msg;
-    span.setAttribute('data-i18n', msg);
-    el.firstElementChild.appendChild(span);
+    el.firstElementChild.appendChild(slmSetLabel(document.createElement('span'), msg));
   }
 
   /* drawLoading: paint a placeholder on the canvas while /api/graph is in-flight.
@@ -772,7 +769,7 @@
       fitFrames = 0; frames = 0;
       if (!running) { running = true; loop(); } else { wake(); }
     }).catch(function (err) {
-      setInspectorMsg('Could not load the graph (' + ((err && err.message) || 'error') + ').');
+      setInspectorMsg(['Could not load the graph ({0}).', (err && err.message) || ['error']]);
       running = false;
     });
   }

@@ -39,6 +39,7 @@ const FULL = {
 
 function page({ flag = 'off', pages = [PAGE], pending = 0, fail = null, full = FULL, sync = null }, calls) {
   const d = new JSDOM(HTML, { runScripts: 'outside-only', url: 'http://localhost:8765/' });
+  d.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   d.window.fetch = (url, init) => {
     if (url === '/internal/token') return reply(200, { token: 'wiki-fixture' });
     calls.push({ url, method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
@@ -160,6 +161,7 @@ describe('Living wiki card', () => {
 
   it('hides itself when the pages cannot be read', async () => {
     const d = new JSDOM(HTML, { runScripts: 'outside-only', url: 'http://localhost:8765/' });
+    d.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     d.window.fetch = () => reply(403, { detail: 'local only' });
     d.window.eval(CORE);
     d.window.eval(SRC);

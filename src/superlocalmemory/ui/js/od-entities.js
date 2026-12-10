@@ -301,15 +301,19 @@
       var av     = (e.name || '?').charAt(0).toUpperCase();
       var color  = _typeVar(e.type);
       var isAct  = _st.selected === e.name;
+      var labelArgs = _esc(JSON.stringify([e.name]));
+      var count = e.fact_count || 0;
       return '<button type="button" aria-pressed="' + isAct + '" class="od-ent-row' + (isAct ? ' active' : '') + '" ' +
-          'aria-label="Show entity ' + _esc(e.name) + '" data-od-act="select-entity" data-ename="' +
+          'aria-label="Show entity ' + _esc(e.name) + '" data-i18n-aria-label="Show entity {0}" ' +
+          'data-i18n-aria-label-args="' + labelArgs + '" data-od-act="select-entity" data-ename="' +
           _esc(e.name) + '">' +
         '<div aria-hidden="true" class="od-ent-av" style="background:' + color + '">' + _esc(av) + '</div>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-weight:600;white-space:nowrap;overflow:hidden;' +
             'text-overflow:ellipsis">' + _esc(e.name) + '</div>' +
           '<div style="font-size:11.5px;color:var(--fg-2)">' +
-            _esc(e.type) + ' · ' + _esc(String(e.fact_count || 0)) + ' facts' +
+            _esc(e.type) + ' · <span data-i18n="{0} facts" data-i18n-args="' +
+            _esc(JSON.stringify([count])) + '">' + _esc(String(count)) + ' facts</span>' +
           '</div>' +
         '</div>' +
       '</button>';
@@ -348,7 +352,8 @@
     var detEl = document.getElementById(id + '-detail');
     if (!detEl) return;
     detEl.innerHTML = '<div style="padding:60px;text-align:center;color:var(--fg-2)">' +
-      '<div style="font-size:13px">Loading ' + _esc(name) + '…</div></div>';
+      '<div style="font-size:13px" data-i18n="Loading {0}…" data-i18n-args="' +
+      _esc(JSON.stringify([name])) + '">Loading ' + _esc(name) + '…</div></div>';
 
     fetch('/api/entity/' + encodeURIComponent(name))
       .then(function (r) {
@@ -358,7 +363,9 @@
       .then(function (d) { _renderDetail(id, d); })
       .catch(function (err) {
         if (detEl) {
-          detEl.innerHTML = '<div style="padding:24px;color:var(--danger);font-size:13px">' +
+          detEl.innerHTML = '<div style="padding:24px;color:var(--danger);font-size:13px" ' +
+            'data-i18n="Could not load entity: {0}" data-i18n-args="' +
+            _esc(JSON.stringify([err.message])) + '">' +
             'Could not load entity: ' + _esc(err.message) + '</div>';
         }
       });
@@ -391,7 +398,8 @@
               '<h2 style="font-size:20px">' + _esc(d.entity_name || '') + '</h2>' +
               '<div style="margin-top:4px">' +
                 '<span class="badge ' + _esc(badgeCls) + '">' + _esc(type) + '</span> ' +
-                '<span class="badge neutral">' + _esc(String(factsCount)) + ' facts</span>' +
+                '<span class="badge neutral" data-i18n="{0} facts" data-i18n-args="' +
+                  _esc(JSON.stringify([factsCount])) + '">' + _esc(String(factsCount)) + ' facts</span>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -436,14 +444,15 @@
 
   function _dateField(label, iso) {
     return '<div>' +
-      '<div class="dim" style="font-size:11px">' + _esc(label) + '</div>' +
+      '<div class="dim" style="font-size:11px" data-i18n="' + _esc(label) + '">' + _esc(label) + '</div>' +
       '<div class="mono">' + _esc(_fmt(iso)) + '</div>' +
     '</div>';
   }
 
   function _summaryCard(title, text) {
     return '<div class="card" style="margin-top:16px">' +
-      '<div class="card-head"><h3 style="font-size:13.5px">' + _esc(title) + '</h3></div>' +
+      '<div class="card-head"><h3 style="font-size:13.5px" data-i18n="' +
+      _esc(title) + '">' + _esc(title) + '</h3></div>' +
       '<div class="card-pad" style="font-size:13.5px;color:var(--fg-2);line-height:1.7;' +
         'white-space:pre-wrap">' + _esc(text) + '</div>' +
     '</div>';
@@ -463,6 +472,7 @@
           ts:    listEnt.first_seen,
           kind:  'observation',
           text:  'Entity first observed in memory store.',
+          label: true,
         });
       }
       if (listEnt.last_seen && listEnt.last_seen !== listEnt.first_seen) {
@@ -470,6 +480,7 @@
           ts:    listEnt.last_seen,
           kind:  'referenced',
           text:  'Most recent memory mentioning this entity.',
+          label: true,
         });
       }
       if (d.last_compiled_at) {
@@ -477,11 +488,15 @@
           ts:    d.last_compiled_at,
           kind:  'compiled',
           text:  'Knowledge summary last compiled.',
+          label: true,
         });
       }
 
       if (synth.length === 0) {
-        return '<div style="color:var(--fg-2);font-size:13px;padding:8px 0">' +
+        var label = facts.length === 1 ? 'No temporal events recorded yet. {0} source fact indexed.'
+                                      : 'No temporal events recorded yet. {0} source facts indexed.';
+        return '<div style="color:var(--fg-2);font-size:13px;padding:8px 0" data-i18n="' + label +
+          '" data-i18n-args="[' + facts.length + ']">' +
           'No temporal events recorded yet. ' +
           facts.length + ' source fact' + (facts.length === 1 ? '' : 's') + ' indexed.' +
           // TODO: /api/entity/{name}/timeline — per-fact temporal history not yet exposed
@@ -523,7 +538,8 @@
                 _esc(item.kind) +
               '</span>' +
             '</div>' +
-            '<div style="margin-top:3px;font-size:13.5px">' +
+            '<div style="margin-top:3px;font-size:13.5px"' +
+              (item.label ? ' data-i18n="' + _esc(item.text) + '"' : '') + '>' +
               _esc(item.text) +
             '</div>' +
           '</div>' +
