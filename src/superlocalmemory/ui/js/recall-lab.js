@@ -405,17 +405,18 @@ function buildAnswerCheckNotice(body) {
     var status = body.answer_check_status || block.status || 'off';
     var notice = document.createElement('div');
     notice.className = 'alert alert-info mt-2';
+    var summary = document.createElement('span');
     if (body.abstained || block.abstained) {
-        notice.textContent = "I don't have a supported answer to that question. Inspect the source memories below."; notice.setAttribute("data-i18n", "I don't have a supported answer to that question. Inspect the source memories below.");
+        slmSetLabel(summary, "I don't have a supported answer to that question. Inspect the source memories below.");
     } else if (status === 'judged') {
-        notice.textContent = 'Answer check found support in the retrieved memories. Stored fact confidence describes the saved assertion; semantic evidence is raw cosine, not an answer probability.'; notice.setAttribute("data-i18n", "Answer check found support in the retrieved memories. Stored fact confidence describes the saved assertion; semantic evidence is raw cosine, not an answer probability.");
+        slmSetLabel(summary, 'Answer check found support in the retrieved memories. Stored fact confidence describes the saved assertion; semantic evidence is raw cosine, not an answer probability.');
     } else {
-        notice.textContent = 'Not checked — ' + status + '. These memories may not answer your question. ' +
-            (body.answer_check_note || block.note || 'See Settings → Answer check.');
+        var note = body.answer_check_note || block.note;
+        slmSetLabel(summary, ['Not checked — {0}. These memories may not answer your question. {1}',
+            status, note || ['See Settings → Answer check.']]);
     }
-    notice.appendChild(document.createElement('br'));
-    var legend = document.createElement('small');
-    legend.textContent = 'Query relevance is a matching score. Semantic evidence is raw cosine, not an answer probability. Stored fact confidence describes the saved assertion.'; legend.setAttribute("data-i18n", "Query relevance is a matching score. Semantic evidence is raw cosine, not an answer probability. Stored fact confidence describes the saved assertion.");
-    notice.appendChild(legend);
+    var legend = slmSetLabel(document.createElement('small'),
+        'Query relevance is a matching score. Semantic evidence is raw cosine, not an answer probability. Stored fact confidence describes the saved assertion.');
+    notice.append(summary, document.createElement('br'), legend);
     return notice;
 }

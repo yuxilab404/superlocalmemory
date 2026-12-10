@@ -12,7 +12,7 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | Dashboard | Memory overview, setup and welcome cards, main runtime summary, living wiki and its populated detail. |
 | Memory Brain | Overview, reward signal, behaviour, clients and sources. |
 | Knowledge Graph | Layout controls, node-count control and inspector prompt with a populated graph. |
-| Memories | Recall Lab, summaries, saved views, all memories, created timeline and clusters. |
+| Memories | Recall Lab including a populated answer-check result and its legend, summaries, saved views, all memories, created timeline and clusters. |
 | Entity Explorer | Canonical entities, category filters and populated list, accessible entity name and timeline. |
 | Multi-Agent Memory | Agent activity, populated profile, provenance counts and memory table. |
 | Documents & Images | Enabled media fixture, add and find controls, folders and optional media improvements. |
@@ -23,7 +23,7 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | MCP & Tools | Available tool profiles, setup and local integration guidance. |
 | Connected apps | Local apps, optional web access and add-app controls. |
 | Mesh Peers | Feature-enabled navigation, no sessions and no selected peer. |
-| Bot messages | Feature-enabled navigation, peer filter, consent instructions and setup link. |
+| Bot messages | Feature-enabled navigation, peer filter, consent instructions, setup link and literal permission and connection lookup commands in both locales. |
 | Bounded Loops | Feature-enabled navigation, bridge status, empty observation history and in-app guidance. |
 | Settings | Mode and provider selection, search and configuration controls. |
 | Cloud Backup | Unconfigured destinations, backup scope, schedule and a populated backup. Verify/restore preserves the typed confirmation and enabled button when switching locales. It also opens correctly in Chinese. The fixture cancels before submitting a restore. |

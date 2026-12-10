@@ -93,6 +93,39 @@ describe('dashboard language', () => {
     h.dom.window.close();
   });
 
+  it('preserves the Recall Lab explanation and layout when its answer-check summary is translated', async () => {
+    const h = mount('en');
+    await flushPromises();
+    evalModule(h.window, 'recall-lab.js');
+    const notice = h.window.buildAnswerCheckNotice({ answer_check_status: 'judged' });
+    const legend = notice.querySelector('small');
+    h.document.body.appendChild(notice);
+    h.setLocale('zh-CN');
+    assert.match(notice.textContent, /答案核查在检索出的记忆中找到支持/);
+    assert.equal(notice.querySelector('small'), legend);
+    assert.match(legend.textContent, /查询相关度衡量匹配程度/);
+    h.setLocale('en');
+    assert.match(legend.textContent, /^Query relevance is a matching score/);
+    h.dom.window.close();
+  });
+
+  it('keeps embedded controls intact if a future renderer marks their parent as a text label', async () => {
+    const h = mount('en');
+    await flushPromises();
+    const row = h.document.createElement('div');
+    const control = h.document.createElement('button');
+    control.textContent = 'Test control';
+    row.setAttribute('data-i18n', 'Save');
+    row.append('Save ', control);
+    h.document.body.appendChild(row);
+    await flushPromises();
+    assert.equal(row.firstElementChild, control);
+    h.setLocale('zh-CN');
+    assert.equal(row.firstElementChild, control);
+    assert.equal(control.textContent, 'Test control');
+    h.dom.window.close();
+  });
+
   it('falls back to English for unknown stored preferences', async () => {
     const h = mount('toString');
     await flushPromises();

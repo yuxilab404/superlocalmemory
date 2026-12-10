@@ -2078,6 +2078,8 @@
     "local · {0}": "本机 · {0}",
     "Memories · Learning · Config": "记忆 · 学习数据 · 配置",
     "Config & profiles": "配置和配置档案",
+    "Not checked — {0}. These memories may not answer your question. {1}": "未核查（{0}）。这些记忆可能无法回答你的问题。{1}",
+    "See Settings → Answer check.": "请查看“设置 → 答案核查”。",
     // Visible
     "Not connected": "未连接",
     "Unavailable": "不可用",
@@ -2311,6 +2313,8 @@
   function paintLabel(el, marker, attr) {
     var source = el.getAttribute(marker);
     if (source === null) return;
+    // Text markers belong on leaf nodes so painting never removes a control or code sample.
+    if (!attr && el.childElementCount) return;
     var encoded = el.getAttribute(marker + '-args');
     var labels = painted.get(el);
     if (!labels) painted.set(el, labels = {});

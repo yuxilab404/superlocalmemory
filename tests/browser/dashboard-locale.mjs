@@ -221,10 +221,13 @@ try {
     await navigate(pane);
     const body = '#' + pane + ' [data-i18n]:not([data-pane-help] *)';
     await text(body, chinese);
-    const marks = await page.locator(body).evaluateAll(nodes =>
-      nodes.filter(node => node.checkVisibility() && !node.closest('[data-pane-help]') &&
-        /\p{Script=Han}/u.test(node.textContent)).length);
+    const { marks, containers } = await page.locator(body).evaluateAll(nodes => {
+      const visible = nodes.filter(node => node.checkVisibility());
+      return { marks: visible.filter(node => /\p{Script=Han}/u.test(node.textContent)).length,
+        containers: visible.filter(node => node.childElementCount).map(node => node.getAttribute('data-i18n')) };
+    });
     assert.ok(marks > 0, pane + ' contains localized body content');
+    assert.deepEqual(containers, [], pane + ' keeps text markers on leaf nodes');
     await language.selectOption('en');
     await text(body, english);
     await text('#' + pane + ' .pane-help .help-link', 'Read the guide');
@@ -258,6 +261,25 @@ try {
   await text('#od-agents-kpi-profile', '配置档案：Settings');
   await text('#od-agents-grid', '调用方声明 1 条');
   await text('#od-agents-table', 'Save');
+
+  await navigate('memories-pane');
+  await page.locator('#memories-pane .tab[data-od-act="tab"][data-tab="recall"]').click();
+  const recallInput = page.locator('#memories-pane #recall-lab-query:visible');
+  await language.selectOption('en');
+  await recallInput.fill('Settings');
+  await recallInput.press('Enter');
+  await text('#memories-pane #recall-lab-meta small', 'Query relevance is a matching score');
+  await language.selectOption('zh-CN');
+  await text('#memories-pane #recall-lab-meta .alert', '答案核查在检索出的记忆中找到支持');
+  await text('#memories-pane #recall-lab-meta small', '查询相关度衡量匹配程度');
+
+  await navigate('botmsg-pane');
+  const commands = page.locator('#botmsg-pane .od-botmsg-steps code');
+  const expectedCommands = ['slm remote keys allow web-<connection id> mesh', 'slm remote keys list'];
+  assert.deepEqual(await commands.allTextContents(), expectedCommands);
+  await language.selectOption('en');
+  assert.deepEqual(await commands.allTextContents(), expectedCommands);
+  await language.selectOption('zh-CN');
 
   await navigate('backup-pane');
   await language.selectOption('en');
