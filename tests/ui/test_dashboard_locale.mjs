@@ -76,10 +76,91 @@ describe('dashboard language', () => {
     nav('settings-pane').click();
     await flushPromises();
     assert.equal(h.document.getElementById('od-s-mode-save').textContent, '保存模式');
+    const search = h.document.getElementById('od-s-search');
+    const provider = h.document.querySelector('[data-set][data-txt="provider llm.provider"]');
+    const unrelated = h.document.querySelector('[data-set][data-txt="model name embedding.model_name"]');
+    assert.equal(search.placeholder, '搜索所有设置…');
+    for (const query of ['provider', 'llm.provider', '提供方']) {
+      search.value = query;
+      search.dispatchEvent(new h.window.Event('input'));
+      assert.equal(provider.style.display, '', 'Provider matches ' + query);
+      assert.equal(unrelated.style.display, 'none');
+    }
     h.setLocale('en');
+    assert.equal(provider.style.display, '');
+    assert.equal(search.value, '提供方');
     assert.equal(h.document.getElementById('topbar-heading').textContent, 'Settings');
     assert.equal(h.document.getElementById('od-s-mode-save').textContent, 'Save Mode');
     assert.equal(h.document.getElementById('recall-lab-search').textContent, 'Run Trace');
+    h.dom.window.close();
+  });
+
+  it('translates the asynchronous memory filter rebuild and keeps row data literal', async () => {
+    const h = mount('zh-CN');
+    let resolveCounts;
+    const counts = new Promise(resolve => { resolveCounts = resolve; });
+    h.window.fetch = async (url) => ({
+      ok: true, status: 200, json: async () => {
+        if (url === '/api/memories/kind-counts') return counts;
+        if (url.startsWith('/api/memories?')) return {
+          total: 1,
+          memories: [{ id: 'example', content: 'Retry', project_name: 'Settings', memory_kind_label: 'Memory' }],
+        };
+        return {};
+      },
+    });
+    evalModule(h.window, 'od-memories.js');
+    h.window.odRenderMemories(h.document.getElementById('memories-pane'));
+    await flushPromises();
+    const scope = () => h.document.querySelector('[data-scope="shared"]');
+    const initial = scope();
+    assert.equal(initial.textContent, '共享');
+
+    resolveCounts({ counts: { semantic: 2 } });
+    await flushPromises();
+    assert.notEqual(scope(), initial);
+    assert.equal(scope().textContent, '共享');
+    assert.equal(h.document.querySelector('[data-sort="created"]').textContent, '最新');
+    assert.equal(h.document.querySelector('[data-cat="semantic"] .cnt').textContent, '2');
+
+    const row = h.document.querySelector('tbody tr');
+    assert.equal(row.querySelector('button').textContent, 'Retry');
+    assert.equal(row.cells[1].textContent, 'Memory');
+    assert.equal(row.cells[2].textContent, 'Settings');
+    h.setLocale('en');
+    assert.equal(scope().textContent, 'Shared');
+    assert.equal(h.document.querySelector('[data-sort="created"]').textContent, 'Newest');
+    h.dom.window.close();
+  });
+
+  it('switches the profile form and preserves a literal service error and the draft name', async () => {
+    const h = mount('zh-CN');
+    const reason = 'Retry <b>literal</b>';
+    h.window.fetch = async (url) => url === '/api/profiles/create'
+      ? { ok: false, status: 422, json: async () => ({ detail: reason }) }
+      : { ok: true, status: 200, json: async () => ({ profiles: [{ name: 'Settings' }] }) };
+    evalModule(h.window, 'profiles.js');
+    h.window.openCreateProfileModal();
+    await flushPromises();
+    const dialog = h.document.getElementById('od-create-profile-overlay');
+    const input = dialog.querySelector('input');
+    const error = dialog.querySelector('#od-profile-error');
+    const submit = dialog.querySelector('button[data-i18n="Create profile"]');
+    assert.equal(input.getAttribute('aria-label'), '配置档案名称');
+    submit.click();
+    await flushPromises();
+    assert.equal(error.textContent, '请输入配置档案名称。');
+
+    input.value = 'Settings';
+    submit.click();
+    await flushPromises();
+    assert.equal(error.textContent, reason);
+    assert.equal(error.children.length, 0);
+    assert.equal(submit.textContent, '创建配置档案');
+    h.setLocale('en');
+    assert.equal(error.textContent, reason);
+    assert.equal(input.value, 'Settings');
+    assert.equal(submit.textContent, 'Create profile');
     h.dom.window.close();
   });
 

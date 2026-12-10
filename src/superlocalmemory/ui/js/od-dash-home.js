@@ -142,7 +142,9 @@
     }).then(function () {
       if (body && body.querySelector('.skel-rows')) {
         body.textContent = '';
-        body.appendChild(el('p', 'muted', 'Memory health could not be read right now.'));
+        var message = el('p', 'muted', 'Memory health could not be read right now.');
+        message.setAttribute('data-i18n', 'Memory health could not be read right now.');
+        body.appendChild(message);
         body.appendChild(retryButton(healthTile));
       }
     });
@@ -181,8 +183,12 @@
       img.src = '/static/assets/mascot/peek-320.webp'; img.alt = ''; img.width = 72; img.height = 72; img.loading = 'lazy';
       empty.appendChild(img);
       var txt = el('div', 'slm-empty-body');
-      txt.appendChild(el('p', 'dash-card-lead', 'No apps connected yet'));
-      txt.appendChild(el('p', 'muted', 'Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.'));
+      var heading = el('p', 'dash-card-lead', 'No apps connected yet');
+      heading.setAttribute('data-i18n', 'No apps connected yet');
+      txt.appendChild(heading);
+      var hint = el('p', 'muted', 'Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.');
+      hint.setAttribute('data-i18n', 'Connect an AI app and it shares this memory. In a terminal, run slm connect followed by the app name, or use Connected apps.');
+      txt.appendChild(hint);
       empty.appendChild(txt);
       body.appendChild(empty);
       return;

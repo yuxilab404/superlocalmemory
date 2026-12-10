@@ -104,6 +104,7 @@ function _profileDialogFrame() {
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Create a new profile');
+    overlay.setAttribute('data-i18n-aria-label', 'Create a new profile');
     overlay.style.cssText =
         'position:fixed;inset:0;z-index:11000;display:flex;align-items:center;' +
         'justify-content:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(2px);';
@@ -115,9 +116,11 @@ function _profileDialogFrame() {
         'box-shadow:0 20px 60px rgba(0,0,0,0.4);padding:22px 22px 18px;';
 
     var h = document.createElement('h3');
+    h.setAttribute('data-i18n', 'Create a new profile');
     h.textContent = 'Create a new profile';
     h.style.cssText = 'margin:0 0 4px;font-size:1.05rem;font-weight:600;';
     var sub = document.createElement('p');
+    sub.setAttribute('data-i18n', 'Each profile is a fully isolated memory space.');
     sub.textContent = 'Each profile is a fully isolated memory space.';
     sub.style.cssText = 'margin:0 0 16px;font-size:0.8125rem;color:var(--fg-3,#8b93a7);';
 
@@ -129,7 +132,9 @@ function _profileDialogFields() {
     input.type = 'text';
     input.maxLength = 32;
     input.placeholder = 'e.g. work, personal, project-x';
+    input.setAttribute('data-i18n-placeholder', 'e.g. work, personal, project-x');
     input.setAttribute('aria-label', 'Profile name');
+    input.setAttribute('data-i18n-aria-label', 'Profile name');
     input.style.cssText =
         'width:100%;box-sizing:border-box;padding:10px 12px;font-size:0.9rem;' +
         'background:var(--page,rgba(255,255,255,0.04));color:var(--fg,#e8ecf3);' +
@@ -150,6 +155,7 @@ function _profileDialogActions() {
 
     var cancel = document.createElement('button');
     cancel.type = 'button';
+    cancel.setAttribute('data-i18n', 'Cancel');
     cancel.textContent = 'Cancel';
     cancel.style.cssText =
         'padding:8px 14px;font-size:0.85rem;border-radius:8px;cursor:pointer;' +
@@ -158,6 +164,7 @@ function _profileDialogActions() {
 
     var create = document.createElement('button');
     create.type = 'button';
+    create.setAttribute('data-i18n', 'Create profile');
     create.textContent = 'Create profile';
     create.style.cssText =
         'padding:8px 16px;font-size:0.85rem;border-radius:8px;cursor:pointer;' +
@@ -186,33 +193,44 @@ function _profileDialogKey(view, e) {
     }
 
 async function _submitProfileDialog(view) {
-    var input=view.input, err=view.err, create=view.create;
-        if (create.disabled) return;
-        var name = input.value.trim();
-        if (!name) { err.textContent = 'Please enter a profile name.'; return; }
-        if (!PROFILE_NAME_RE.test(name)) {
-            err.textContent = 'Use only letters, numbers, dashes and underscores.';
-            return;
-        }
-        create.disabled = true;
-        create.textContent = 'Creating…';
-        err.textContent = '';
-        var res = await _postCreateProfile(name);
-        if (res.status === 409) {
-            err.textContent = 'A profile named "' + name + '" already exists.';
-            create.disabled = false; create.textContent = 'Create profile';
-            return;
-        }
-        if (!res.ok) {
-            err.textContent = res.detail || 'Failed to create profile.';
-            create.disabled = false; create.textContent = 'Create profile';
-            return;
-        }
-        _closeProfileDialog(view);
-        showToast('Profile "' + name + '" created');
-        _afterProfileMutation();
+    var input = view.input, err = view.err, create = view.create;
+    if (create.disabled) return;
+
+    function showValidation(message) {
+        // This function takes only UI copy. Service reasons go straight to textContent.
+        err.setAttribute('data-i18n', message);
+        err.textContent = message;
     }
 
+    var name = input.value.trim();
+    if (!name) { showValidation('Please enter a profile name.'); return; }
+    if (!PROFILE_NAME_RE.test(name)) {
+        showValidation('Use only letters, numbers, dashes and underscores.');
+        return;
+    }
+    create.disabled = true;
+    create.setAttribute('data-i18n', 'Creating…');
+    create.textContent = 'Creating…';
+    err.removeAttribute('data-i18n');
+    err.textContent = '';
+    var res = await _postCreateProfile(name);
+    if (!res.ok) {
+        if (res.status === 409) {
+            err.textContent = 'A profile named "' + name + '" already exists.';
+        } else if (res.detail) {
+            err.textContent = res.detail;
+        } else {
+            showValidation('Failed to create profile.');
+        }
+        create.disabled = false;
+        create.setAttribute('data-i18n', 'Create profile');
+        create.textContent = 'Create profile';
+        return;
+    }
+    _closeProfileDialog(view);
+    showToast('Profile "' + name + '" created');
+    _afterProfileMutation();
+}
 
 function openCreateProfileModal() {
     var existing = document.getElementById('od-create-profile-overlay');

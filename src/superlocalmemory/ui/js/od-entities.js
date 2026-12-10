@@ -150,7 +150,7 @@
     return (
       '<div id="' + id + '">' +
         '<div class="page-head">' +
-          '<h2>Canonical entities</h2>' +
+          '<h2 data-i18n="Canonical entities">Canonical entities</h2>' +
           '<p style="color:var(--fg-2);margin-top:5px">' +
             'People, orgs, concepts and events resolved from your facts — ' +
             'each with a temporal timeline of how its knowledge changed over time.' +
@@ -162,7 +162,7 @@
           // Left panel: list
           '<div class="card" style="position:sticky;top:86px">' +
             '<div class="card-head">' +
-              '<h3>Entities <span style="font-size:12px;font-weight:400;' +
+              '<h3><span data-i18n="Entities">Entities</span> <span style="font-size:12px;font-weight:400;' +
                 'color:var(--fg-2)" id="' + id + '-count"></span></h3>' +
             '</div>' +
 
@@ -172,7 +172,7 @@
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
                   'stroke-width="1.8" width="15" height="15">' +
                   '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
-                '<input id="' + id + '-search" type="text" placeholder="Search entities…" ' +
+                '<input id="' + id + '-search" type="text" placeholder="Search entities…" data-i18n-placeholder="Search entities…" ' +
                   'data-od-act="ent-search">' +
               '</label>' +
             '</div>' +
@@ -185,7 +185,7 @@
 
             // Entity list
             '<div id="' + id + '-list" style="max-height:62vh;overflow-y:auto">' +
-              '<div style="padding:40px;text-align:center;color:var(--fg-2);font-size:13px">' +
+              '<div style="padding:40px;text-align:center;color:var(--fg-2);font-size:13px" data-i18n="Loading entities…">' +
                 'Loading entities…' +
               '</div>' +
             '</div>' +
@@ -198,7 +198,7 @@
           '<div id="' + id + '-detail">' +
             '<div style="padding:60px;text-align:center;color:var(--fg-2)">' +
               '<i class="bi bi-person-badge" style="font-size:3rem;opacity:0.3;display:block;margin-bottom:12px"></i>' +
-              '<div>Select an entity to explore its knowledge and temporal timeline</div>' +
+              '<div data-i18n="Select an entity to explore its knowledge and temporal timeline">Select an entity to explore its knowledge and temporal timeline</div>' +
             '</div>' +
           '</div>' +
 
@@ -224,7 +224,7 @@
     return TYPE_CHIPS.map(function (tc) {
       return '<div class="chip' + (tc.val === active ? ' on' : '') + '" ' +
         'data-od-act="type-filter" data-type="' + _esc(tc.val) + '">' +
-        _esc(tc.label) +
+        '<span data-i18n="' + _esc(tc.label) + '">' + _esc(tc.label) + '</span>' +
       '</div>';
     }).join('');
   }
@@ -241,7 +241,7 @@
     var listEl = document.getElementById(id + '-list');
     if (listEl) {
       listEl.innerHTML = '<div style="padding:40px;text-align:center;' +
-        'color:var(--fg-2);font-size:13px">Loading entities…</div>';
+        'color:var(--fg-2);font-size:13px" data-i18n="Loading entities…">Loading entities…</div>';
     }
 
     fetch(url)
@@ -271,7 +271,7 @@
           // passes comfortably here too (5.75:1/6.57:1) — same token
           // used for .badge.danger's self-tinted case elsewhere.
           el.innerHTML = '<div style="padding:24px;text-align:center;' +
-            'color:var(--danger-text);font-size:13px">Failed: ' + _esc(err.message) + '</div>';
+            'color:var(--danger-text);font-size:13px"><span data-i18n="Failed:">Failed:</span> ' + _esc(err.message) + '</div>';
         }
       });
   }
@@ -286,11 +286,12 @@
     if (!listEl) return;
 
     if (filtered.length === 0) {
+      var message = _st.search || _st.typeFilter !== 'all'
+        ? 'No entities match this filter.'
+        : 'No entities found. Entity extraction runs during consolidation.';
       listEl.innerHTML = '<div style="padding:40px;text-align:center;' +
-        'color:var(--fg-2);font-size:13px">' +
-        (_st.search || _st.typeFilter !== 'all' ? 'No entities match this filter.' :
-          'No entities found. Entity extraction runs during consolidation.') +
-        '</div>';
+        'color:var(--fg-2);font-size:13px" data-i18n="' + _esc(message) + '">' +
+        _esc(message) + '</div>';
       return;
     }
 
@@ -329,11 +330,11 @@
     el.innerHTML =
       '<div style="display:flex;justify-content:center;gap:8px">' +
         '<button class="btn sm" ' + (pg <= 0 ? 'disabled' :
-          'data-od-act="list-pg" data-page="' + (pg - 1) + '"') + '>← Prev</button>' +
+          'data-od-act="list-pg" data-page="' + (pg - 1) + '"') + ' data-i18n="← Prev">← Prev</button>' +
         '<span style="padding:6px;font-size:12px;color:var(--fg-2)">' +
           (pg + 1) + '/' + (last + 1) + '</span>' +
         '<button class="btn sm" ' + (pg >= last ? 'disabled' :
-          'data-od-act="list-pg" data-page="' + (pg + 1) + '"') + '>Next →</button>' +
+          'data-od-act="list-pg" data-page="' + (pg + 1) + '"') + ' data-i18n="Next →">Next →</button>' +
       '</div>';
   }
 

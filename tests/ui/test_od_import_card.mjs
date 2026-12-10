@@ -63,7 +63,7 @@ describe('Import card', () => {
   it('is on the home page with its script stamped', () => {
     assert.match(HTML, /id="dash-import-card"/);
     assert.match(HTML, /static\/js\/od-import\.js\?v=[0-9a-f]{8}/);
-    assert.match(HTML, /<h3>Bring your memories from another app<\/h3>/);
+    assert.match(HTML, /<h3\b[^>]*>Bring your memories from another app<\/h3>/);
   });
 
   it('while importing is off says so in plain words and offers one button to turn it on', async () => {

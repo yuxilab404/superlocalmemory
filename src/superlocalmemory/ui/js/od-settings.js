@@ -247,10 +247,10 @@
       padding:'14px 20px', borderBottom:'1px solid var(--border)' });
     var lv = el('div', null, { flex:'1 1 220px', minWidth:'180px' });
     var labelId = 'od-setting-label-' + (ctrl.id || key || lbl).replace(/[^a-z0-9-]/gi, '-');
-    lv.appendChild(el('b', { text: lbl, id: labelId }));
+    lv.appendChild(el('b', { text: lbl, id: labelId, 'data-i18n': lbl }));
     var fields = ctrl.matches('input,select,[role=switch]') ? [ctrl] : Array.from(ctrl.querySelectorAll('input,select,[role=switch]'));
     fields.forEach(function (field) { field.setAttribute('aria-labelledby', labelId); });
-    if (desc) lv.appendChild(el('span', { text: desc },
+    if (desc) lv.appendChild(el('span', { text: desc, 'data-i18n': desc },
       { fontSize:'12.5px', color:'var(--fg-2)', display:'block' }));
     // The config key (e.g. "mode", "llm.provider") is informational, not
     // decorative — a user reading Settings needs to read it (it's the
@@ -275,7 +275,7 @@
       icEl.innerHTML = window.slmIcon(ic);
       head.appendChild(icEl);
     }
-    head.appendChild(el('h3', { text: title },
+    head.appendChild(el('h3', { text: title, 'data-i18n': title },
       { fontSize:'14.5px', fontWeight:'640', margin:'0' }));
     g.appendChild(head);
     rows.forEach(function (r) { g.appendChild(r); });
@@ -339,6 +339,13 @@
       var any = false;
       g.querySelectorAll('[data-set]').forEach(function (r) {
         var hit = !q2 || (r.dataset.txt || '').includes(q2);
+        if (!hit && typeof window.slmTranslate === 'function') {
+          var label = r.firstElementChild && r.firstElementChild.firstElementChild;
+          if (label && label.matches('b[data-i18n]')) {
+            hit = window.slmTranslate(label.getAttribute('data-i18n'), 'zh-CN')
+              .toLowerCase().includes(q2);
+          }
+        }
         r.style.display = hit ? '' : 'none';
         if (hit) any = true;
       });
@@ -369,16 +376,19 @@
     Object.assign(hub.style, { padding:'26px', maxWidth:'920px' });
 
     var headDiv = el('div', null, { marginBottom:'22px' });
-    headDiv.appendChild(el('h2', { text:'Settings' },
+    headDiv.appendChild(el('h2', { text:'Settings', 'data-i18n':'Settings' },
       { fontSize:'22px', fontWeight:'650', letterSpacing:'-0.02em' }));
-    headDiv.appendChild(el('p', { text:'Every SuperLocalMemory configuration, grouped and searchable — no config files to edit by hand. Settings show when a daemon restart is required.' },
+    var intro = 'Every SuperLocalMemory configuration, grouped and searchable — no config files to edit by hand. Settings show when a daemon restart is required.';
+    headDiv.appendChild(el('p', { text: intro, 'data-i18n': intro },
       { color:'var(--fg-2)', marginTop:'5px', maxWidth:'62ch' }));
     hub.appendChild(headDiv);
 
     var sWrap = el('div', null, { display:'flex', alignItems:'center', gap:'9px', height:'38px',
       padding:'0 14px', background:'var(--card-2)', border:'1px solid var(--border)',
       borderRadius:'999px', color:'var(--fg-2)', marginBottom:'22px' });
-    var sInp = el('input', { type:'search', placeholder:'Search every setting…', 'aria-label':'Search settings', id: P + '-search' });
+    var sInp = el('input', { type:'search', placeholder:'Search every setting…',
+      'data-i18n-placeholder':'Search every setting…', 'aria-label':'Search settings',
+      'data-i18n-aria-label':'Search settings', id: P + '-search' });
     Object.assign(sInp.style, { border:'0', background:'none', outline:'none',
       color:'var(--fg)', fontSize:'13.5px', width:'100%' });
     sInp.addEventListener('input', function () { filterSettings(this.value, hub); });
@@ -397,17 +407,19 @@
       bottom:'0', padding:'14px 0',
       background:'linear-gradient(transparent, var(--page) 40%)' });
     var saveAllBtn = el('button', { type:'button' }); saveAllBtn.className = 'btn primary';
+    saveAllBtn.setAttribute('data-i18n', 'Save all changes');
     saveAllBtn.textContent = 'Save all changes';
     var discardBtn = el('button', { type:'button' }); discardBtn.className = 'btn ghost';
+    discardBtn.setAttribute('data-i18n', 'Discard');
     discardBtn.textContent = 'Discard';
     var syncBadge = el('span', null, { alignSelf:'center', marginLeft:'auto' });
     syncBadge.className = 'badge';
-    syncBadge.innerHTML = '<span class="dot"></span> Ready';
+    syncBadge.innerHTML = '<span class="dot"></span> <span data-i18n="Ready">Ready</span>';
     saveAllBtn.addEventListener('click', function () {
       ['mode-save','emb-save','stor-save','forg-save','trust-save','rl-save','evo-save','bk-save','dmn-save']
         .forEach(function (i) { var b = q(i); if (b) b.click(); });
       syncBadge.className = 'badge';
-      syncBadge.innerHTML = '<span class="dot"></span> Check each section';
+      syncBadge.innerHTML = '<span class="dot"></span> <span data-i18n="Check each section">Check each section</span>';
     });
     discardBtn.addEventListener('click', function () { loadAll(); });
     foot.appendChild(saveAllBtn); foot.appendChild(discardBtn); foot.appendChild(syncBadge);

@@ -217,9 +217,8 @@
   function _summaryScaffold(id) {
     return (
       '<div class="tabpane" id="' + id + '-pane-summary" style="padding-top:12px">' +
-          '<p style="font-size:13px;color:var(--fg-2);margin-bottom:12px">'+
-            'A readable view of what you recorded. Every summary states how much '+
-            'of the underlying data it could actually cover.' +
+          '<p style="font-size:13px;color:var(--fg-2);margin-bottom:12px">' +
+            '<span data-i18n="A readable view of what you recorded. Every summary states how much of the underlying data it could actually cover.">A readable view of what you recorded. Every summary states how much of the underlying data it could actually cover.</span>' +
           '</p>' +
           (window.ODSummaries ? window.ODSummaries.controls(id) : '') +
           '<div id="' + id + '-kover" style="margin-top:26px;' +
@@ -282,20 +281,7 @@
       // Filter bar: category chips (populated after cat-count fetch) + sort seg
       '<div id="' + id + '-cats" ' +
         'style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center">' +
-        '<div class="chip on" data-od-act="cat" data-cat="" data-i18n="All kinds">All kinds</div>' +
-        '<div style="flex:1"></div>' +
-        // Scope view: Mine (this profile) / Shared with me / Global / Everything
-        '<div class="seg" title="Which memories to show" data-i18n-title="Which memories to show">' +
-          '<button class="active" data-od-act="scope-view" data-scope="mine" data-i18n="Mine">Mine</button>' +
-          '<button data-od-act="scope-view" data-scope="shared" data-i18n="Shared">Shared</button>' +
-          '<button data-od-act="scope-view" data-scope="global" data-i18n="Global">Global</button>' +
-          '<button data-od-act="scope-view" data-scope="all" data-i18n="All">All</button>' +
-        '</div>' +
-        '<div class="seg">' +
-          '<button class="active" data-od-act="sort" data-sort="created" data-i18n="Newest">Newest</button>' +
-          '<button data-od-act="sort" data-sort="score" data-i18n="Score">Score</button>' +
-          '<button data-od-act="sort" data-sort="importance" data-i18n="Importance">Importance</button>' +
-        '</div>' +
+        _catBarMarkup() +
       '</div>' +
       '<div class="card" id="' + id + '-tbl-wrap">' + _loading('Loading memories…') + '</div>' +
       '<div id="' + id + '-pg" style="margin-top:10px"></div>'
@@ -332,8 +318,8 @@
   }
 
   function _loading(msg) {
-    return '<div style="padding:40px;text-align:center;color:var(--fg-2);font-size:13px">' +
-      _esc(msg) + '</div>';
+    return '<div style="padding:40px;text-align:center;color:var(--fg-2);font-size:13px" ' +
+      'data-i18n="' + _esc(msg) + '">' + _esc(msg) + '</div>';
   }
 
   /* Starter state for Recall Lab.
@@ -355,19 +341,17 @@
 
   function _recallStarter() {
     var chips = RECALL_EGS.map(function (q) {
-      return '<button class="tab" data-od-act="recall-eg" data-q="' + _esc(q) + '">' +
+      return '<button class="tab" data-od-act="recall-eg" data-q="' + _esc(q) + '" data-i18n="' + _esc(q) + '">' +
         _esc(q) + '</button>';
     }).join('');
     return (
       '<div id="od-recall-starter" style="border:1px dashed var(--border);' +
         'border-radius:var(--r-md);padding:22px;color:var(--fg-2);font-size:13px">' +
-        '<div style="font-weight:600;color:var(--fg);margin-bottom:6px">' +
+        '<div style="font-weight:600;color:var(--fg);margin-bottom:6px" data-i18n="Ask a question above to search your memory">' +
           'Ask a question above to search your memory</div>' +
         '<p style="margin:0 0 14px;line-height:1.55">' +
-          'It searches by meaning, not keywords — asking “what database are we using” ' +
-          'can surface a memory that says “switched to Postgres”, even though the two ' +
-          'share no words. Try one:' +
-        '</p>' +
+            '<span data-i18n="It searches by meaning, not keywords — asking “what database are we using” can surface a memory that says “switched to Postgres”, even though the two share no words. Try one:">It searches by meaning, not keywords — asking “what database are we using” can surface a memory that says “switched to Postgres”, even though the two share no words. Try one:</span>' +
+          '</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + chips + '</div>' +
       '</div>'
     );
@@ -418,35 +402,39 @@
   function _rebuildCatBar(id) {
     var bar = document.getElementById(id + '-cats');
     if (!bar) return;
+    bar.innerHTML = _catBarMarkup();
+  }
+
+  function _catBarMarkup() {
     var active = _st.category || '';
     var html = '<div class="chip' + (!active ? ' on' : '') +
-      '" data-od-act="cat" data-cat="">All kinds</div>';
+      '" data-od-act="cat" data-cat="" data-i18n="All kinds">All kinds</div>';
     KNOWN_KINDS.forEach(function (k) {
       var count = _st.catCounts[k.kind] || 0;
       if (count <= 0) return;
       html += '<div class="chip' + (_st.category === k.kind ? ' on' : '') +
         '" data-od-act="cat" data-cat="' + _esc(k.kind) + '">' +
-        _esc(k.label) + ' <span class="cnt">' +
+        '<span data-i18n="' + _esc(k.label) + '">' + _esc(k.label) + '</span> <span class="cnt">' +
         count.toLocaleString() + '</span></div>';
     });
     var sv = _st.scopeView || 'mine';
     html += '<div style="flex:1"></div>' +
-      '<div class="seg" title="Which memories to show">' +
+      '<div class="seg" title="Which memories to show" data-i18n-title="Which memories to show">' +
         ['mine', 'shared', 'global', 'all'].map(function (s) {
           var label = { mine: 'Mine', shared: 'Shared', global: 'Global', all: 'All' }[s];
           return '<button class="' + (sv === s ? 'active' : '') +
-            '" data-od-act="scope-view" data-scope="' + s + '">' + label + '</button>';
+            '" data-od-act="scope-view" data-scope="' + s + '" data-i18n="' + label + '">' + label + '</button>';
         }).join('') +
       '</div>' +
       '<div class="seg">' +
         '<button class="' + (_st.sort === 'created' ? 'active' : '') +
-          '" data-od-act="sort" data-sort="created">Newest</button>' +
+          '" data-od-act="sort" data-sort="created" data-i18n="Newest">Newest</button>' +
         '<button class="' + (_st.sort === 'score' ? 'active' : '') +
-          '" data-od-act="sort" data-sort="score">Score</button>' +
+          '" data-od-act="sort" data-sort="score" data-i18n="Score">Score</button>' +
         '<button class="' + (_st.sort === 'importance' ? 'active' : '') +
-          '" data-od-act="sort" data-sort="importance">Importance</button>' +
+          '" data-od-act="sort" data-sort="importance" data-i18n="Importance">Importance</button>' +
       '</div>';
-    bar.innerHTML = html;
+    return html;
   }
 
   // ── Memories fetch & render ──────────────────────────────────────────────────
@@ -477,7 +465,7 @@
         if (_st.rootId !== id || _st.requestSeq !== requestSeq) return;
         var w = document.getElementById(id + '-tbl-wrap');
         if (w) w.innerHTML = '<div class="card-pad" style="color:var(--danger);text-align:center">' +
-          'Failed to load memories: ' + _esc(err.message) + '</div>';
+          '<span data-i18n="Failed to load memories:">Failed to load memories:</span> ' + _esc(err.message) + '</div>';
       });
   }
 
@@ -504,7 +492,7 @@
 
     if (mems.length === 0) {
       wrap.innerHTML = '<div class="card-pad" style="text-align:center;padding:40px;' +
-        'color:var(--fg-2)">No memories found. Try a different filter.</div>';
+        'color:var(--fg-2)" data-i18n="No memories found. Try a different filter.">No memories found. Try a different filter.</div>';
       _renderPag(id, d);
       return;
     }
@@ -544,8 +532,8 @@
     wrap.innerHTML =
       '<table class="tbl">' +
         '<thead><tr>' +
-          '<th>Memory</th><th>Kind</th><th>Project</th>' +
-          '<th>Importance</th><th>Score</th><th>Created</th>' +
+          '<th data-i18n="Memory">Memory</th><th data-i18n="Kind">Kind</th><th data-i18n="Project">Project</th>' +
+          '<th data-i18n="Importance">Importance</th><th data-i18n="Score">Score</th><th data-i18n="Created">Created</th>' +
         '</tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
       '</table>';
@@ -570,11 +558,11 @@
         '<span>Showing ' + from + '–' + show + ' of ' + tot.toLocaleString() + '</span>' +
         '<div class="seg">' +
           '<button ' + (pg <= 0 ? 'disabled style="opacity:.4"' :
-            'data-od-act="pg" data-page="' + (pg - 1) + '"') + '>← Prev</button>' +
-          '<button disabled style="opacity:.7;cursor:default">Page ' +
+            'data-od-act="pg" data-page="' + (pg - 1) + '"') + ' data-i18n="← Prev">← Prev</button>' +
+          '<button disabled style="opacity:.7;cursor:default"><span data-i18n="Page">Page</span> ' +
             (pg + 1) + ' / ' + (last + 1) + '</button>' +
           '<button ' + (pg >= last ? 'disabled style="opacity:.4"' :
-            'data-od-act="pg" data-page="' + (pg + 1) + '"') + '>Next →</button>' +
+            'data-od-act="pg" data-page="' + (pg + 1) + '"') + ' data-i18n="Next →">Next →</button>' +
         '</div>' +
       '</div>';
   }
@@ -651,7 +639,7 @@
         if (_st.rootId !== id || _st.requestSeq !== requestSeq) return;
         var w = document.getElementById(id + '-tbl-wrap');
         if (w) w.innerHTML = '<div class="card-pad" style="color:var(--danger);text-align:center;' +
-          'padding:24px">Search failed: ' + _esc(err.message) + '</div>';
+          'padding:24px"><span data-i18n="Search failed:">Search failed:</span> ' + _esc(err.message) + '</div>';
       });
     }, 350);
   }
