@@ -147,14 +147,16 @@
     return (
       '<div class="ctl">' +
         '<div>' +
-          '<b style="font-size:13.5px">' + escapeHtml(label) + '</b>' +
+          '<b style="font-size:13.5px" data-i18n="' + escapeHtml(label) + '">' + escapeHtml(label) + '</b>' +
           (sub
-            ? '<div class="muted-info" style="font-size:12.5px;margin-top:2px">' + escapeHtml(sub) + '</div>'
+            ? '<div class="muted-info" style="font-size:12.5px;margin-top:2px" data-i18n="' +
+              escapeHtml(sub) + '">' + escapeHtml(sub) + '</div>'
             : '') +
         '</div>' +
         '<button class="switch" data-switch-id="' + escapeHtml(switchId) + '"' +
           ' id="' + escapeHtml(switchId) + '"' +
-          ' role="switch" aria-checked="false" aria-label="' + escapeHtml(label) + '">' +
+          ' role="switch" aria-checked="false" aria-label="' + escapeHtml(label) +
+          '" data-i18n-aria-label="' + escapeHtml(label) + '">' +
         '</button>' +
       '</div>'
     );
@@ -171,7 +173,7 @@
 
         // Page head
         '<div class="page-head">' +
-          '<h2>Optimize</h2>' +
+          '<h2 data-i18n="Optimize">Optimize</h2>' +
           '<p>SLM saves tokens three ways: a <b>KV Cache</b> (reuses repeated reads/' +
             'searches — no proxy needed), <b>Compression</b> (reversible shrink of large' +
             ' tool output), and an optional <b>Proxy</b> (auto-intercepts every LLM call' +
@@ -191,7 +193,7 @@
             ' style="padding:5px 12px;font-size:12.5px;border-radius:var(--r-md);' +
                     'border:1px solid var(--warn);background:transparent;' +
                     'color:var(--warn-text);cursor:pointer;font-weight:600">' +
-            'Retry' +
+            '<span data-i18n="Retry">Retry</span>' +
           '</button>' +
         '</div>' +
 
@@ -201,7 +203,7 @@
         '<div id="od-opt-unused-note" style="display:none;margin-bottom:14px;' +
           'padding:12px 14px;border:1px dashed var(--border);border-radius:var(--r-md);' +
           'font-size:13px;color:var(--fg-2);line-height:1.6">' +
-          '<strong style="color:var(--fg)">Enabled, but nothing has used it yet.</strong> ' +
+          '<strong style="color:var(--fg)" data-i18n="Enabled, but nothing has used it yet.">Enabled, but nothing has used it yet.</strong> ' +
           'Caching and compression are opt-in: your AI assistant has to ask for ' +
           'them. Turning them on here does not make savings happen by itself — ' +
           'the numbers below stay at zero until an assistant calls them.' +
@@ -213,20 +215,20 @@
           // Tokens saved
           '<div class="card kpi">' +
             '<div class="label">' +
-              '<span data-ic="bolt"></span> Tokens saved' +
+              '<span data-ic="bolt"></span> <span data-i18n="Tokens saved">Tokens saved</span>' +
             '</div>' +
             '<div class="value num" id="od-opt-tokens-saved">—</div>' +
             // Was a hardcoded "▲ this month" delta — an upward trend indicator
             // that no code ever set from data, on a counter that is cumulative
             // since install and not monthly at all. Both halves of that label
             // were wrong. State what the number actually is.
-            '<div class="delta" id="od-opt-tokens-delta">since install</div>' +
+            '<div class="delta" id="od-opt-tokens-delta" data-i18n="since install">since install</div>' +
           '</div>' +
 
           // Cache hit rate + sparkline
           '<div class="card kpi">' +
             '<div class="label">' +
-              '<span data-ic="optimize"></span> Cache hit rate' +
+              '<span data-ic="optimize"></span> <span data-i18n="Cache hit rate">Cache hit rate</span>' +
             '</div>' +
             '<div class="value num" id="od-opt-hit-rate">—</div>' +
             '<div class="spark" id="od-opt-hit-rate-spark"></div>' +
@@ -235,7 +237,7 @@
           // Compression ratio
           '<div class="card kpi">' +
             '<div class="label">' +
-              '<span data-ic="memories"></span> Compression ratio' +
+              '<span data-ic="memories"></span> <span data-i18n="Compression ratio">Compression ratio</span>' +
             '</div>' +
             '<div class="value num" id="od-opt-compress-ratio">—</div>' +
           '</div>' +
@@ -243,7 +245,7 @@
           // Cost saved
           '<div class="card kpi">' +
             '<div class="label">' +
-              '<span data-ic="shield"></span> Est. saved' +
+              '<span data-ic="shield"></span> <span data-i18n="Est. saved">Est. saved</span>' +
             '</div>' +
             '<div class="value num" id="od-opt-usd-saved">—</div>' +
             '<div class="dim" style="font-size:12px;margin-top:4px" id="od-opt-inr-saved">—</div>' +
@@ -257,7 +259,7 @@
           // LEFT — optimization surfaces + controls
           '<div class="card">' +
             '<div class="card-head">' +
-              '<h3>Optimization surfaces</h3>' +
+              '<h3 data-i18n="Optimization surfaces">Optimization surfaces</h3>' +
             '</div>' +
 
             // Config error band
@@ -270,7 +272,7 @@
                 ' style="margin-left:12px;padding:3px 10px;font-size:12px;' +
                         'border-radius:5px;border:1px solid var(--danger);' +
                         'background:transparent;color:var(--danger-text);cursor:pointer">' +
-                'Retry' +
+                '<span data-i18n="Retry">Retry</span>' +
               '</button>' +
             '</div>' +
 
@@ -312,14 +314,14 @@
               // Compression mode — safe | aggressive (only two valid API values)
               '<div class="ctl">' +
                 '<div>' +
-                  '<b style="font-size:13.5px">Compression mode</b>' +
+                  '<b style="font-size:13.5px" data-i18n="Compression mode">Compression mode</b>' +
                   '<div class="muted-info" style="font-size:12.5px;margin-top:2px">' +
-                    'safe = lossless structural; aggressive may reduce output fidelity' +
+                    '<span data-i18n="safe = lossless structural; aggressive may reduce output fidelity">safe = lossless structural; aggressive may reduce output fidelity</span>' +
                   '</div>' +
                 '</div>' +
                 '<div class="seg" id="od-opt-mode-seg">' +
-                  '<button data-mode="safe">safe</button>' +
-                  '<button data-mode="aggressive">aggressive</button>' +
+                  '<button data-mode="safe" data-i18n="safe">safe</button>' +
+                  '<button data-mode="aggressive" data-i18n="aggressive">aggressive</button>' +
                 '</div>' +
               '</div>' +
 
@@ -329,7 +331,7 @@
             '<div style="padding:16px 20px 20px;border-top:1px solid var(--border)">' +
               '<button id="od-opt-clear-cache" class="btn ghost"' +
                 ' style="color:var(--danger-text);border-color:var(--danger-text)">' +
-                'Clear cache (llmcache.db)' +
+                '<span data-i18n="Clear cache (llmcache.db)">Clear cache (llmcache.db)</span>' +
               '</button>' +
               '<span id="od-opt-clear-msg"' +
                 ' style="display:none;margin-left:12px;font-size:12.5px;color:var(--ok)">' +
@@ -344,14 +346,14 @@
           // Per-provider saved tokens show aggregate total from API.
           '<div class="card">' +
             '<div class="card-head">' +
-              '<h3>Savings by provider</h3>' +
-              '<span class="sub">input / output per 1M tokens</span>' +
+              '<h3 data-i18n="Savings by provider">Savings by provider</h3>' +
+              '<span class="sub" data-i18n="input / output per 1M tokens">input / output per 1M tokens</span>' +
             '</div>' +
             '<div class="card-pad">' +
               '<table class="tbl" id="od-opt-prov">' +
                 '<thead>' +
                   '<tr>' +
-                    '<th>Provider</th><th>Price / 1M</th><th>Saved (M tok)</th>' +
+                    '<th data-i18n="Provider">Provider</th><th data-i18n="Price / 1M">Price / 1M</th><th data-i18n="Saved (M tok)">Saved (M tok)</th>' +
                   '</tr>' +
                 '</thead>' +
                 '<tbody id="od-opt-prov-body">' +
@@ -366,18 +368,18 @@
         // Activity chart
         '<div class="card" style="margin-top:16px">' +
           '<div class="card-head">' +
-            '<h3>Cache &amp; compression activity</h3>' +
-            '<span class="sub">hits vs misses · last 24h</span>' +
+            '<h3 data-i18n="Cache &amp; compression activity">Cache &amp; compression activity</h3>' +
+            '<span class="sub" data-i18n="hits vs misses · last 24h">hits vs misses · last 24h</span>' +
           '</div>' +
           '<div class="card-pad">' +
             '<div class="bars" id="od-opt-bars" style="height:110px"></div>' +
             '<div style="display:flex;gap:20px;margin-top:12px;font-size:12.5px">' +
               '<span><b class="num" id="od-opt-stat-hits">—</b>' +
-                ' <span class="muted-info">hits</span></span>' +
+                ' <span class="muted-info" data-i18n="hits">hits</span></span>' +
               '<span><b class="num" id="od-opt-stat-misses">—</b>' +
-                ' <span class="muted-info">misses</span></span>' +
+                ' <span class="muted-info" data-i18n="misses">misses</span></span>' +
               '<span><b class="num" id="od-opt-stat-runs">—</b>' +
-                ' <span class="muted-info">CCR objects stored</span></span>' +
+                ' <span class="muted-info" data-i18n="CCR objects stored">CCR objects stored</span></span>' +
             '</div>' +
           '</div>' +
         '</div>' +

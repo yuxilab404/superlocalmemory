@@ -40,16 +40,16 @@
         // negotiated contract, and which runs were observed. The explanation
         // below it is the same for everyone; this part is about YOUR install.
         '<div class="card" style="margin-bottom:16px">' +
-          '<div class="card-head"><h3>Bridge status</h3>' +
-            '<span class="sub">observation only \u2014 never learns from these runs</span>' +
+          '<div class="card-head"><h3 data-i18n="Bridge status">Bridge status</h3>' +
+            '<span class="sub" data-i18n="observation only \u2014 never learns from these runs">observation only \u2014 never learns from these runs</span>' +
           '</div>' +
           '<div class="card-pad" id="od-bl-evidence">' +
-            '<div style="font-size:13px;color:var(--fg-2)">Checking bridge\u2026</div>' +
+            '<div style="font-size:13px;color:var(--fg-2)" data-i18n="Checking bridge\u2026">Checking bridge\u2026</div>' +
           '</div>' +
         '</div>' +
 
         '<div class="page-head" style="margin-bottom:16px">' +
-          '<h2 style="font-size:20px;margin-bottom:6px">Bounded Loops</h2>' +
+          '<h2 style="font-size:20px;margin-bottom:6px" data-i18n="Bounded Loops">Bounded Loops</h2>' +
           '<p style="font-size:13.5px">An iteration control pattern for agentic ' +
             'frameworks &mdash; the loop advances only when an <strong>independent ' +
             'gate</strong> passes, not when the agent claims success. Prevents ' +
@@ -60,7 +60,7 @@
         '<div class="grid" style="grid-template-columns:1fr 1fr;align-items:start;margin-bottom:16px">' +
 
           '<div class="card">' +
-            '<div class="card-head"><h3>How it works</h3></div>' +
+            '<div class="card-head"><h3 data-i18n="How it works">How it works</h3></div>' +
             '<div class="card-pad">' +
               '<p style="font-size:13px;line-height:1.6;margin-bottom:12px">' +
                 'Standard agentic loops let the model declare itself done &mdash; ' +
@@ -92,7 +92,7 @@
           '</div>' +
 
           '<div class="card">' +
-            '<div class="card-head"><h3>Run it: CLI &middot; command &middot; MCP</h3></div>' +
+            '<div class="card-head"><h3 data-i18n="Run it: CLI · command · MCP">Run it: CLI &middot; command &middot; MCP</h3></div>' +
             '<div class="card-pad">' +
               '<p style="font-size:13px;margin-bottom:14px">' +
                 'Bounded loops ship on three surfaces &mdash; the same engine and ' +
@@ -103,15 +103,15 @@
               '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm loop demo</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">Run a live demo bounded loop</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="Run a live demo bounded loop">Run a live demo bounded loop</span>' +
                 '</div>' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm loop history</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">List loop runs for this profile</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="List loop runs for this profile">List loop runs for this profile</span>' +
                 '</div>' +
                 '<div class="list-row">' +
                   '<span class="mono" style="min-width:190px;font-size:13px">slm loop show &lt;run_id&gt;</span>' +
-                  '<span style="font-size:12.5px;color:var(--fg-2)">Inspect a run lap-by-lap</span>' +
+                  '<span style="font-size:12.5px;color:var(--fg-2)" data-i18n="Inspect a run lap-by-lap">Inspect a run lap-by-lap</span>' +
                 '</div>' +
               '</div>' +
 
@@ -151,7 +151,7 @@
 
         // Framework adapters note
         '<div class="card">' +
-          '<div class="card-head"><h3>Framework adapters</h3></div>' +
+          '<div class="card-head"><h3 data-i18n="Framework adapters">Framework adapters</h3></div>' +
           '<div class="card-pad">' +
             '<p style="font-size:13px;line-height:1.6;margin-bottom:14px">' +
               'Bounded loops integrate with any agentic framework that supports ' +
@@ -232,17 +232,18 @@
   }
 
   function _blNote(msg) {
-    return '<div style="font-size:13px;color:var(--fg-2)">' + esc(msg) + '</div>';
+    return '<div style="font-size:13px;color:var(--fg-2)" data-i18n="' +
+      esc(msg) + '">' + esc(msg) + '</div>';
   }
 
   function renderBoundedLoopsEvidence(d) {
     var installed = d.installed;
     var runs = d.runs || [];
     var badge = installed === true
-      ? '<span class="badge ok">installed</span>'
+      ? '<span class="badge ok" data-i18n="installed">installed</span>'
       : (installed === false
-          ? '<span class="badge neutral">not installed</span>'
-          : '<span class="badge warn">unknown</span>');
+          ? '<span class="badge neutral" data-i18n="not installed">not installed</span>'
+          : '<span class="badge warn" data-i18n="unknown">unknown</span>');
 
     var head =
       '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
@@ -304,7 +305,7 @@
           'text-overflow:ellipsis;white-space:nowrap">' +
           esc(r.run_ref || r.run_id) + '</span>' +
         (r.demonstration
-          ? '<span class="badge neutral" style="margin-right:8px">demo</span>' : '') +
+          ? '<span class="badge neutral" style="margin-right:8px" data-i18n="demo">demo</span>' : '') +
         '<span class="badge ' + cls + '" style="margin-right:8px">' + esc(r.outcome) + '</span>' +
         '<span style="font-size:12px;color:var(--fg-2)">' + state + '</span>' +
         '<span style="font-size:12px;color:var(--fg-3);margin-left:10px">seq ' +

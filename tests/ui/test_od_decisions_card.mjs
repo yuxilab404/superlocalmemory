@@ -48,7 +48,7 @@ describe('Recent decisions by your agents card', () => {
   it('is in the page with its script stamped', () => {
     assert.match(HTML, /id="dash-decisions-card" hidden/);
     assert.match(HTML, /static\/js\/od-decisions\.js\?v=[0-9a-f]{8}/);
-    assert.match(HTML, /<h3>Recent decisions by your agents<\/h3>/);
+    assert.match(HTML, /<h3\b[^>]*>Recent decisions by your agents<\/h3>/);
   });
 
   it('stays hidden when nothing was decided', async () => {

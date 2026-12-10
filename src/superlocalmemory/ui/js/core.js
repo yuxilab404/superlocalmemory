@@ -387,10 +387,12 @@ async function checkVersionFingerprint() {
             // safe because server version converges on second attempt.
         }
         try {
-            // Preserve theme; drop everything else that might be stale.
+            // Preserve interface preferences; drop caches that might be stale.
             var theme = localStorage.getItem('slm-theme');
+            var locale = localStorage.getItem('slm-locale');
             localStorage.clear();
             if (theme) localStorage.setItem('slm-theme', theme);
+            if (locale === 'en' || locale === 'zh-CN') localStorage.setItem('slm-locale', locale);
         } catch (e) { /* localStorage may be blocked */ }
         console.info('[slm] daemon upgraded', pageVersion, '->', serverVersion,
             '— reloading');
@@ -563,6 +565,7 @@ function showPaneError(containerId, message, onRetry, slotMode) {
         var btn = document.createElement('button');
         btn.className = 'btn btn-sm btn-outline-danger pane-error-retry';
         btn.textContent = 'Retry';
+        btn.setAttribute('data-i18n', 'Retry');
         // Capture onRetry lexically to avoid closure issues in IIFEs (CRIT-1)
         (function(cb) {
             btn.addEventListener('click', function() { cb(); });

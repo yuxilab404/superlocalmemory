@@ -542,7 +542,9 @@ document.getElementById('quick-store-btn')?.addEventListener('click', async func
     var btn = this, input = document.getElementById('quick-store-input');
     var content = input ? input.value.trim() : '';
     if (!content) return;
-    btn.disabled = true; btn.textContent = 'Storing…';
+    btn.disabled = true;
+    btn.setAttribute('data-i18n', 'Storing…');
+    btn.textContent = 'Storing…';
     try {
         var token = await dashboardInstallToken();
         if (!token) throw new Error('local write credential unavailable');
@@ -562,7 +564,9 @@ document.getElementById('quick-store-btn')?.addEventListener('click', async func
     } catch(e) {
         showToast('Store failed: ' + e.message);
     } finally {
-        btn.disabled = false; btn.textContent = 'Store';
+        btn.disabled = false;
+        btn.setAttribute('data-i18n', 'Store');
+        btn.textContent = 'Store';
     }
 });
 
@@ -572,7 +576,7 @@ document.getElementById('quick-recall-btn')?.addEventListener('click', function(
     var query = qEl ? qEl.value.trim() : '';
     if (!query) return;
     var div = document.getElementById('quick-recall-results');
-    if (div) div.innerHTML = '<span style="color:var(--fg-2);font-size:12px">Searching…</span>';
+    if (div) div.innerHTML = '<span style="color:var(--fg-2);font-size:12px" data-i18n="Searching…">Searching…</span>';
     btn.disabled = true;
     fetch('/api/search', {
         method: 'POST', credentials: 'same-origin',
@@ -588,7 +592,7 @@ document.getElementById('quick-recall-btn')?.addEventListener('click', function(
         var div = document.getElementById('quick-recall-results');
         if (!div) return;
         if (!data.results || data.results.length === 0) {
-            div.textContent = 'No results found.';
+            div.innerHTML = '<span data-i18n="No results found.">No results found.</span>';
             return;
         }
         div.textContent = '';
@@ -608,6 +612,11 @@ document.getElementById('quick-recall-btn')?.addEventListener('click', function(
     }).catch(function(e) {
         btn.disabled = false;
         var div = document.getElementById('quick-recall-results');
-        if (div) div.textContent = 'Search failed: ' + e.message;
+        if (div) {
+            var label = document.createElement('span');
+            label.setAttribute('data-i18n', 'Search failed:');
+            label.textContent = 'Search failed:';
+            div.replaceChildren(label, document.createTextNode(' ' + e.message));
+        }
     });
 });
