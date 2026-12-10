@@ -38,6 +38,7 @@ describe('dashboard language', () => {
     for (const marker of ['data-i18n', 'data-i18n-title', 'data-i18n-placeholder', 'data-i18n-aria-label', 'data-i18n-aria-description', 'data-i18n-alt']) {
       for (const node of page.querySelectorAll('[' + marker + ']')) {
         const source = node.getAttribute(marker);
+        if (marker === 'data-i18n') assert.equal(node.children.length, 0, 'Text marker must be on a leaf: ' + source);
         assert.notEqual(h.window.slmTranslate(source, 'zh-CN'), source, marker + ': ' + source);
         assert.equal(h.window.slmTranslate(source, 'en'), source);
       }

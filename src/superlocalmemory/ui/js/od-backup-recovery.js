@@ -6,7 +6,13 @@
       return r.json().then(function (d) { if (!r.ok || d.error) throw new Error(d.detail || d.error || 'Recovery request failed.'); return d; });
     });
   }
-  function button(label) { var b = document.createElement('button'); b.textContent = label; b.type = 'button'; b.className = 'btn sm'; return b; }
+  function button(label) {
+    var b = document.createElement('button');
+    slmSetLabel(b, label);
+    b.type = 'button';
+    b.className = 'btn sm';
+    return b;
+  }
   function actions(cell, backup, auth) {
     if (!backup.recovery_id) {
       var legacy = button('Verify database'); cell.appendChild(legacy);
@@ -31,10 +37,16 @@
     var old = cell.querySelector('.recovery-preview'); if (old) old.remove();
     var box = document.createElement('div'); box.className = 'recovery-preview';
     var info = document.createElement('p');
-    info.textContent = 'Verified backup from ' + data.created + '. Includes: ' + data.stores.join(', ') +
-      '. Excludes: ' + data.omissions.join(', ') + '. Accounts, sessions and the sign-in setting stay as they are now. The daemon will stop and restart. Changes made since this backup may be lost. A safety copy is kept.';
-    var label = document.createElement('label'); label.textContent = 'Type RESTORE to confirm: '; label.setAttribute("data-i18n", "Type RESTORE to confirm: ");
-    var input = document.createElement('input'); input.type = 'text'; input.setAttribute('aria-label', 'Type RESTORE to confirm'); input.setAttribute("data-i18n-aria-label", "Type RESTORE to confirm"); label.appendChild(input);
+    slmSetLabel(info, [
+      'Verified backup from {0}. Includes: {1}. Excludes: {2}. Accounts, sessions and the sign-in setting stay as they are now. The daemon will stop and restart. Changes made since this backup may be lost. A safety copy is kept.',
+      data.created, data.stores.join(', '), data.omissions.join(', '),
+    ]);
+    var label = document.createElement('label');
+    var prompt = slmSetLabel(document.createElement('span'), 'Type RESTORE to confirm: ');
+    var input = document.createElement('input');
+    input.type = 'text';
+    slmSetLabel(input, 'Type RESTORE to confirm', 'aria-label');
+    label.append(prompt, input);
     var restore = button('Restore this backup'); restore.disabled = true;
     input.addEventListener('input', function () { restore.disabled = input.value !== 'RESTORE'; });
     var status = document.createElement('p'); status.setAttribute('role', 'status');

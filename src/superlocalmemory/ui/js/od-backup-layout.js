@@ -403,7 +403,8 @@
     var thead = el('thead');
     var headTr = el('tr');
     ['When', 'Scope', 'Size', 'Destination', 'Status', ''].forEach(function (h) {
-      var th = el('th', { text: h });
+      var th = el('th');
+      if (h) slmSetLabel(th, h);
       headTr.appendChild(th);
     });
     thead.appendChild(headTr);
@@ -418,7 +419,10 @@
       tr.appendChild(tdWhen);
       // Scope
       var tdScope = el('td');
-      tdScope.textContent = fmtScope(bk);
+      var scope = fmtScope(bk);
+      if (['Memories · Learning · Config', 'Memories', 'Learning data', 'Config & profiles'].includes(scope)) {
+        slmSetLabel(tdScope, scope);
+      } else tdScope.textContent = scope;
       tr.appendChild(tdScope);
       // Size
       var tdSize = el('td'); tdSize.className = 'num';
@@ -427,7 +431,8 @@
       // Destination
       var tdDest = el('td'); tdDest.className = 'mono';
       tdDest.style.fontSize = '12px';
-      tdDest.textContent = fmtDest(bk);
+      if (bk.destination || bk.dest) tdDest.textContent = fmtDest(bk);
+      else slmSetLabel(tdDest, ['local · {0}', '~/.slm/backups']);
       tr.appendChild(tdDest);
       // Status badge
       var tdStatus = el('td');
@@ -436,7 +441,11 @@
       statusBadge.className = 'badge ' +
         (statusTxt === 'Complete' || statusTxt === 'ok' ? 'ok' :
          statusTxt === 'Partial' ? 'warn' : 'danger');
-      statusBadge.innerHTML = '<span class="dot"></span>' + esc(statusTxt);
+      statusBadge.innerHTML = '<span class="dot"></span>';
+      var statusLabel = el('span');
+      if (['Complete', 'Partial', 'Failed', 'ok'].includes(statusTxt)) slmSetLabel(statusLabel, statusTxt);
+      else statusLabel.textContent = statusTxt;
+      statusBadge.appendChild(statusLabel);
       tdStatus.appendChild(statusBadge);
       tr.appendChild(tdStatus);
       // Preview is verified by the server before a typed offline restore.

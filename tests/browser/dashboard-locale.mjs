@@ -76,6 +76,10 @@ const fixtures = {
   '/api/profiles': { active_profile: 'Settings', profiles: [{ name: 'Settings' }, { name: 'Answer Check' }] },
   '/api/memories': { total: 0, memories: [] },
   '/api/backup/recovery/status': null,
+  '/api/backup/recovery/list': { backups: [
+    { recovery_id: 'fixture-backup', filename: 'fixture.zip', created: '2026-12-01', size_mb: 1, status: 'Complete' },
+  ] },
+  '/api/backup/recovery/verify': { id: 'fixture-backup', created: '2026-12-01', stores: ['memory.db'], omissions: ['secrets'] },
   '/internal/token': { token: 'browser-fixture' },
 };
 const launch = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
@@ -88,6 +92,7 @@ try {
   let upgradedVersion;
   let summaryMode = 'normal';
   let deletes = 0;
+  let restores = 0;
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin !== base.origin) return route.abort();
@@ -114,6 +119,7 @@ try {
       return route.fulfill({ json: url.searchParams.get('include_dashboard') === 'true' ? checkSummary : { enabled: true } });
     }
     if (path === '/api/v3/answer-check/history' && route.request().method() === 'DELETE') deletes++;
+    if (path === '/api/backup/recovery/restore') restores++;
     return route.fulfill({ json: Object.hasOwn(fixtures, path) ? fixtures[path] : {} });
   });
   const response = await page.goto(base.href);
@@ -252,6 +258,29 @@ try {
   await text('#od-agents-kpi-profile', '配置档案：Settings');
   await text('#od-agents-grid', '调用方声明 1 条');
   await text('#od-agents-table', 'Save');
+
+  await navigate('backup-pane');
+  await language.selectOption('en');
+  const backup = page.locator('#backup-pane');
+  const recovery = backup.locator('.recovery-preview');
+  const confirmation = recovery.locator('input');
+  await backup.getByRole('button', { name: 'Verify / restore' }).click();
+  await confirmation.fill('RESTORE');
+  assert.equal(await recovery.getByRole('button', { name: 'Restore this backup' }).isEnabled(), true);
+  await language.selectOption('zh-CN');
+  await text('.recovery-preview label', '输入 RESTORE 以确认');
+  assert.equal(await confirmation.count(), 1, 'Switching to Chinese keeps the restore input');
+  assert.equal(await confirmation.inputValue(), 'RESTORE');
+  assert.equal(await recovery.getByRole('button', { name: '恢复此备份' }).isEnabled(), true);
+  await recovery.getByRole('button', { name: '取消' }).click();
+  await backup.getByRole('button', { name: '验证 / 恢复' }).click();
+  await confirmation.waitFor();
+  const restore = recovery.getByRole('button', { name: '恢复此备份' });
+  assert.equal(await restore.isDisabled(), true);
+  await confirmation.fill('RESTORE');
+  assert.equal(await restore.isEnabled(), true);
+  await recovery.getByRole('button', { name: '取消' }).click();
+  assert.equal(restores, 0);
 
   await navigate('dashboard-pane');
   await text('#dash-wiki-body', '重建页面');

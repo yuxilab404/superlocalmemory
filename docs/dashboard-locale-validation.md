@@ -26,7 +26,7 @@ The browser regression loads the real unified daemon entry point at `/`, opens e
 | Bot messages | Feature-enabled navigation, peer filter, consent instructions and setup link. |
 | Bounded Loops | Feature-enabled navigation, bridge status, empty observation history and in-app guidance. |
 | Settings | Mode and provider selection, search and configuration controls. |
-| Cloud Backup | Unconfigured destinations, backup scope, schedule and local copy guidance. |
+| Cloud Backup | Unconfigured destinations, backup scope, schedule and a populated backup. Verify/restore preserves the typed confirmation and enabled button when switching locales. It also opens correctly in Chinese. The fixture cancels before submitting a restore. |
 
 Shared coverage includes the shell's local-first and help labels, company mode's first-run and returning-user gates, the strict-mode key prompt, an accessible form placeholder, rerendering, a normal reload and a simulated version change. A memory containing the exact English button label `Save` and a question containing `Settings` remain literal.
 
