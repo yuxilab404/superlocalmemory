@@ -46,7 +46,7 @@ const UI = join(__dirname, '../../src/superlocalmemory/ui');
 
 //: Files whose cache-bust param is content-derived. Add a file here once its
 //: `?v=` is switched from a hand-picked number to a content hash.
-const HASHED = ['od-brain.js', 'od-graph.js', 'fact-detail.js', 'od-memories.js',
+const HASHED = ['core.js', 'i18n.js', 'od-brain.js', 'od-graph.js', 'fact-detail.js', 'od-memories.js',
                 'od-optimize.js', 'od-mesh.js', 'od-boundedloops.js',
                 // 4.1.20: the nav and Settings change with the Answer Check tab;
                 // a hand-numbered ?v= would keep serving the old nav after upgrade.

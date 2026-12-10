@@ -211,6 +211,17 @@
   /* ================================================================
      Build sidebar HTML
   ================================================================ */
+  // NAV is a constant set of display labels, never data from the daemon.
+  function navLabel(label) {
+    var escaped = label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return '<span data-i18n="' + escaped + '">' + escaped + '</span>';
+  }
+
+  function setNavLabel(element, source) {
+    element.setAttribute('data-i18n', source);
+    element.textContent = source;
+  }
+
   function buildSidebarHTML(activePane) {
     var html =
       '<div class="brand">' +
@@ -220,15 +231,15 @@
       '<nav class="nav">';
 
     NAV.forEach(function (grp) {
-      html += '<div class="nav-group-label">' + grp.g + '</div>';
+      html += '<div class="nav-group-label">' + navLabel(grp.g) + '</div>';
       grp.items.forEach(function (it) {
         var on   = it.k === activePane ? ' active' : '';
         var hero = it.hero ? ' hero' : '';
-        var tag  = it.tag ? '<span class="tag">' + it.tag + '</span>' : '';
+        var tag  = it.tag ? '<span class="tag" data-i18n="' + it.tag + '">' + it.tag + '</span>' : '';
         html +=
           '<a class="nav-link' + on + hero + '" data-tab="' + it.k + '" ' +
           'role="button" tabindex="0" aria-controls="' + it.k + '">' +
-          svg(it.i) + '<span>' + it.t + '</span>' + tag +
+          svg(it.i) + navLabel(it.t) + tag +
           '</a>';
       });
     });
@@ -287,8 +298,8 @@
     if (item) {
       var crumbEl = document.getElementById('topbar-crumb');
       var headEl  = document.getElementById('topbar-heading');
-      if (crumbEl) crumbEl.textContent = item.crumb || '';
-      if (headEl)  headEl.textContent  = item.t;
+      if (crumbEl) setNavLabel(crumbEl, item.crumb || '');
+      if (headEl) setNavLabel(headEl, item.t);
     }
 
     // Mount the owning renderer before dispatching any legacy event. Returning

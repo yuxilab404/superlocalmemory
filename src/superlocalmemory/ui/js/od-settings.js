@@ -193,6 +193,7 @@
     var b = el('button', { type:'button', id: P + '-' + id });
     b.className = 'btn sm ' + (pri ? 'primary' : 'ghost');
     b.textContent = txt;
+    b.setAttribute('data-i18n', txt);
     return b;
   }
   function makeSt(id) {
