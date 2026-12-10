@@ -26,15 +26,19 @@ pytestmark = pytest.mark.skipif(_NODE is None, reason="no JS runtime available")
 
 _HARNESS = r"""
 const fs = require('node:fs');
+const vm = require('node:vm');
 const noop = () => {};
-globalThis.window = {addEventListener: noop};
+globalThis.window = globalThis;
+window.addEventListener = noop;
 globalThis.document = {addEventListener: noop, getElementById: () => null,
                        querySelector: () => null};
 globalThis.fetch = () => Promise.resolve({ok: false, json: () => ({})});
-const dash = fs.readFileSync(process.argv[1], 'utf8');
+// Use the same shared label formatter and script order as index.html.
+vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'), {filename: process.argv[1]});
+const dash = fs.readFileSync(process.argv[2], 'utf8');
 const {answerCheckSummaryText} = new Function(dash + '; return {answerCheckSummaryText};')();
-new Function(fs.readFileSync(process.argv[2], 'utf8'))();
-const statuses = JSON.parse(process.argv[3]);
+new Function(fs.readFileSync(process.argv[3], 'utf8'))();
+const statuses = JSON.parse(process.argv[4]);
 process.stdout.write(JSON.stringify(statuses.map(s => ({
   card: answerCheckSummaryText(s),
   radio: window.SLMAnswerCheck.effectiveMode(s),
@@ -44,8 +48,8 @@ process.stdout.write(JSON.stringify(statuses.map(s => ({
 
 def _run(*statuses: dict) -> list[dict]:
     proc = subprocess.run(
-        [_NODE, "-e", _HARNESS, str(_UI / "dashboard.js"), str(_UI / "answer-check.js"),
-         json.dumps(list(statuses))],
+        [_NODE, "-e", _HARNESS, str(_UI / "core.js"), str(_UI / "dashboard.js"),
+         str(_UI / "answer-check.js"), json.dumps(list(statuses))],
         capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)
