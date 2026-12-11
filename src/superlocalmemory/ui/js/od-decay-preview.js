@@ -43,6 +43,7 @@
     DECAY_TRUSTS.forEach(function (t) {
       var span = document.createElement('span');
       span.textContent = t.label;
+      span.setAttribute('data-i18n', t.label);
       Object.assign(span.style, { fontSize:'10.5px', color:'var(--fg-2)', fontFamily:'var(--font-mono)', borderBottom:'2px solid ' + t.color });
       key.appendChild(span);
     });

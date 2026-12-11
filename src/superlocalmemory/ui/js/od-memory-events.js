@@ -135,17 +135,17 @@
           var scopeVal = (document.getElementById('od-scope-sel') || {}).value || 'personal';
           var sharedVal = ((document.getElementById('od-scope-shared') || {}).value || '').trim();
           if (scopeVal === 'shared' && !sharedVal) {
-            showToast('Enter at least one profile to share with'); return;
+            showToast('Enter at least one profile to share with', undefined, true); return;
           }
           _getMutToken().then(function (tok) {
-            if (!tok) { showToast('Auth unavailable — reload the page'); return; }
+            if (!tok) { showToast('Auth unavailable — reload the page', undefined, true); return; }
             fetch('/api/memories/' + encodeURIComponent(smid) + '/scope', {
               method: 'PATCH', credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json', 'X-Install-Token': tok },
               body: JSON.stringify({ scope: scopeVal, shared_with: sharedVal }),
             })
               .then(ctx._readWriteResponse)
-              .then(function () { showToast('Scope updated → ' + scopeVal); ctx._closeDrawer(); _loadMem(ctx.state.rootId); })
+              .then(function () { showToast('Scope updated → ' + scopeVal, undefined, ['Scope updated → {0}', scopeVal]); ctx._closeDrawer(); _loadMem(ctx.state.rootId); })
               .catch(function (e) { ctx._showWriteFailure(e, el); });
           });
           return;
@@ -153,15 +153,15 @@
         if (act === 'save-edit' || act === 'confirm-del') {
           var rid = ctx.state.rootId, isDel = act === 'confirm-del', mid = el.dataset.mid;
           var content = isDel ? '' : ((document.getElementById('od-ea') || {}).value || '').trim();
-          if (!isDel && !content) { showToast('Content cannot be empty'); return; }
+          if (!isDel && !content) { showToast('Content cannot be empty', undefined, true); return; }
           _getMutToken().then(function (tok) {
-            if (!tok) { showToast('Auth unavailable — reload the page'); return; }
+            if (!tok) { showToast('Auth unavailable — reload the page', undefined, true); return; }
             var opts = isDel
               ? {method:'DELETE',credentials:'same-origin',headers:{'X-Install-Token':tok}}
               : {method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Install-Token':tok},body:JSON.stringify({content:content})};
             fetch('/api/memories/' + encodeURIComponent(mid), opts)
               .then(ctx._readWriteResponse)
-              .then(function () { showToast(isDel ? 'Memory deleted' : 'Memory updated'); ctx._closeDrawer(); _loadMem(rid); })
+              .then(function () { showToast(isDel ? 'Memory deleted' : 'Memory updated', undefined, true); ctx._closeDrawer(); _loadMem(rid); })
               .catch(function (e) { ctx._showWriteFailure(e, el); });
           });
           return;

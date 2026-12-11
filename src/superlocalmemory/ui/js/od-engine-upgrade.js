@@ -83,9 +83,9 @@
     }, function () {
       _busy = true;
       goBtn.disabled = true;
-      note.textContent = 'Starting…';
+      note.textContent = 'Starting…'; note.setAttribute("data-i18n", "Starting…");
       _post(API + '/upgrade', {}).then(function (r) { return r.json(); }).then(function (body) {
-        note.textContent = 'Started: your memories are being re-read in the background.';
+        note.textContent = 'Started: your memories are being re-read in the background.'; note.setAttribute("data-i18n", "Started: your memories are being re-read in the background.");
         if (window.odReindex) window.odReindex.track(body);
       }).catch(function (e) {
         _busy = false;
@@ -115,9 +115,9 @@
       title: 'Roll back the memory engine', target: 'Memory engine',
       consequence: 'Goes back to the previous engine. Recall keeps working while it does.', confirmLabel: 'Roll back',
     }, function () {
-      note.textContent = 'Starting…';
+      note.textContent = 'Starting…'; note.setAttribute("data-i18n", "Starting…");
       _post(API + '/rollback', {}).then(function (r) { return r.json(); }).then(function (body) {
-        note.textContent = 'Rolling back in the background.';
+        note.textContent = 'Rolling back in the background.'; note.setAttribute("data-i18n", "Rolling back in the background.");
         if (window.odReindex) window.odReindex.track(body);
       }).catch(function (e) { note.textContent = failText(e, 'Could not roll back.'); });
     });

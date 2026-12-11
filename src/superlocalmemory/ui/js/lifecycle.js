@@ -48,8 +48,11 @@ async function loadLifecycle() {
             if (statesRow) statesRow.parentNode.insertBefore(pinnedInfo, statesRow.nextSibling);
         }
         var pinCount = data._pinned || 0;
-        pinnedInfo.innerHTML = '<i class="bi bi-pin-angle"></i> ' + pinCount + ' pinned facts (protected from demotion). ' +
-            '<span class="text-muted" style="font-size:11px;">Active = full weight | Warm = 0.7x | Cold = 0.3x | Archived = deep recall only</span>';
+        pinnedInfo.innerHTML = '<i class="bi bi-pin-angle"></i> <span></span> ' +
+            '<span class="text-muted" style="font-size:11px;"></span>';
+        var infoLabels = pinnedInfo.querySelectorAll('span');
+        slmSetLabel(infoLabels[0], ['{0} pinned facts (protected from demotion).', pinCount]);
+        slmSetLabel(infoLabels[1], 'Active = full weight | Warm = 0.7x | Cold = 0.3x | Archived = deep recall only');
 
         var badge = document.getElementById('lifecycle-profile-badge');
         if (badge) badge.textContent = data.active_profile || 'default';
@@ -111,7 +114,7 @@ function renderLifecycleProgress(data) {
         var fallback = document.createElement('div');
         fallback.className = 'progress-bar bg-success';
         fallback.style.width = '100%';
-        fallback.textContent = 'All Active';
+        fallback.textContent = 'All Active'; fallback.setAttribute("data-i18n", "All Active");
         bar.appendChild(fallback);
     }
 }
@@ -124,7 +127,7 @@ function renderLifecycleAgeStats(data) {
         container.textContent = '';
         var empty = document.createElement('span');
         empty.className = 'text-muted';
-        empty.textContent = 'No age data available yet.';
+        empty.textContent = 'No age data available yet.'; empty.setAttribute("data-i18n", "No age data available yet.");
         container.appendChild(empty);
         return;
     }
@@ -186,7 +189,7 @@ function renderLifecycleTransitions(data) {
         container.textContent = '';
         var empty = document.createElement('span');
         empty.className = 'text-muted';
-        empty.textContent = 'No transitions yet. Memories start as Active and transition based on usage.';
+        empty.textContent = 'No transitions yet. Memories start as Active and transition based on usage.'; empty.setAttribute("data-i18n", "No transitions yet. Memories start as Active and transition based on usage.");
         container.appendChild(empty);
         return;
     }
@@ -246,7 +249,7 @@ async function compactDryRun() {
         var titleEl = document.getElementById('compaction-results-title');
         var contentEl = document.getElementById('compaction-results-content');
         resultsDiv.classList.remove('d-none');
-        titleEl.textContent = 'Compaction Preview (Dry Run)';
+        titleEl.textContent = 'Compaction Preview (Dry Run)'; titleEl.setAttribute("data-i18n", "Compaction Preview (Dry Run)");
         contentEl.textContent = '';
 
         if (data.recommendations === 0) {
@@ -255,12 +258,13 @@ async function compactDryRun() {
             var icon = document.createElement('i');
             icon.className = 'bi bi-check-circle';
             ok.appendChild(icon);
-            ok.appendChild(document.createTextNode(' No compaction needed. All memories are in optimal states.'));
+            ok.appendChild(document.createTextNode(' '));
+            ok.appendChild(slmSetLabel(document.createElement('span'), 'No compaction needed. All memories are in optimal states.'));
             contentEl.appendChild(ok);
         } else {
             var p = document.createElement('p');
             p.className = 'mb-2';
-            p.textContent = data.recommendations + ' memories would be transitioned:';
+            slmSetLabel(p, ['{0} memories would be transitioned:', data.recommendations]);
             contentEl.appendChild(p);
 
             var table = document.createElement('table');
@@ -269,7 +273,7 @@ async function compactDryRun() {
             var headRow = document.createElement('tr');
             ['Memory ID', 'From', 'To'].forEach(function(h) {
                 var th = document.createElement('th');
-                th.textContent = h;
+                slmSetLabel(th, h);
                 headRow.appendChild(th);
             });
             thead.appendChild(headRow);
@@ -316,7 +320,7 @@ async function compactExecute() {
         var resultsDiv = document.getElementById('compaction-results');
         var contentEl = document.getElementById('compaction-results-content');
         resultsDiv.classList.remove('d-none');
-        document.getElementById('compaction-results-title').textContent = 'Compaction Results';
+        slmSetLabel(document.getElementById('compaction-results-title'), 'Compaction Results');
 
         contentEl.textContent = '';
         var ok = document.createElement('span');
@@ -324,7 +328,9 @@ async function compactExecute() {
         var icon = document.createElement('i');
         icon.className = 'bi bi-check-circle';
         ok.appendChild(icon);
-        ok.appendChild(document.createTextNode(' ' + (data.transitioned || 0) + ' memories transitioned successfully.'));
+        ok.appendChild(document.createTextNode(' '));
+        ok.appendChild(slmSetLabel(document.createElement('span'),
+            ['{0} memories transitioned successfully.', data.transitioned || 0]));
         contentEl.appendChild(ok);
 
         loadLifecycle(); // Refresh
@@ -337,19 +343,19 @@ async function compactExecute() {
 // ---- V3.4.11: Tier Management (pinning + evaluation) ----
 
 async function evaluateTiersNow() {
-    showToast('Evaluating tiers...');
+    showToast('Evaluating tiers...', undefined, true);
     try {
         var response = await fetch('/api/tiers/evaluate', { method: 'POST' });
         var data = await response.json();
         if (data.success) {
             var s = data.stats;
             var demoted = (s.demoted_to_warm || 0) + (s.demoted_to_cold || 0) + (s.demoted_to_archive || 0);
-            showToast('Tier evaluation: ' + demoted + ' facts demoted, ' + s.pinned_protected + ' pinned protected');
+            showToast('Tier evaluation: ' + demoted + ' facts demoted, ' + s.pinned_protected + ' pinned protected', undefined, ['Tier evaluation: {0} facts demoted, {1} pinned protected', demoted, s.pinned_protected]);
             loadTierStats();
             loadLifecycle();
         }
     } catch (error) {
-        showToast('Tier evaluation failed');
+        showToast('Tier evaluation failed', undefined, true);
     }
 }
 
@@ -362,11 +368,11 @@ async function pinFact(factId, reason) {
         });
         var data = await response.json();
         if (data.success) {
-            showToast('Fact pinned');
+            showToast('Fact pinned', undefined, true);
             loadTierStats();
         }
     } catch (error) {
-        showToast('Failed to pin fact');
+        showToast('Failed to pin fact', undefined, true);
     }
 }
 
@@ -378,10 +384,10 @@ async function unpinFact(factId) {
             body: JSON.stringify({ fact_id: factId })
         });
         if (response.ok) {
-            showToast('Fact unpinned');
+            showToast('Fact unpinned', undefined, true);
             loadTierStats();
         }
     } catch (error) {
-        showToast('Failed to unpin fact');
+        showToast('Failed to unpin fact', undefined, true);
     }
 }

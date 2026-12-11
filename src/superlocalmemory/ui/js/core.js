@@ -21,6 +21,32 @@
 window.SLM_FETCH_TIMEOUT_MS = 30000;
 window.SLM_INSTALL_TOKEN_KEY = 'slm_install_token';
 
+// Built-in messages can contain numbered fields. Nested messages are authored
+// labels too; pass user or server values as strings so they stay literal.
+function slmFormatLabel(message, language) {
+    var parts = Array.isArray(message) ? message : [message];
+    var source = parts[0];
+    var text = typeof window.slmTranslate === 'function' ? window.slmTranslate(source, language) : source;
+    if (parts.length === 1) return text;
+    return text.replace(/\{(\d+)\}/g, function (match, index) {
+        var value = parts[Number(index) + 1];
+        if (value === undefined) return match;
+        return Array.isArray(value) ? slmFormatLabel(value, language) : String(value);
+    });
+}
+
+function slmSetLabel(element, message, attribute) {
+    var parts = Array.isArray(message) ? message : [message];
+    var key = attribute ? 'data-i18n-' + attribute : 'data-i18n';
+    if (parts.length > 1) element.setAttribute(key + '-args', JSON.stringify(parts.slice(1)));
+    else element.removeAttribute(key + '-args');
+    element.setAttribute(key, parts[0]);
+    var value = slmFormatLabel(message);
+    if (attribute) element.setAttribute(attribute, value);
+    else element.textContent = value;
+    return element;
+}
+
 // B2 (3.7.9): the install token is kept in a private closure, never in
 // sessionStorage — a stored token is trivially readable by any injected
 // script (sessionStorage.getItem), which was the theft leg of the XSS chain.
@@ -29,6 +55,7 @@ window.slmInstallToken = (function () {
     var _asking = null; // one prompt at a time, shared by every waiting caller
     var _declinedAt = 0;
     var DECLINE_QUIET_MS = 30000;
+    var KEY_HELP = 'This computer requires the SuperLocalMemory key. Run `slm token show` and paste it here.';
 
     // Strict mode (SLM_REQUIRE_CREDENTIALS=1): the daemon will not hand the key
     // to the page, so the person pastes it once. The pasted key lives in this
@@ -50,21 +77,22 @@ window.slmInstallToken = (function () {
         var text = doc.createElement('p');
         text.id = 'slm-key-prompt-text';
         text.style.cssText = 'margin:0 0 0.75rem 0;';
-        text.textContent = message;
+        if (!message || message === KEY_HELP) slmSetLabel(text, KEY_HELP);
+        else text.textContent = message;
         var input = doc.createElement('input');
         input.type = 'password';
         input.autocomplete = 'off';
-        input.setAttribute('aria-label', 'SuperLocalMemory key');
+        slmSetLabel(input, 'SuperLocalMemory key', 'aria-label');
         input.style.cssText = 'width:100%;box-sizing:border-box;padding:0.5rem;' +
             'margin-bottom:0.75rem;border:1px solid #888;border-radius:6px;';
         var row = doc.createElement('div');
         row.style.cssText = 'display:flex;gap:0.5rem;justify-content:flex-end;';
         var cancel = doc.createElement('button');
         cancel.type = 'button';
-        cancel.textContent = 'Not now';
+        slmSetLabel(cancel, 'Not now');
         var ok = doc.createElement('button');
         ok.type = 'button';
-        ok.textContent = 'Use this key';
+        slmSetLabel(ok, 'Use this key');
         ok.setAttribute('data-slm-key-submit', '1');
         function done(value) {
             if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -81,6 +109,7 @@ window.slmInstallToken = (function () {
         card.appendChild(text);
         card.appendChild(input);
         card.appendChild(row);
+        if (window.slmAddLanguagePicker) window.slmAddLanguagePicker(card);
         overlay.appendChild(card);
         (doc.body || doc.documentElement).appendChild(overlay);
         input.focus();
@@ -91,10 +120,8 @@ window.slmInstallToken = (function () {
         if (_declinedAt && Date.now() - _declinedAt < DECLINE_QUIET_MS) {
             return Promise.resolve('');
         }
-        var text = message || 'This computer requires the SuperLocalMemory key. ' +
-            'Run `slm token show` and paste it here.';
         _asking = new Promise(function (resolve) {
-            buildPrompt(text, resolve);
+            buildPrompt(message, resolve);
         }).then(function (value) {
             _asking = null;
             var key = String(value || '').trim();
@@ -519,14 +546,12 @@ function showEmpty(containerId, icon, message) {
  * @param {number} status  0 = network/abort, ≥400 = HTTP error
  * @returns {string}
  */
-function paneErrorMessage(status) {
-    if (!status || status === 0) {
-        return 'Service unavailable — check network connection';
-    }
-    if (status >= 500) {
-        return 'Server error ' + status + ' — daemon may be down';
-    }
-    return 'Request failed ' + status;
+function paneErrorMessage(status, asLabel) {
+    var message;
+    if (!status || status === 0) message = ['Service unavailable — check network connection'];
+    else if (status >= 500) message = ['Server error {0} — daemon may be down', status];
+    else message = ['Request failed {0}', status];
+    return asLabel ? message : slmFormatLabel(message, 'en');
 }
 
 /**
@@ -558,7 +583,8 @@ function showPaneError(containerId, message, onRetry, slotMode) {
     errDiv.appendChild(icon);
 
     var p = document.createElement('p');
-    p.textContent = message; // textContent — no XSS risk
+    if (Array.isArray(message)) slmSetLabel(p, message);
+    else p.textContent = message; // Server diagnostics stay literal.
     errDiv.appendChild(p);
 
     if (typeof onRetry === 'function') {
@@ -644,10 +670,11 @@ function downloadFile(filename, content, mimeType) {
 // Toast notification
 // ============================================================================
 
-function showToast(message) {
+function showToast(message, _type, label) {
     var toast = document.createElement('div');
     toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:0.9rem;z-index:9999;opacity:0;transition:opacity 0.3s;';
-    toast.textContent = message;
+    if (label) slmSetLabel(toast, label === true ? message : label);
+    else toast.textContent = message;
     document.body.appendChild(toast);
     requestAnimationFrame(function() { toast.style.opacity = '1'; });
     setTimeout(function() {

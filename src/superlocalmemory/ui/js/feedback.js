@@ -114,8 +114,8 @@ function createFeedbackButtons(memoryId, query) {
     var upIcon = document.createElement('i');
     upIcon.className = 'bi bi-hand-thumbs-up';
     upBtn.appendChild(upIcon);
-    upBtn.title = 'This memory was useful';
-    upBtn.setAttribute('aria-label', 'Mark as useful');
+    upBtn.title = 'This memory was useful'; upBtn.setAttribute("data-i18n-title", "This memory was useful");
+    upBtn.setAttribute('aria-label', 'Mark as useful'); upBtn.setAttribute("data-i18n-aria-label", "Mark as useful");
     upBtn.onclick = function(e) {
         e.stopPropagation();
         recordFeedback(memoryId, 'thumbs_up', query);
@@ -131,8 +131,8 @@ function createFeedbackButtons(memoryId, query) {
     var downIcon = document.createElement('i');
     downIcon.className = 'bi bi-hand-thumbs-down';
     downBtn.appendChild(downIcon);
-    downBtn.title = 'Not useful';
-    downBtn.setAttribute('aria-label', 'Mark as not useful');
+    downBtn.title = 'Not useful'; downBtn.setAttribute("data-i18n-title", "Not useful");
+    downBtn.setAttribute('aria-label', 'Mark as not useful'); downBtn.setAttribute("data-i18n-aria-label", "Mark as not useful");
     downBtn.onclick = function(e) {
         e.stopPropagation();
         recordFeedback(memoryId, 'thumbs_down', query);
@@ -148,8 +148,8 @@ function createFeedbackButtons(memoryId, query) {
     var pinIcon = document.createElement('i');
     pinIcon.className = 'bi bi-pin-angle';
     pinBtn.appendChild(pinIcon);
-    pinBtn.title = 'Pin this memory';
-    pinBtn.setAttribute('aria-label', 'Pin memory');
+    pinBtn.title = 'Pin this memory'; pinBtn.setAttribute("data-i18n-title", "Pin this memory");
+    pinBtn.setAttribute('aria-label', 'Pin memory'); pinBtn.setAttribute("data-i18n-aria-label", "Pin memory");
     pinBtn.onclick = function(e) {
         e.stopPropagation();
         recordFeedback(memoryId, 'pin', query);
@@ -281,7 +281,7 @@ function createPrivacyNotice() {
     var link = document.createElement('a');
     link.href = '#';
     link.className = 'ms-1';
-    link.textContent = 'Learn more';
+    link.textContent = 'Learn more'; link.setAttribute("data-i18n", "Learn more");
     link.onclick = function(e) {
         e.preventDefault();
         showPrivacyDetails();
@@ -325,7 +325,7 @@ async function resetLearningData() {
     .then(function(r) { return r.json(); })
     .then(function(data) {
         if (data.success) {
-            if (typeof showToast === 'function') showToast('Learning data reset', 'success');
+            if (typeof showToast === 'function') showToast('Learning data reset', 'success', true);
             refreshFeedbackStats();
         }
     })

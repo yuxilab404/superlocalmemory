@@ -163,7 +163,7 @@
     button.addEventListener('click', function () {
       var value = getValue();
       function done() {
-        text.textContent = 'Copied';
+        text.textContent = 'Copied'; text.setAttribute("data-i18n", "Copied");
         if (timer !== null) window.clearTimeout(timer);
         timer = window.setTimeout(function () { text.textContent = label; timer = null; }, 2000);
       }

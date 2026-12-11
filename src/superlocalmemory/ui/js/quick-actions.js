@@ -74,7 +74,7 @@ function renderInsightResult(action, data, container) {
     header.appendChild(title);
     var closeBtn = document.createElement('button');
     closeBtn.className = 'btn-close btn-close-sm';
-    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.setAttribute('aria-label', 'Close'); closeBtn.setAttribute("data-i18n-aria-label", "Close");
     closeBtn.addEventListener('click', clearInsightResults);
     header.appendChild(closeBtn);
     container.appendChild(header);
@@ -175,7 +175,7 @@ function renderContradictions(data, container) {
 
         var vs = document.createElement('strong');
         vs.className = 'text-danger';
-        vs.textContent = ' vs ';
+        vs.textContent = ' vs '; vs.setAttribute("data-i18n", " vs ");
         body.appendChild(vs);
 
         var tgt = document.createElement('div');
@@ -200,7 +200,7 @@ function renderHealth(data, container) {
     trustCard.className = 'border rounded p-2 mb-2';
     var trustTitle = document.createElement('strong');
     trustTitle.className = 'small';
-    trustTitle.textContent = 'Trust Distribution';
+    trustTitle.textContent = 'Trust Distribution'; trustTitle.setAttribute("data-i18n", "Trust Distribution");
     trustCard.appendChild(trustTitle);
     ['high', 'medium', 'low'].forEach(function(level) {
         var row = document.createElement('div');
@@ -223,7 +223,7 @@ function renderHealth(data, container) {
         retCard.className = 'border rounded p-2 mb-2';
         var retTitle = document.createElement('strong');
         retTitle.className = 'small';
-        retTitle.textContent = 'Retention Zones';
+        retTitle.textContent = 'Retention Zones'; retTitle.setAttribute("data-i18n", "Retention Zones");
         retCard.appendChild(retTitle);
         Object.keys(zones).forEach(function(zone) {
             var row = document.createElement('div');
@@ -246,7 +246,7 @@ function renderHealth(data, container) {
     totCard.className = 'border rounded p-2 mb-2';
     var totTitle = document.createElement('strong');
     totTitle.className = 'small';
-    totTitle.textContent = 'Memory Totals';
+    totTitle.textContent = 'Memory Totals'; totTitle.setAttribute("data-i18n", "Memory Totals");
     totCard.appendChild(totTitle);
     [['Facts', totals.facts], ['Entities', totals.entities], ['Edges', totals.edges], ['Communities', health.community_count || 0]].forEach(function(pair) {
         var row = document.createElement('div');

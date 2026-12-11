@@ -77,7 +77,7 @@
       '</div>' +
       '<div class="ng-glass" style="padding:16px;margin-bottom:24px">' +
         '<div style="display:flex;justify-content:space-between;margin-bottom:8px">' +
-          '<span style="font-size:0.8125rem;font-weight:590">Memory Budget</span>' +
+          '<span style="font-size:0.8125rem;font-weight:590" data-i18n="Memory Budget">Memory Budget</span>' +
           '<span style="font-size:0.8125rem;color:var(--ng-text-secondary)">' + totalRss.toFixed(0) + ' / ' + budget + ' MB (' + usagePct + '%)</span>' +
         '</div>' +
         '<div class="ng-progress-bar">' +
@@ -92,12 +92,12 @@
 
     var keys = Object.keys(processes);
     if (keys.length === 0) {
-      el.innerHTML = '<div style="padding:24px;color:var(--ng-text-tertiary);text-align:center">No processes reported</div>';
+      el.innerHTML = '<div style="padding:24px;color:var(--ng-text-tertiary);text-align:center" data-i18n="No processes reported">No processes reported</div>';
       return;
     }
 
     var html = '<div class="table-responsive"><table class="table table-sm">' +
-      '<thead><tr><th>Process</th><th>PID</th><th>Status</th><th>Details</th></tr></thead><tbody>';
+      '<thead><tr><th data-i18n="Process">Process</th><th>PID</th><th data-i18n="Status">Status</th><th data-i18n="Details">Details</th></tr></thead><tbody>';
 
     keys.forEach(function(name) {
       var p = processes[name];

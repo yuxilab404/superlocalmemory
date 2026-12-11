@@ -26,6 +26,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -77,17 +78,17 @@
     wrap.style.alignItems = 'center';
     wrap.style.gap = '10px';
     wrap.style.margin = '10px 0';
-    var sw = el('button', 'btn sm ' + (measuring ? 'primary' : 'ghost'), measuring ? 'On' : 'Off');
+    var sw = el('button', 'btn sm ' + (measuring ? 'primary' : 'ghost'), [measuring ? 'On' : 'Off']);
     sw.type = 'button';
     sw.id = 'od-measure-switch';
     sw.setAttribute('role', 'switch');
     sw.setAttribute('aria-checked', measuring ? 'true' : 'false');
-    sw.setAttribute('aria-label', 'Help SLM measure what works');
+    sw.setAttribute('aria-label', 'Help SLM measure what works'); sw.setAttribute("data-i18n-aria-label", "Help SLM measure what works");
     sw.addEventListener('click', function (e) { e.preventDefault(); change(!measuring, sw); });
     wrap.appendChild(sw);
-    wrap.appendChild(el('span', null, measuring
+    wrap.appendChild(el('span', null, [measuring
       ? 'SLM is measuring whether memory helps.'
-      : 'SLM is not withholding or swapping anything.'));
+      : 'SLM is not withholding or swapping anything.']));
     return wrap;
   }
 
@@ -96,23 +97,23 @@
     cardMount.textContent = '';
     if (!state) {
       cardMount.appendChild(el('p', 'dash-card-meta',
-        'Could not read the measurement settings. Is SLM running? Try again in a moment, or run slm measurement status.'));
+        ['Could not read the measurement settings. Is SLM running? Try again in a moment, or run slm measurement status.']));
       return;
     }
     cardMount.appendChild(paragraphs(state.notice));
     if (state.kill_switch) {
       cardMount.appendChild(el('p', 'dash-card-meta',
-        'The kill switch is on, so every 4.2.30 measure is off whatever is set here (slm flags kill off releases it).'));
+        ['The kill switch is on, so every 4.2.30 measure is off whatever is set here (slm flags kill off releases it).']));
     }
     cardMount.appendChild(buildSwitch(!!state.measuring));
-    var note = el('p', 'dash-card-meta', 'Turning this off stops the withholding, the swapping and the usage check. ' +
-      'Receipts (ids and numbers, kept on this computer) are still written. To stop them too, run slm measurement off --receipts.');
+    var note = el('p', 'dash-card-meta', ['Turning this off stops the withholding, the swapping and the usage check. ' +
+      'Receipts (ids and numbers, kept on this computer) are still written. To stop them too, run slm measurement off --receipts.']);
     cardMount.appendChild(note);
     var list = el('div', 'truth-checks');
     (state.flags || []).forEach(function (f) {
       var r = el('div', 'list-row');
       r.appendChild(el('span', 'truth-check-text', f.label + ': ' + f.what));
-      r.appendChild(el('span', 'truth-check-status ' + (f.state === 'on' ? 'tone-ok' : ''), f.state === 'on' ? 'On' : 'Off'));
+      r.appendChild(el('span', 'truth-check-status ' + (f.state === 'on' ? 'tone-ok' : ''), [f.state === 'on' ? 'On' : 'Off']));
       list.appendChild(r);
     });
     cardMount.appendChild(list);
@@ -144,7 +145,7 @@
     cardMount = mount;
     mount.setAttribute('data-od-measure', 'card');
     mount.textContent = '';
-    mount.appendChild(el('p', 'dash-card-meta', 'Loading…'));
+    mount.appendChild(el('p', 'dash-card-meta', ['Loading…']));
     return read().then(function (s) { state = s; paintCard(); });
   }
 
@@ -189,14 +190,14 @@
     if (!state || !state.pending) return;
     var card = el('div', 'card card-pad od-measure-banner');
     card.setAttribute('role', 'region');
-    card.setAttribute('aria-label', 'What SuperLocalMemory measures');
+    card.setAttribute('aria-label', 'What SuperLocalMemory measures'); card.setAttribute("data-i18n-aria-label", "What SuperLocalMemory measures");
     card.appendChild(el('p', null, state.measuring
       ? 'SLM now measures whether memory helps your agents. In a small share of session starts it leaves one memory out at random, ' +
         'and swaps two neighbouring results in a few recalls. When a reply ends it compares the reply with the memories the agent was given, to see which were used. Everything is logged as ids and scores on this computer only. This is informational: nothing waits for you.'
       : 'SLM can measure whether memory helps your agents, but this is turned off here, so nothing is withheld or swapped.'));
     var actions = el('div', 'od-star-actions');
-    actions.appendChild(btn('Learn more', 'ghost', goToCard));
-    if (state.measuring) actions.appendChild(btn('Turn off', 'ghost', function (b) { dismiss(b, true); }));
+    actions.appendChild(btn(['Learn more'], 'ghost', goToCard));
+    if (state.measuring) actions.appendChild(btn(['Turn off'], 'ghost', function (b) { dismiss(b, true); }));
     actions.appendChild(btn('OK', 'primary', function (b) { dismiss(b, false); }));
     card.appendChild(actions);
     var note = el('p', 'dash-card-meta od-measure-note', '');

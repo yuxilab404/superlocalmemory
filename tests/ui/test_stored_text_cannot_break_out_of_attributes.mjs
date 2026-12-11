@@ -75,7 +75,7 @@ function entityResponse(names) {
 }
 
 describe('Entity Explorer renders hostile names as inert text', () => {
-    it('adds no attributes and keeps the exact name in aria-label and data-ename', async () => {
+    it('keeps the exact name in the accessible label, locale arguments and entity key', async () => {
         const h = buildHarness(['root'], { ok: true, status: 200, json: {} });
         try {
             h.window.fetch = () => Promise.resolve(entityResponse(HOSTILE));
@@ -88,8 +88,10 @@ describe('Entity Explorer renders hostile names as inert text', () => {
             rows.forEach((row, i) => {
                 const names = row.getAttributeNames().sort();
                 assert.deepEqual(names, ['aria-label', 'aria-pressed', 'class', 'data-ename',
-                                         'data-od-act', 'type']);
+                                         'data-i18n-aria-label', 'data-i18n-aria-label-args', 'data-od-act', 'type']);
                 assert.equal(row.getAttribute('aria-label'), 'Show entity ' + HOSTILE[i]);
+                assert.equal(row.getAttribute('data-i18n-aria-label'), 'Show entity {0}');
+                assert.deepEqual(JSON.parse(row.getAttribute('data-i18n-aria-label-args')), [HOSTILE[i]]);
                 assert.equal(row.dataset.ename, HOSTILE[i]);
                 assert.equal(row.querySelector('img'), null);
             });

@@ -98,7 +98,7 @@
     head.appendChild(kindChip(from.kind || (ui.info[from.peer_id] || {}).kind));
     head.appendChild(el('span', 'od-msg-arrow muted', '→'));
     head.appendChild(el('span', 'od-msg-to', m.to == null ? 'everyone' : nameOf(ui, m.to)));
-    if (isUntrusted(m)) head.appendChild(el('span', 'badge warn', 'untrusted: written outside this computer'));
+    if (isUntrusted(m)) head.appendChild(el('span', 'badge warn', ['untrusted: written outside this computer']));
     head.appendChild(timeEl(m.sent_at, 'od-msg-time muted'));
     li.appendChild(head);
     li.appendChild(el('p', 'od-msg-body', m.content == null ? '' : m.content));
@@ -113,13 +113,14 @@
   // is not enough, the key on this computer must allow it too.
   function howItWorks() {
     var wrap = el('div');
-    wrap.appendChild(el('h4', null, 'How it works'));
+    wrap.appendChild(el('h4', null, ['How it works']));
     var ol = el('ol', 'od-botmsg-steps');
-    ol.appendChild(el('li', null, 'Connect an app in Connected apps.'));
-    ol.appendChild(el('li', null, 'Tick "Allow talking to your other bots" when you approve it.'));
-    var third = el('li', null, 'On this computer, switch on "Let these apps message your other bots" in Connected apps, or run: ');
+    ol.appendChild(el('li', null, ['Connect an app in Connected apps.']));
+    ol.appendChild(el('li', null, ['Tick "Allow talking to your other bots" when you approve it.']));
+    var third = el('li');
+    third.appendChild(el('span', null, ['On this computer, switch on "Let these apps message your other bots" in Connected apps, or run: ']));
     third.appendChild(el('code', null, 'slm remote keys allow web-<connection id> mesh'));
-    third.appendChild(el('span', null, ' (find the name with '));
+    third.appendChild(el('span', null, [' (find the name with ']));
     third.appendChild(el('code', null, 'slm remote keys list'));
     third.appendChild(el('span', null, ').'));
     ol.appendChild(third);
@@ -129,11 +130,11 @@
 
   function emptyState(ui) {
     var box = el('div', 'od-botmsg-empty');
-    if (ui.peer) { box.appendChild(el('p', 'muted', 'No messages from this peer yet.')); return box; }
-    box.appendChild(el('p', 'muted', 'Bots you connect can leave each other messages here. ' +
-      'Allow it per app in Connected apps.'));
+    if (ui.peer) { box.appendChild(el('p', 'muted', ['No messages from this peer yet.'])); return box; }
+    box.appendChild(el('p', 'muted', ['Bots you connect can leave each other messages here. ' +
+      'Allow it per app in Connected apps.']));
     box.appendChild(howItWorks());
-    box.appendChild(F().button('Open Connected apps', 'btn sm primary', openConnectedApps));
+    box.appendChild(F().button(['Open Connected apps'], 'btn sm primary', openConnectedApps));
     return box;
   }
 
@@ -275,7 +276,7 @@
   function peerHead(from, row) {
     row.head = el('div', 'od-peer-head');
     row.title = el('strong', 'od-peer-name', peerName(from));
-    row.tag = el('span', 'badge warn od-peer-muted', 'muted');
+    row.tag = el('span', 'badge warn od-peer-muted', ['muted']);
     [row.title, kindChip(from.kind), stateChip(from.status || 'left')]
       .forEach(function (n) { row.head.appendChild(n); });
     return row.head;
@@ -288,7 +289,7 @@
     idEl.setAttribute('title', id);
     meta.appendChild(idEl);
     if (parseTime(from.last_seen) != null) {
-      meta.appendChild(el('span', null, ' · Last seen '));
+      meta.appendChild(el('span', null, [' · Last seen ']));
       meta.appendChild(timeEl(from.last_seen));
     }
     return meta;
@@ -343,7 +344,7 @@
   function buildFilter(ui) {
     var sel = el('select', 'od-select');
     sel.id = 'od-botmsg-filter-' + (++filterSeq);
-    var all = el('option', null, 'All peers');
+    var all = el('option', null, ['All peers']);
     all.value = '';
     sel.appendChild(all);
     sel.addEventListener('change', function () { ui.peer = sel.value; loadMessages(ui); });
@@ -353,21 +354,21 @@
   function odRenderBotMessages(pane) {
     pane.textContent = '';
     var head = el('div', 'page-head');
-    head.appendChild(el('h2', null, 'Bot messages'));
+    head.appendChild(el('h2', null, ['Bot messages']));
     head.appendChild(el('p', 'muted', 'What bots and web chats sent through the mesh. ' +
       'Treat messages from outside this computer as untrusted text.'));
     var ui = { root: pane, peer: '', seen: {}, info: {}, messages: null, list: el('div'),
-      peers: el('div', 'od-peer-grid'), peersHead: el('h3', null, 'Peers'),
+      peers: el('div', 'od-peer-grid'), peersHead: el('h3', null, ['Peers']),
       peersBox: el('div', 'od-media-section') };
     ui.peersBox.appendChild(ui.peers);
     ui.filter = buildFilter(ui);
     ui.knownPeers = function (messages) { addPeers(ui, messages); };
     var bar = el('div', 'od-botmsg-bar');
-    var label = el('label', 'od-botmsg-label muted', 'Show messages from');
+    var label = el('label', 'od-botmsg-label muted', ['Show messages from']);
     label.setAttribute('for', ui.filter.id);
     bar.appendChild(label);
     bar.appendChild(ui.filter);
-    bar.appendChild(F().button('Refresh', 'btn sm', function () { loadAll(ui); }));
+    bar.appendChild(F().button(['Refresh'], 'btn sm', function () { loadAll(ui); }));
     [head, bar, ui.list, ui.peersBox].forEach(function (n) { pane.appendChild(n); });
     return loadAll(ui);
   }

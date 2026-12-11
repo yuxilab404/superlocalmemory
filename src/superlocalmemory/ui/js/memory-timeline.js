@@ -79,13 +79,13 @@ function renderMemoryTimeline(events, container, groupBy) {
     if (!events || events.length === 0) {
         var msg = document.createElement('div');
         msg.className = 'text-muted small text-center py-4';
-        msg.textContent = 'No memory events in this time range.';
+        msg.textContent = 'No memory events in this time range.'; msg.setAttribute("data-i18n", "No memory events in this time range.");
         container.appendChild(msg);
         return;
     }
 
     if (typeof d3 === 'undefined') {
-        container.textContent = 'D3.js not loaded.';
+        container.textContent = 'D3.js not loaded.'; container.setAttribute("data-i18n", "D3.js not loaded.");
         return;
     }
 

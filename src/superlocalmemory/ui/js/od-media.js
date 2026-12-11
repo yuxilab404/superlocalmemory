@@ -81,7 +81,7 @@
   function newResult(ui, name) {
     var li = el('li');
     li.appendChild(el('strong', null, name));
-    var status = el('span', 'muted', ' Sending…');
+    var status = el('span', 'muted', [' Sending…']);
     li.appendChild(status);
     ui.results.appendChild(li);
     return { li: li, status: status };
@@ -123,7 +123,7 @@
       if (ui.note) { ui.note.remove(); ui.note = null; }
       if (res.status === 404) return;
       if (!res.ok) {
-        ui.note = el('p', 'muted', 'Saved images could not be loaded.');
+        ui.note = el('p', 'muted', ['Saved images could not be loaded.']);
         return ui.gridWrap.appendChild(ui.note);
       }
       (res.data.items || []).forEach(function (it) {
@@ -189,9 +189,9 @@
   // choose. Both end in the same upload as the native input does.
   function dropZone(ui, input) {
     var zone = el('div', 'od-dropzone');
-    zone.appendChild(el('p', null, 'Drop pictures or PDFs here, or choose files'));
-    zone.appendChild(F().button('Choose files', 'btn sm primary', function () { input.click(); }));
-    zone.appendChild(el('p', 'muted', 'Images up to 25 MB and PDFs up to 100 MB. They stay on this computer.'));
+    zone.appendChild(el('p', null, ['Drop pictures or PDFs here, or choose files']));
+    zone.appendChild(F().button(['Choose files'], 'btn sm primary', function () { input.click(); }));
+    zone.appendChild(el('p', 'muted', ['Images up to 25 MB and PDFs up to 100 MB. They stay on this computer.']));
     zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('is-over'); });
     zone.addEventListener('dragleave', function () { zone.classList.remove('is-over'); });
     zone.addEventListener('drop', function (e) {
@@ -244,7 +244,7 @@
   // A failed document is read again from the copy already saved: nothing is dropped again.
   function retryDocument(ui, d, li, button) {
     button.disabled = true;
-    var row = { status: el('span', 'muted', ' Trying again…') };
+    var row = { status: el('span', 'muted', [' Trying again…']) };
     li.appendChild(row.status);
     F().api('POST', '/api/v3/documents/' + d.document_id + '/retry').then(function (res) {
       if (!res.ok) {
@@ -281,7 +281,7 @@
       if (res.status === 404) return F().notAvailable(ui.docs, 'The document list');
       if (!res.ok) return ui.docs.appendChild(el('p', 'muted', F().failText(res, 'Could not load documents.')));
       var docs = res.data.documents || [];
-      if (!docs.length) return ui.docs.appendChild(el('p', 'muted', 'No documents yet.'));
+      if (!docs.length) return ui.docs.appendChild(el('p', 'muted', ['No documents yet.']));
       var ul = el('ul', 'od-media-list');
       docs.forEach(function (d) { ul.appendChild(documentRow(ui, d)); });
       ui.docs.appendChild(ul);
@@ -289,13 +289,11 @@
   }
 
   function lintLine(d) {
-    var parts = [];
-    parts.push((d.empty_pages || []).length + ' empty pages');
-    parts.push((d.no_entities || []).length + ' pages without people or places');
-    parts.push((d.duplicate_pages || []).length + ' repeated pages');
-    parts.push(d.contradicted == null ? 'contradictions not checked'
-      : d.contradicted.length + ' pages that disagree with newer memories');
-    return 'Check: ' + parts.join(', ') + '.';
+    return [d.contradicted == null ?
+      'Check: {0} empty pages, {1} pages without people or places, {2} repeated pages, contradictions not checked.' :
+      'Check: {0} empty pages, {1} pages without people or places, {2} repeated pages, {3} pages that disagree with newer memories.',
+      (d.empty_pages || []).length, (d.no_entities || []).length, (d.duplicate_pages || []).length,
+      d.contradicted == null ? 0 : d.contradicted.length];
   }
 
   function loadLint(ui) {
@@ -320,11 +318,11 @@
     input.multiple = true;
     input.addEventListener('change', function () { onPick(ui, input); });
     var up = el('div', 'card card-pad od-media-section');
-    up.appendChild(el('h3', null, 'Add images or PDFs'));
+    up.appendChild(el('h3', null, ['Add images or PDFs']));
     up.appendChild(dropZone(ui, input));
     [input, ui.results, ui.gridWrap].forEach(function (n) { up.appendChild(n); });
     var docs = el('div', 'od-media-section');
-    docs.appendChild(el('h3', null, 'Documents'));
+    docs.appendChild(el('h3', null, ['Documents']));
     docs.appendChild(ui.lint);
     docs.appendChild(ui.docs);
     if (window.odMediaFind) window.odMediaFind.mount(host);
@@ -351,8 +349,8 @@
   function odRenderMedia(pane) {
     pane.textContent = '';
     var head = el('div', 'page-head');
-    head.appendChild(el('h2', null, 'Documents & Images'));
-    head.appendChild(el('p', 'muted', 'Remember pictures and read PDFs on this computer.'));
+    head.appendChild(el('h2', null, ['Documents & Images']));
+    head.appendChild(el('p', 'muted', ['Remember pictures and read PDFs on this computer.']));
     var cardHost = el('div');
     var ramLine = el('p', 'muted');
     ramLine.setAttribute('data-od-ram', '');

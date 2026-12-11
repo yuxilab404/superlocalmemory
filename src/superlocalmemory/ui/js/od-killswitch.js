@@ -24,6 +24,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -72,7 +73,7 @@
     mount.textContent = '';
     if (!state || !state.kill_switch) {
       mount.appendChild(el('p', 'dash-card-meta',
-        'Could not read the switch. Is SLM running? Try again in a moment, or run slm flags.'));
+        ['Could not read the switch. Is SLM running? Try again in a moment, or run slm flags.']));
       return;
     }
     var on = !!state.kill_switch.on;
@@ -99,7 +100,7 @@
 
   function paintBack() {
     var n = Number(state.would_come_back) || 0;
-    mount.appendChild(el('h4', null, 'Bring back memories that 4.2.30 retired'));
+    mount.appendChild(el('h4', null, ['Bring back memories that 4.2.30 retired']));
     mount.appendChild(el('p', 'dash-card-meta', n
       ? memories(n) + ' that 4.2.30 retired would come back. It is recorded, and Recent decisions can undo it.'
       : 'Nothing that 4.2.30 retired is waiting to come back.'));
@@ -107,9 +108,9 @@
     if (asking != null) {
       actions.appendChild(el('span', null, memories(asking) + ' would come back. Bring them back?'));
       actions.appendChild(btn('Yes, bring them back', 'primary', function (b) { bringBack(b); }));
-      actions.appendChild(btn('Cancel', 'ghost', function () { asking = null; paint(); }));
+      actions.appendChild(btn(['Cancel'], 'ghost', function () { asking = null; paint(); }));
     } else {
-      var go = btn('Bring back memories that 4.2.30 retired', 'ghost', function (b) { count(b); });
+      var go = btn(['Bring back memories that 4.2.30 retired'], 'ghost', function (b) { count(b); });
       go.id = 'od-kill-bring-back';
       go.disabled = !n;
       actions.appendChild(go);
@@ -169,7 +170,7 @@
     mount = host;
     host.setAttribute('data-od-kill', 'card');
     host.textContent = '';
-    host.appendChild(el('p', 'dash-card-meta', 'Loading...'));
+    host.appendChild(el('p', 'dash-card-meta', ['Loading...']));
     return read().then(function (s) { state = s; paint(); });
   }
 

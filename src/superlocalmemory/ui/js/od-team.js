@@ -53,9 +53,9 @@
   function odRenderTeam(container) {
     if (!container) return;
     container.innerHTML =
-      '<div class="card-head"><h3>Team &amp; access</h3></div>' +
+      '<div class="card-head"><h3 data-i18n="Team &amp; access">Team &amp; access</h3></div>' +
       '<div class="card-pad" id="od-team-body">' +
-      '<p class="muted">Loading team &amp; access…</p></div>';
+      '<p class="muted" data-i18n="Loading team &amp; access…">Loading team &amp; access…</p></div>';
 
     Promise.all([
       getJSON('/api/rbac/whoami'),
@@ -80,13 +80,13 @@
   function identityLine(who) {
     if (who.kind === 'user') {
       return '<div class="row" style="justify-content:space-between;align-items:center">' +
-        '<div>Signed in as <strong>' + esc(who.display_name || who.username) + '</strong>' +
-        ' — role <strong>' + esc(who.role || 'none') + '</strong> on workspace <code>' +
+        '<div><span data-i18n="Signed in as">Signed in as</span> <strong>' + esc(who.display_name || who.username) + '</strong>' +
+        ' <span data-i18n="— role">— role</span> <strong>' + esc(who.role || 'none') + '</strong> <span data-i18n="on workspace">on workspace</span> <code>' +
         esc(who.profile) + '</code></div>' +
-        '<button class="btn sm" id="od-team-logout">Sign out</button></div>';
+        '<button class="btn sm" id="od-team-logout"><span data-i18n="Sign out">Sign out</span></button></div>';
     }
-    return '<div>You are the <strong>owner of this computer</strong> with full control. ' +
-      '<strong>You never need to sign in</strong> to use SuperLocalMemory here.</div>';
+    return '<div><span data-i18n="You are the">You are the</span> <strong data-i18n="owner of this computer">owner of this computer</strong> <span data-i18n="with full control.">with full control.</span> ' +
+      '<strong data-i18n="You never need to sign in">You never need to sign in</strong> <span data-i18n="to use SuperLocalMemory here.">to use SuperLocalMemory here.</span></div>';
   }
 
   // Users and roles are for a shared workspace (a team on one server). Until a
@@ -96,8 +96,8 @@
   // install that is reachable from a network (CWE-1393).
   function noUsersNote() {
     return '<div class="card" style="margin-top:12px;max-width:640px"><div class="card-pad">' +
-      '<p style="margin:0 0 6px"><strong>Signing in is optional.</strong></p>' +
-      '<p class="muted" style="margin:0">It is only for a shared workspace where several people ' +
+      '<p style="margin:0 0 6px"><strong data-i18n="Signing in is optional.">Signing in is optional.</strong></p>' +
+      '<p class="muted" style="margin:0" data-i18n="It is only for a shared workspace where several people use one SuperLocalMemory with different roles. Add a user below and choose their password yourself; they sign in with it. SuperLocalMemory never ships a default account or password.">It is only for a shared workspace where several people ' +
       'use one SuperLocalMemory with different roles. Add a user below and choose their password ' +
       'yourself; they sign in with it. SuperLocalMemory never ships a default account or password.</p>' +
       '</div></div>';
@@ -105,12 +105,12 @@
 
   function loginForm() {
     return '<div class="card" style="margin-top:12px;max-width:520px">' +
-      '<div class="card-head"><h4 style="margin:0">Sign in</h4></div>' +
+      '<div class="card-head"><h4 style="margin:0" data-i18n="Sign in">Sign in</h4></div>' +
       '<div class="card-pad">' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">' +
-      '<input id="od-team-login-user" class="input sm" placeholder="Username" autocomplete="username">' +
-      '<input id="od-team-login-pass" class="input sm" type="password" placeholder="Password" autocomplete="current-password">' +
-      '<button class="btn sm primary" id="od-team-login-btn">Sign in</button>' +
+      '<input id="od-team-login-user" class="input sm" placeholder="Username" autocomplete="username" data-i18n-placeholder="Username">' +
+      '<input id="od-team-login-pass" class="input sm" type="password" placeholder="Password" autocomplete="current-password" data-i18n-placeholder="Password">' +
+      '<button class="btn sm primary" id="od-team-login-btn"><span data-i18n="Sign in">Sign in</span></button>' +
       '</div><p class="muted" id="od-team-login-msg" style="margin:8px 0 0"></p>' +
       '</div></div>';
   }
@@ -119,7 +119,7 @@
     var roleByUser = {};
     members.forEach(function (m) { roleByUser[m.user_id] = m.role; });
     if (!users.length) {
-      return '<p class="muted">No users yet. Add your first admin below.</p>';
+      return '<p class="muted" data-i18n="No users yet. Add your first admin below.">No users yet. Add your first admin below.</p>';
     }
     var rows = users.map(function (u) {
       var role = roleByUser[u.user_id] || '';
@@ -127,55 +127,55 @@
         '<td>' + esc(u.username) + '</td>' +
         '<td>' + esc(u.display_name || '') + '</td>' +
         '<td><select class="input sm od-team-role" data-uid="' + esc(u.user_id) + '">' +
-        '<option value="">— none —</option>' + roleOptions(role) + '</select></td>' +
+        '<option value="" data-i18n="— none —">— none —</option>' + roleOptions(role) + '</select></td>' +
         '<td>' + esc(u.status) + '</td>' +
         '<td class="row" style="gap:6px;flex-wrap:wrap">' +
         '<button class="btn sm od-team-reset" data-uid="' + esc(u.user_id) +
-        '" data-uname="' + esc(u.username) + '">Reset password</button>' +
+        '" data-uname="' + esc(u.username) + '" data-i18n="Reset password">Reset password</button>' +
         '<button class="btn sm od-team-status" data-uid="' + esc(u.user_id) +
         '" data-uname="' + esc(u.username) + '" data-next="' +
         (u.status === 'disabled' ? 'active' : 'disabled') + '">' +
         (u.status === 'disabled' ? 'Enable' : 'Disable') + '</button>' +
         '<button class="btn sm danger od-team-del" data-uid="' + esc(u.user_id) +
-        '" data-uname="' + esc(u.username) + '">Remove</button></td>' +
+        '" data-uname="' + esc(u.username) + '" data-i18n="Remove">Remove</button></td>' +
         '</tr>';
     }).join('');
     return '<table class="tbl"><thead><tr>' +
-      '<th>Username</th><th>Name</th><th>Role (this workspace)</th><th>Status</th><th></th>' +
+      '<th data-i18n="Username">Username</th><th data-i18n="Name">Name</th><th data-i18n="Role (this workspace)">Role (this workspace)</th><th data-i18n="Status">Status</th><th></th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
   function manageBlock(status, users, members) {
     return '<div class="card" style="margin-top:12px">' +
-      '<div class="card-head"><h4 style="margin:0">Users &amp; roles</h4></div>' +
+      '<div class="card-head"><h4 style="margin:0" data-i18n="Users &amp; roles">Users &amp; roles</h4></div>' +
       '<div class="card-pad">' +
       '<div id="od-team-users">' + usersTable(users, members) + '</div>' +
       // Reset-password form, shown for one account at a time (UX-21).
       '<div id="od-team-reset" class="row" style="display:none;gap:8px;flex-wrap:wrap;' +
       'align-items:center;margin-top:10px">' +
       '<span id="od-team-reset-who"></span>' +
-      '<input id="od-team-reset-pass" class="input sm" type="password" placeholder="New password (min 8)" autocomplete="new-password">' +
-      '<input id="od-team-reset-again" class="input sm" type="password" placeholder="Repeat it" autocomplete="new-password">' +
-      '<button class="btn sm primary" id="od-team-reset-save">Set password</button>' +
-      '<button class="btn sm" id="od-team-reset-cancel">Cancel</button></div>' +
+      '<input id="od-team-reset-pass" class="input sm" type="password" placeholder="New password (min 8)" autocomplete="new-password" data-i18n-placeholder="New password (min 8)">' +
+      '<input id="od-team-reset-again" class="input sm" type="password" placeholder="Repeat it" autocomplete="new-password" data-i18n-placeholder="Repeat it">' +
+      '<button class="btn sm primary" id="od-team-reset-save"><span data-i18n="Set password">Set password</span></button>' +
+      '<button class="btn sm" id="od-team-reset-cancel"><span data-i18n="Cancel">Cancel</span></button></div>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">' +
-      '<input id="od-team-new-user" class="input sm" placeholder="Username">' +
-      '<input id="od-team-new-name" class="input sm" placeholder="Display name (optional)">' +
-      '<input id="od-team-new-pass" class="input sm" type="password" placeholder="Password (min 8)">' +
+      '<input id="od-team-new-user" class="input sm" placeholder="Username" data-i18n-placeholder="Username">' +
+      '<input id="od-team-new-name" class="input sm" placeholder="Display name (optional)" data-i18n-placeholder="Display name (optional)">' +
+      '<input id="od-team-new-pass" class="input sm" type="password" placeholder="Password (min 8)" data-i18n-placeholder="Password (min 8)">' +
       '<select id="od-team-new-role" class="input sm">' +
       // The first person added runs the workspace; later ones start as members.
       roleOptions(users.length ? 'member' : 'admin') + '</select>' +
-      '<button class="btn sm primary" id="od-team-add-btn">Add user</button>' +
+      '<button class="btn sm primary" id="od-team-add-btn"><span data-i18n="Add user">Add user</span></button>' +
       '</div><p class="muted" id="od-team-msg" style="margin:8px 0 0"></p>' +
       '</div></div>' +
       // Policy
       '<div class="card" style="margin-top:12px;max-width:640px">' +
-      '<div class="card-head"><h4 style="margin:0">Access policy</h4></div>' +
+      '<div class="card-head"><h4 style="margin:0" data-i18n="Access policy">Access policy</h4></div>' +
       '<div class="card-pad">' +
       '<label class="row" style="gap:8px;align-items:center;cursor:pointer">' +
       '<input type="checkbox" id="od-team-require-login"' +
       (status.require_login ? ' checked' : '') + '>' +
-      '<span>Require every person to sign in before reading or writing memory ' +
+      '<span data-i18n="Require every person to sign in before reading or writing memory (company mode). The machine owner can always manage users.">Require every person to sign in before reading or writing memory ' +
       '(company mode). The machine owner can always manage users.</span></label>' +
       '<p class="muted" id="od-team-policy-msg" style="margin:8px 0 0"></p>' +
       '</div></div>';
@@ -189,7 +189,7 @@
     if (who.kind !== 'user') html += anyUsers ? loginForm() : noUsersNote();
     if (canManage) html += manageBlock(status, users, members);
     else if (who.kind === 'user') {
-      html += '<p class="muted" style="margin-top:12px">Your role does not include ' +
+      html += '<p class="muted" style="margin-top:12px" data-i18n="Your role does not include user administration. Ask a workspace admin to change roles.">Your role does not include ' +
         'user administration. Ask a workspace admin to change roles.</p>';
     }
     body.innerHTML = html;
@@ -313,7 +313,7 @@
             var msg = q('od-team-msg');
             if (msg) {
               msg.style.color = '';
-              msg.textContent = 'Password set. Their other sessions are signed out.';
+              msg.textContent = 'Password set. Their other sessions are signed out.'; msg.setAttribute("data-i18n", "Password set. Their other sessions are signed out.");
             }
             if (resetBox) resetBox.style.display = 'none';
           });

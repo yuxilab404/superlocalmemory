@@ -15,6 +15,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -83,7 +84,7 @@
   }
 
   function load(factId, container) {
-    container.textContent = 'Loading...';
+    container.textContent = 'Loading...'; container.setAttribute("data-i18n", "Loading...");
     return fetch('/api/trust/why/' + encodeURIComponent(factId), { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -96,18 +97,18 @@
       .catch(function () {
         container.textContent = '';
         container.appendChild(el('p', 'dash-card-meta tone-warn',
-          'SuperLocalMemory could not read why this memory was shown. Try again, or run slm why in a terminal.'));
+          ['SuperLocalMemory could not read why this memory was shown. Try again, or run slm why in a terminal.']));
       });
   }
 
   function mount(factId, container) {
     if (!container || !factId) return Promise.resolve();
     container.textContent = '';
-    var title = el('h3', 'truth-detail-title', 'Why was this shown?');
+    var title = el('h3', 'truth-detail-title', ['Why was this shown?']);
     title.style.fontSize = '13px'; // the theme's `.ng-dark h3` (1.25rem) outranks the class rule
     container.appendChild(title);
     var body = el('div', 'truth-why-body');
-    var btn = el('button', 'btn sm ghost', 'Show where it came from and when agents saw it');
+    var btn = el('button', 'btn sm ghost', ['Show where it came from and when agents saw it']);
     btn.type = 'button';
     btn.addEventListener('click', function (e) {
       e.preventDefault();

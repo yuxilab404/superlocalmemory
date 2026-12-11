@@ -49,7 +49,7 @@ function filterOptions() {
   const html = readFileSync(join(UI, 'index.html'), 'utf8');
   const select = html.match(/<select[^>]*id="event-type-filter"[\s\S]*?<\/select>/);
   assert.ok(select, 'the event type filter is missing from index.html');
-  return [...select[0].matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)]
+  return [...select[0].matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)]
     .map((m) => ({ value: m[1], label: m[2].trim() }))
     .filter((o) => o.value);
 }

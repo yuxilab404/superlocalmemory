@@ -46,7 +46,7 @@ const UI = join(__dirname, '../../src/superlocalmemory/ui');
 
 //: Files whose cache-bust param is content-derived. Add a file here once its
 //: `?v=` is switched from a hand-picked number to a content hash.
-const HASHED = ['core.js', 'i18n.js', 'profiles.js', 'od-dash-home.js', 'od-entities.js',
+const HASHED = ['i18n.js', 'profiles.js', 'od-dash-home.js', 'od-entities.js',
                 'od-brain.js', 'od-graph.js', 'fact-detail.js', 'od-memories.js',
                 'od-optimize.js', 'od-mesh.js', 'od-boundedloops.js',
                 // 4.1.20: the nav and Settings change with the Answer Check tab;
@@ -106,6 +106,10 @@ const HASHED_CSS = ['od-apps.css', 'design-system.css'];
 
 describe('cache-bust params match file content', function () {
   const html = readFileSync(join(UI, 'index.html'), 'utf8');
+
+  it('leaves core.js versioning to the daemon’s content-based asset renderer', function () {
+    assert.ok(html.includes('<script src="static/js/core.js"></script>'));
+  });
 
   for (const name of HASHED) {
     it(`${name} is stamped with its own content hash`, function () {

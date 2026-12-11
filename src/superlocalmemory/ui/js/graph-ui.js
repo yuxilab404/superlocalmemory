@@ -97,7 +97,7 @@ function showLoadingSpinner() {
 
         const text = document.createElement('p');
         text.style.marginTop = '20px';
-        text.textContent = 'Loading graph...';
+        text.textContent = 'Loading graph...'; text.setAttribute("data-i18n", "Loading graph...");
         wrapper.appendChild(text);
 
         container.appendChild(wrapper);

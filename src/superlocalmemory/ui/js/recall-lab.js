@@ -145,7 +145,7 @@ document.addEventListener('click', function(e) {
             resultsDiv.textContent = '';
             var infoDiv = document.createElement('div');
             infoDiv.className = 'alert alert-info';
-            infoDiv.textContent = 'No results found.';
+            infoDiv.textContent = 'No results found.'; infoDiv.setAttribute("data-i18n", "No results found.");
             resultsDiv.appendChild(infoDiv);
             return;
         }
@@ -175,7 +175,7 @@ function renderRecallPage() {
         var synBanner = document.createElement('div');
         synBanner.className = 'alert alert-light border-start border-4 border-primary mb-3';
         var synTitle = document.createElement('strong');
-        synTitle.textContent = 'AI Summary';
+        synTitle.textContent = 'AI Summary'; synTitle.setAttribute("data-i18n", "AI Summary");
         synBanner.appendChild(synTitle);
         synBanner.appendChild(document.createElement('br'));
         var synText = document.createElement('span');
@@ -230,21 +230,21 @@ function renderRecallPage() {
         contentDiv.style.cssText = 'white-space:pre-wrap; line-height:1.5;';
         var truncated = displayText.length > 500 ? displayText.substring(0, 500) + '...' : displayText;
         contentDiv.textContent = truncated;
-        item.title = 'Open to read the whole memory';
+        item.title = 'Open to read the whole memory'; item.setAttribute("data-i18n-title", "Open to read the whole memory");
         item.appendChild(contentDiv);
 
         // Expandable atomic fact section (only if source differs from content)
         if (hasSource && r.content !== r.source_content) {
             var expandBtn = document.createElement('button');
             expandBtn.className = 'btn btn-sm btn-outline-secondary mb-2';
-            expandBtn.textContent = 'Show matched fact + channels';
+            expandBtn.textContent = 'Show matched fact + channels'; expandBtn.setAttribute("data-i18n", "Show matched fact + channels");
             var factSection = document.createElement('div');
             factSection.style.display = 'none';
             factSection.className = 'border-top pt-2 mt-1';
 
             var factLabel = document.createElement('small');
             factLabel.className = 'text-muted d-block mb-1';
-            factLabel.textContent = 'Matched atomic fact:';
+            factLabel.textContent = 'Matched atomic fact:'; factLabel.setAttribute("data-i18n", "Matched atomic fact:");
             factSection.appendChild(factLabel);
 
             var factContent = document.createElement('div');
@@ -314,7 +314,7 @@ function renderRecallPage() {
         var prevA = document.createElement('a');
         prevA.className = 'page-link';
         prevA.href = '#';
-        prevA.textContent = 'Previous';
+        prevA.textContent = 'Previous'; prevA.setAttribute("data-i18n", "Previous");
         prevA.addEventListener('click', function(e) {
             e.preventDefault();
             if (recallLabState.page > 0) { recallLabState.page--; renderRecallPage(); }
@@ -345,7 +345,7 @@ function renderRecallPage() {
         var nextA = document.createElement('a');
         nextA.className = 'page-link';
         nextA.href = '#';
-        nextA.textContent = 'Next';
+        nextA.textContent = 'Next'; nextA.setAttribute("data-i18n", "Next");
         nextA.addEventListener('click', function(e) {
             e.preventDefault();
             if (recallLabState.page < totalPages - 1) { recallLabState.page++; renderRecallPage(); }
@@ -405,17 +405,18 @@ function buildAnswerCheckNotice(body) {
     var status = body.answer_check_status || block.status || 'off';
     var notice = document.createElement('div');
     notice.className = 'alert alert-info mt-2';
+    var summary = document.createElement('span');
     if (body.abstained || block.abstained) {
-        notice.textContent = "I don't have a supported answer to that question. Inspect the source memories below.";
+        slmSetLabel(summary, "I don't have a supported answer to that question. Inspect the source memories below.");
     } else if (status === 'judged') {
-        notice.textContent = 'Answer check found support in the retrieved memories. Stored fact confidence describes the saved assertion; semantic evidence is raw cosine, not an answer probability.';
+        slmSetLabel(summary, 'Answer check found support in the retrieved memories. Stored fact confidence describes the saved assertion; semantic evidence is raw cosine, not an answer probability.');
     } else {
-        notice.textContent = 'Not checked — ' + status + '. These memories may not answer your question. ' +
-            (body.answer_check_note || block.note || 'See Settings → Answer check.');
+        var note = body.answer_check_note || block.note;
+        slmSetLabel(summary, ['Not checked — {0}. These memories may not answer your question. {1}',
+            status, note || ['See Settings → Answer check.']]);
     }
-    notice.appendChild(document.createElement('br'));
-    var legend = document.createElement('small');
-    legend.textContent = 'Query relevance is a matching score. Semantic evidence is raw cosine, not an answer probability. Stored fact confidence describes the saved assertion.';
-    notice.appendChild(legend);
+    var legend = slmSetLabel(document.createElement('small'),
+        'Query relevance is a matching score. Semantic evidence is raw cosine, not an answer probability. Stored fact confidence describes the saved assertion.');
+    notice.append(summary, document.createElement('br'), legend);
     return notice;
 }

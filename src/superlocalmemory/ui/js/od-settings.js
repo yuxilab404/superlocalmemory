@@ -155,12 +155,15 @@
       minWidth:'140px', outline:'none' });
     opts.forEach(function (o) {
       var opt = document.createElement('option');
-      opt.value = o.v; opt.textContent = o.l; s.appendChild(opt);
+      opt.value = o.v;
+      opt.textContent = o.l;
+      opt.setAttribute('data-i18n', o.l);
+      s.appendChild(opt);
     });
     return s;
   }
   function makeTin(id, ph, type) {
-    var i = el('input', { id: P + '-' + id, type: type || 'text', placeholder: ph || '' });
+    var i = el('input', { id: P + '-' + id, type: type || 'text', placeholder: ph || '', 'data-i18n-placeholder': ph || '' });
     Object.assign(i.style, { height:'34px', borderRadius:'var(--r-md)',
       border:'1px solid var(--border)', background:'var(--card-2)',
       color:'var(--fg)', padding:'0 10px', fontSize:'13px',
@@ -209,15 +212,15 @@
     // Same endpoint the Governance › System-control button uses. POST is
     // mutating, so core.js attaches the X-Install-Token automatically.
     btn.disabled = true;
-    btn.textContent = 'Restarting…';
+    btn.textContent = 'Restarting…'; btn.setAttribute("data-i18n", "Restarting…");
     fetch('/api/daemon/restart', { method: 'POST', credentials: 'same-origin' }).then(requireSuccess)
       .then(function () {
-        btn.textContent = 'Restarting… reconnecting';
+        btn.textContent = 'Restarting… reconnecting'; btn.setAttribute("data-i18n", "Restarting… reconnecting");
         setTimeout(function () { window.location.reload(); }, 4000);
       })
       .catch(failed(null, 'Restart request', function () {
         btn.disabled = false;
-        btn.textContent = 'Restart daemon now';
+        btn.textContent = 'Restart daemon now'; btn.setAttribute("data-i18n", "Restart daemon now");
       }));
   }
   function makeRestartNote(id) {
@@ -227,8 +230,8 @@
       padding: '5px 10px', background: 'rgba(217,119,6,.12)',
       borderRadius: 'var(--r-md,6px)'
     });
-    wrap.appendChild(el('span', { text: 'Config saved — restart the daemon to apply.' }));
-    var btn = el('button', { type: 'button', text: 'Restart daemon now' });
+    wrap.appendChild(el('span', { text: 'Config saved — restart the daemon to apply.', "data-i18n": "Config saved — restart the daemon to apply." }));
+    var btn = el('button', { type: 'button', text: 'Restart daemon now', "data-i18n": "Restart daemon now" });
     btn.className = 'btn sm';
     btn.addEventListener('click', function () { restartDaemonFromNote(btn); });
     wrap.appendChild(btn);
@@ -408,10 +411,10 @@
       background:'linear-gradient(transparent, var(--page) 40%)' });
     var saveAllBtn = el('button', { type:'button' }); saveAllBtn.className = 'btn primary';
     saveAllBtn.setAttribute('data-i18n', 'Save all changes');
-    saveAllBtn.textContent = 'Save all changes';
+    saveAllBtn.textContent = 'Save all changes'; saveAllBtn.setAttribute("data-i18n", "Save all changes");
     var discardBtn = el('button', { type:'button' }); discardBtn.className = 'btn ghost';
     discardBtn.setAttribute('data-i18n', 'Discard');
-    discardBtn.textContent = 'Discard';
+    discardBtn.textContent = 'Discard'; discardBtn.setAttribute("data-i18n", "Discard");
     var syncBadge = el('span', null, { alignSelf:'center', marginLeft:'auto' });
     syncBadge.className = 'badge';
     syncBadge.innerHTML = '<span class="dot"></span> <span data-i18n="Ready">Ready</span>';

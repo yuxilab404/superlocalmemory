@@ -134,8 +134,8 @@
 
         // Page head — description updated live from /mesh/status
         '<div class="page-head">' +
-          '<h2>Mesh peers</h2>' +
-          '<p id="od-mesh-page-desc">Loading mesh status…</p>' +
+          '<h2 data-i18n="Mesh peers">Mesh peers</h2>' +
+          '<p id="od-mesh-page-desc"><span data-i18n="Loading mesh status…">Loading mesh status…</span></p>' +
         '</div>' +
 
         // Two-column: peer cards (left) + conversation panel (right)
@@ -147,7 +147,7 @@
               ' style="grid-template-columns:1fr 1fr">' +
               '<div id="od-mesh-peers-ph"' +
                 ' style="grid-column:1/-1;text-align:center;padding:40px;color:var(--fg-2)">' +
-                '<div style="font-size:15px;margin-bottom:6px">Loading peers…</div>' +
+                '<div style="font-size:15px;margin-bottom:6px" data-i18n="Loading peers…">Loading peers…</div>' +
               '</div>' +
             '</div>' +
 
@@ -164,11 +164,11 @@
             // looking at an empty grid is actually asking.
             '<div class="card" id="od-mesh-activity-card" style="margin-top:16px">' +
               '<div class="card-head">' +
-                '<h3>Recent mesh activity</h3>' +
-                '<span class="sub" id="od-mesh-activity-sub">sessions that have joined</span>' +
+                '<h3 data-i18n="Recent mesh activity">Recent mesh activity</h3>' +
+                '<span class="sub" id="od-mesh-activity-sub"><span data-i18n="sessions that have joined">sessions that have joined</span></span>' +
               '</div>' +
               '<div class="card-pad" id="od-mesh-activity">' +
-                '<div style="color:var(--fg-2);font-size:13px">Loading activity…</div>' +
+                '<div style="color:var(--fg-2);font-size:13px" data-i18n="Loading activity…">Loading activity…</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -183,9 +183,9 @@
               '<span class="avatar" id="od-mesh-cv-avatar"' +
                 ' style="width:30px;height:30px">?</span>' +
               '<div>' +
-                '<h3 id="od-mesh-cv-name">No peer selected</h3>' +
+                '<h3 id="od-mesh-cv-name"><span data-i18n="No peer selected">No peer selected</span></h3>' +
                 '<span class="sub" id="od-mesh-cv-meta">' +
-                  'Click a peer card to start messaging' +
+                  '<span data-i18n="Click a peer card to start messaging">Click a peer card to start messaging</span>' +
                 '</span>' +
               '</div>' +
               '<div class="spacer"></div>' +
@@ -195,7 +195,7 @@
             // Conversation log
             '<div class="ask-log" id="od-mesh-cv-log"' +
               ' style="flex:1;max-height:none;padding:16px;display:flex;flex-direction:column;gap:10px">' +
-              '<div style="text-align:center;color:var(--fg-2);font-size:13px;margin-top:30px">' +
+              '<div style="text-align:center;color:var(--fg-2);font-size:13px;margin-top:30px" data-i18n="Select a peer to start messaging">' +
                 'Select a peer to start messaging' +
               '</div>' +
             '</div>' +
@@ -203,8 +203,8 @@
             // Input row — C1: disabled until active peer selected
             '<div class="ask-input" style="border-top:1px solid var(--border)">' +
               '<input id="od-mesh-cv-input" disabled autocomplete="off"' +
-                ' placeholder="Select a peer to start messaging">' +
-              '<button id="od-mesh-cv-send" disabled aria-label="Send message">' +
+                ' placeholder="Select a peer to start messaging" data-i18n-placeholder="Select a peer to start messaging">' +
+              '<button id="od-mesh-cv-send" disabled aria-label="Send message" data-i18n-aria-label="Send message">' +
                 sendSvg() +
               '</button>' +
             '</div>' +
@@ -221,23 +221,22 @@
     var el = document.getElementById('od-mesh-page-desc');
     if (!el) return;
     if (!data) {
-      el.textContent = 'Agents sharing this memory mesh on your machine and LAN.' +
-        ' Peers go stale after 5 min without a heartbeat, dead after 30.';
+      slmSetLabel(el, 'Agents sharing this memory mesh on your machine and LAN. Peers go stale after 5 min without a heartbeat, dead after 30.');
       return;
     }
     var up  = data.broker_up === true ? 'Broker up' : 'Broker offline';
     var remoteCount = data.remote_peer_count != null ? data.remote_peer_count : data.peer_count;
     var cnt = remoteCount != null
-      ? remoteCount + ' remote peer' + (remoteCount === 1 ? '' : 's')
+      ? [remoteCount === 1 ? '{0} remote peer' : '{0} remote peers', remoteCount]
       : '';
     var localCount = data.local_session_count || 0;
-    var upt = data.uptime_s != null ? 'uptime ' + fmtUptime(data.uptime_s) : '';
-    var parts = [up];
+    var upt = data.uptime_s != null ? ['uptime {0}', fmtUptime(data.uptime_s)] : '';
+    var parts = [[up]];
     if (cnt) parts.push(cnt);
-    if (localCount) parts.push(localCount + ' local session' + (localCount === 1 ? '' : 's'));
+    if (localCount) parts.push([localCount === 1 ? '{0} local session' : '{0} local sessions', localCount]);
     if (upt) parts.push(upt);
-    el.textContent = 'Agents sharing this memory mesh on your machine and LAN. ' +
-      parts.join(' · ') + '. Peers go stale after 5 min without a heartbeat, dead after 30.';
+    var status = parts.reduce(function (a, b) { return ['{0} · {1}', a, b]; });
+    slmSetLabel(el, ['Agents sharing this memory mesh on your machine and LAN. {0}. Peers go stale after 5 min without a heartbeat, dead after 30.', status]);
   }
 
   // ── Render: peer cards ────────────────────────────────────────────────────
@@ -267,9 +266,9 @@
             'justify-content:center;margin-bottom:16px;color:var(--fg-3)">' +
             meshEmptyIcon() +
           '</div>' +
-          '<h3 style="font-size:15px;margin-bottom:6px">No sessions connected right now</h3>' +
+          '<h3 style="font-size:15px;margin-bottom:6px" data-i18n="No sessions connected right now">No sessions connected right now</h3>' +
           '<p style="font-size:12.5px;color:var(--fg-2);' +
-            'max-width:38ch;line-height:1.55">' +
+            'max-width:38ch;line-height:1.55" data-i18n="Messaging needs a peer that is currently live — sessions leave the mesh when they end, so this is empty between sessions rather than broken. Past sessions are listed below. Start another agent session and it will appear here automatically.">' +
             'Messaging needs a peer that is currently live — sessions leave the mesh ' +
             'when they end, so this is empty between sessions rather than broken. ' +
             'Past sessions are listed below. Start another agent session and it will ' +
@@ -321,10 +320,10 @@
             '-webkit-box-orient:vertical">' + summary + '</p>' +
           // Design: proto / latency / last  (three items)
           '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px" class="mono">' +
-            '<span><span class="dim">proto</span> ' + atype + '</span>' +
-            '<span><span class="dim">memories</span> ' + memCnt + '</span>' +
-            '<span><span class="dim">tools</span> ' + toolCnt + '</span>' +
-            '<span><span class="dim">last</span> ' + ago + '</span>' +
+            '<span><span class="dim" data-i18n="proto">proto</span> ' + atype + '</span>' +
+            '<span><span class="dim" data-i18n="memories">memories</span> ' + memCnt + '</span>' +
+            '<span><span class="dim" data-i18n="tools">tools</span> ' + toolCnt + '</span>' +
+            '<span><span class="dim" data-i18n="last">last</span> ' + ago + '</span>' +
           '</div>' +
           '<div class="mono dim" style="font-size:11px;margin-top:8px">' +
             proj + port +
@@ -348,11 +347,11 @@
 
     if (!peer) {
       if (avatarEl) { avatarEl.textContent = '?'; avatarEl.style.background = ''; }
-      if (nameEl)   nameEl.textContent  = 'No peer selected';
-      if (metaEl)   metaEl.textContent  = 'Click a peer card to start messaging';
+      if (nameEl)   { nameEl.textContent  = 'No peer selected'; nameEl.setAttribute("data-i18n", "No peer selected"); }
+      if (metaEl)   { metaEl.textContent  = 'Click a peer card to start messaging'; metaEl.setAttribute("data-i18n", "Click a peer card to start messaging"); }
       if (badgeEl)  { badgeEl.className = 'badge neutral'; badgeEl.textContent = '—'; }
       // CRIT C1: disable when no peer
-      if (inputEl)  { inputEl.disabled = true; inputEl.placeholder = 'Select a peer to start messaging'; }
+      if (inputEl)  { inputEl.disabled = true; inputEl.placeholder = 'Select a peer to start messaging'; inputEl.setAttribute("data-i18n-placeholder", "Select a peer to start messaging"); }
       if (sendEl)   { sendEl.disabled = true; sendEl.style.opacity = '0.4'; }
       renderConv();
       return;
@@ -507,10 +506,10 @@
 
     if (!events.length) {
       box.innerHTML = '<div style="color:var(--fg-2);font-size:13px;line-height:1.6">' +
-        'No mesh activity recorded yet. Sessions join the mesh automatically when ' +
-        'an agent calls the <code>mesh_summary</code> tool — nothing to configure.' +
+        '<span data-i18n="No mesh activity recorded yet. Sessions join the mesh automatically when an agent calls the">No mesh activity recorded yet. Sessions join the mesh automatically when ' +
+        'an agent calls the</span> <code>mesh_summary</code> <span data-i18n="tool — nothing to configure.">tool — nothing to configure.</span>' +
         '</div>';
-      if (sub) sub.textContent = 'no history';
+      if (sub) { sub.textContent = 'no history'; sub.setAttribute("data-i18n", "no history"); }
       return;
     }
 

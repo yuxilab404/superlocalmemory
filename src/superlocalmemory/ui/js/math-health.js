@@ -6,7 +6,7 @@ async function loadMathHealth() {
     try {
         var response = await fetch('/api/v3/math/health');
         if (!response.ok) {
-            showPaneError(CID, paneErrorMessage(response.status), loadMathHealth, false);
+            showPaneError(CID, paneErrorMessage(response.status, true), loadMathHealth, false);
             return;
         }
         var data = await response.json();
@@ -106,7 +106,7 @@ async function loadMathHealth() {
             container.appendChild(col);
         });
     } catch (e) {
-        showPaneError('math-health-cards', paneErrorMessage(0), loadMathHealth, false);
+        showPaneError('math-health-cards', paneErrorMessage(0, true), loadMathHealth, false);
         console.log('Math health error:', e);
     }
 }

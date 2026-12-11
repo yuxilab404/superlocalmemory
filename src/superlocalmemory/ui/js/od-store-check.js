@@ -23,6 +23,11 @@
   function el(tag, cls, text) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;
+    if (Array.isArray(text)) {
+      node.setAttribute('data-i18n', text[0]);
+      if (text.length > 1) node.setAttribute('data-i18n-args', JSON.stringify(text.slice(1)));
+      text = text[0].replace(/\{(\d+)\}/g, function (match, index) { return text[Number(index) + 1]; });
+    }
     if (text !== undefined) node.textContent = text;
     return node;
   }
@@ -32,7 +37,7 @@
     return isNaN(date.getTime()) ? '' : date.toLocaleString();
   }
   function button(label, cls, onClick) {
-    var b = el('button', 'btn btn-sm ' + cls, label);
+    var b = el('button', cls, [label]);
     b.type = 'button';
     b.addEventListener('click', onClick);
     return b;
@@ -43,7 +48,7 @@
     if (!link) return;
     var tag = link.querySelector('[data-store-check-tag]');
     if (count > 0 && !tag) {
-      tag = el('span', 'tag', 'Repair');
+      tag = el('span', 'tag', ['Repair']);
       tag.setAttribute('data-store-check-tag', '');
       link.appendChild(tag);
     } else if (count <= 0 && tag) {
@@ -54,12 +59,12 @@
   function describe(state) {
     var running = state.running === true;
     if (running && state.status === 'repairing') {
-      return 'Saving a backup copy first, then repairing. Recall keeps working; this can take a few minutes.';
+      return ['Saving a backup copy first, then repairing. Recall keeps working; this can take a few minutes.'];
     }
-    if (running) return 'Checking your memory store. Recall keeps working; this can take a few minutes.';
-    if (state.status === 'repair_failed') return 'The repair did not finish: ' + (state.error || 'unknown error');
-    if (state.status === 'check_failed') return 'The check did not finish: ' + (state.error || 'unknown error');
-    if (!state.checked_at) return 'Not checked yet. SLM checks the store once after each upgrade, a few minutes after it starts.';
+    if (running) return ['Checking your memory store. Recall keeps working; this can take a few minutes.'];
+    if (state.status === 'repair_failed') return ['The repair did not finish: {0}', state.error || 'unknown error'];
+    if (state.status === 'check_failed') return ['The check did not finish: {0}', state.error || 'unknown error'];
+    if (!state.checked_at) return ['Not checked yet. SLM checks the store once after each upgrade, a few minutes after it starts.'];
     var fixed = state.status === 'repaired' ? 'Repaired ' + when(state.repaired_at) + '. ' : '';
     if (!state.to_repair) return fixed + 'Last checked ' + when(state.checked_at) + ': everything is in order.';
     return fixed + 'Last checked ' + when(state.checked_at) + ': ' + state.to_repair +
@@ -117,7 +122,7 @@
       var mount = current();
       if (mount) {
         mount.textContent = '';
-        mount.appendChild(el('p', 'text-muted mb-0', 'The memory store check is not available right now.'));
+        mount.appendChild(el('p', 'text-muted mb-0', ['The memory store check is not available right now.']));
       }
       schedule(false);
     });
@@ -126,7 +131,7 @@
   function start(mount, path) {
     return call(path, 'POST').then(function (result) {
       if (!result.ok && result.status !== 409) {
-        mount.appendChild(el('p', 'small text-danger mt-2', 'That did not start. Try again.'));
+        mount.appendChild(el('p', 'small text-danger mt-2', ['That did not start. Try again.']));
         return;
       }
       return load();

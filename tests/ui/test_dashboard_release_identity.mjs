@@ -23,12 +23,12 @@ const standaloneUi = readFileSync(
 
 describe('dashboard release identity', () => {
   it('titles the dashboard without a version number and declares an absolute SVG favicon', () => {
-    assert.match(html, /<title>SuperLocalMemory — Dashboard<\/title>/);
-    assert.doesNotMatch(html, /<title>[^<]*\bV[0-9]/);
+    assert.match(html, /<title\b[^>]*>SuperLocalMemory — Dashboard<\/title>/);
+    assert.doesNotMatch(html, /<title\b[^>]*>[^<]*\bV[0-9]/);
     assert.doesNotMatch(html, /<h[1-6][^>]*>[^<]*(<[^>]+>[^<]*)*\bV[34]\b/);
     assert.doesNotMatch(html, /V3 Active/);
     assert.match(html, /href="\/static\/favicon\.svg"/);
-    assert.doesNotMatch(html, /<title>SuperLocalMemory V3 — Dashboard<\/title>/);
+    assert.doesNotMatch(html, /<title\b[^>]*>SuperLocalMemory V3 — Dashboard<\/title>/);
   });
 
   it('provides the conventional favicon route without duplicating the asset', () => {

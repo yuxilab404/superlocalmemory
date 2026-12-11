@@ -104,24 +104,24 @@
     var h = ui.h;
 
     var headingId = ui.nextId('apps-list-title');
-    var heading = h('h3', { id: headingId, className: 'apps-section-title', text: 'Your connected apps', tabindex: '-1' });
-    var refreshLabel = h('span', { text: 'Refresh' });
-    var refresh = h('button', { type: 'button', className: 'btn ghost sm', 'aria-label': 'Refresh connected apps' }, [ui.icon('refresh', 15), refreshLabel]);
+    var heading = h('h3', { id: headingId, className: 'apps-section-title', text: 'Your connected apps', "data-i18n": "Your connected apps", tabindex: '-1' });
+    var refreshLabel = h('span', { text: 'Refresh', "data-i18n": "Refresh" });
+    var refresh = h('button', { type: 'button', className: 'btn ghost sm', 'aria-label': 'Refresh connected apps', "data-i18n-aria-label": "Refresh connected apps" }, [ui.icon('refresh', 15), refreshLabel]);
     var head = h('div', { className: 'apps-section-head' }, [
       h('div', { className: 'apps-section-headtext' }, [
         heading,
-        h('p', { className: 'apps-section-sub', text: 'Apps that can use your memory right now. You can remove access at any time.' })
+        h('p', { className: 'apps-section-sub', text: 'Apps that can use your memory right now. You can remove access at any time.', "data-i18n": "Apps that can use your memory right now. You can remove access at any time." })
       ]),
       refresh
     ]);
 
     var notice = h('div', { className: 'apps-notice', role: 'status', 'aria-live': 'polite', hidden: true });
     var rows = h('ul', { className: 'apps-rows', 'aria-labelledby': headingId });
-    var loading = h('p', { className: 'apps-loading', text: 'Loading your apps…', hidden: true });
-    var addHint = h('button', { type: 'button', className: 'btn secondary sm', text: 'Add an app' });
+    var loading = h('p', { className: 'apps-loading', text: 'Loading your apps…', "data-i18n": "Loading your apps…", hidden: true });
+    var addHint = h('button', { type: 'button', className: 'btn secondary sm', text: 'Add an app', "data-i18n": "Add an app" });
     var empty = h('div', { className: 'apps-empty', hidden: true }, [
-      h('h4', { className: 'apps-empty-title', text: 'No apps connected yet' }),
-      h('p', { className: 'apps-empty-text', text: 'When you add an app, it will show up here so you can see what it can do and remove its access at any time.' }),
+      h('h4', { className: 'apps-empty-title', text: 'No apps connected yet', "data-i18n": "No apps connected yet" }),
+      h('p', { className: 'apps-empty-text', text: 'When you add an app, it will show up here so you can see what it can do and remove its access at any time.', "data-i18n": "When you add an app, it will show up here so you can see what it can do and remove its access at any time." }),
       addHint
     ]);
     var panel = h('div', { className: 'apps-panel' }, [notice, loading, rows, empty]);
@@ -140,7 +140,7 @@
       notice.appendChild(ui.icon(tone === 'error' ? 'alert' : 'refresh', 16));
       notice.appendChild(h('span', { className: 'apps-notice-text', text: message }));
       if (retry) {
-        var again = h('button', { type: 'button', className: 'btn secondary sm', text: 'Try again' });
+        var again = h('button', { type: 'button', className: 'btn secondary sm', text: 'Try again', "data-i18n": "Try again" });
         again.addEventListener('click', function () { load(); });
         notice.appendChild(again);
       }
@@ -185,21 +185,21 @@
           text: 'Replaced by a newer approval on ' + replacedDate(entry.replacedAt)
         }));
       } else if (entry.hasOlder) {
-        titleRow.appendChild(h('span', { className: 'apps-current', text: 'Current' }));
+        titleRow.appendChild(h('span', { className: 'apps-current', text: 'Current', "data-i18n": "Current" }));
       }
 
       var remove = h('button', {
-        type: 'button', className: 'btn danger sm', text: 'Remove access',
+        type: 'button', className: 'btn danger sm', text: 'Remove access', "data-i18n": "Remove access",
         'aria-label': 'Remove access for ' + entry.name + (replaced ? ' (older approval)' : ''),
         'data-remove-access': ''
       });
-      if (entry.version === null) { remove.disabled = true; remove.title = 'This app cannot be removed from here yet.'; }
+      if (entry.version === null) { remove.disabled = true; remove.title = 'This app cannot be removed from here yet.'; remove.setAttribute("data-i18n-title", "This app cannot be removed from here yet."); }
       remove.addEventListener('click', function () { askRemove(entry, remove); });
       entry.button = remove;
 
       var rowMain = [titleRow, chips, metaRow];
       if (replaced) {
-        rowMain.push(h('p', { className: 'apps-replaced-note', text: 'This older approval still works until you remove it.' }));
+        rowMain.push(h('p', { className: 'apps-replaced-note', text: 'This older approval still works until you remove it.', "data-i18n": "This older approval still works until you remove it." }));
       }
       var row = h('li', { className: 'apps-row' + (replaced ? ' is-replaced' : ''), 'data-authorization-id': entry.authorizationId }, [
         h('div', { className: 'apps-avatar', 'aria-hidden': 'true', text: ui.monogram(entry.name) }),

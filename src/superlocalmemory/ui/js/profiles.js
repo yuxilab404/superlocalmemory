@@ -84,13 +84,13 @@ async function createProfile(nameOverride) {
         return;
     }
     if (!PROFILE_NAME_RE.test(name)) {
-        showToast('Invalid name. Use letters, numbers, dashes, underscores.');
+        showToast('Invalid name. Use letters, numbers, dashes, underscores.', undefined, true);
         return;
     }
     var res = await _postCreateProfile(name);
-    if (res.status === 409) { showToast('Profile "' + name + '" already exists'); return; }
-    if (!res.ok) { showToast(res.detail || 'Failed to create profile'); return; }
-    showToast('Profile "' + name + '" created');
+    if (res.status === 409) { showToast('Profile "' + name + '" already exists', undefined, ['Profile "{0}" already exists', name]); return; }
+    if (!res.ok) { showToast(res.detail || 'Failed to create profile', undefined, !res.detail); return; }
+    showToast('Profile "' + name + '" created', undefined, ['Profile "{0}" created', name]);
     var legacyInput = document.getElementById('new-profile-name');
     if (legacyInput) legacyInput.value = '';
     _afterProfileMutation();
@@ -103,7 +103,7 @@ function _profileDialogFrame() {
     overlay.id = 'od-create-profile-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Create a new profile');
+    overlay.setAttribute('aria-label', 'Create a new profile'); overlay.setAttribute("data-i18n-aria-label", "Create a new profile");
     overlay.setAttribute('data-i18n-aria-label', 'Create a new profile');
     overlay.style.cssText =
         'position:fixed;inset:0;z-index:11000;display:flex;align-items:center;' +
@@ -117,11 +117,11 @@ function _profileDialogFrame() {
 
     var h = document.createElement('h3');
     h.setAttribute('data-i18n', 'Create a new profile');
-    h.textContent = 'Create a new profile';
+    h.textContent = 'Create a new profile'; h.setAttribute("data-i18n", "Create a new profile");
     h.style.cssText = 'margin:0 0 4px;font-size:1.05rem;font-weight:600;';
     var sub = document.createElement('p');
     sub.setAttribute('data-i18n', 'Each profile is a fully isolated memory space.');
-    sub.textContent = 'Each profile is a fully isolated memory space.';
+    sub.textContent = 'Each profile is a fully isolated memory space.'; sub.setAttribute("data-i18n", "Each profile is a fully isolated memory space.");
     sub.style.cssText = 'margin:0 0 16px;font-size:0.8125rem;color:var(--fg-3,#8b93a7);';
 
     return {overlay:overlay, card:card, h:h, sub:sub};
@@ -131,9 +131,9 @@ function _profileDialogFields() {
     var input = document.createElement('input');
     input.type = 'text';
     input.maxLength = 32;
-    input.placeholder = 'e.g. work, personal, project-x';
+    input.placeholder = 'e.g. work, personal, project-x'; input.setAttribute("data-i18n-placeholder", "e.g. work, personal, project-x");
     input.setAttribute('data-i18n-placeholder', 'e.g. work, personal, project-x');
-    input.setAttribute('aria-label', 'Profile name');
+    input.setAttribute('aria-label', 'Profile name'); input.setAttribute("data-i18n-aria-label", "Profile name");
     input.setAttribute('data-i18n-aria-label', 'Profile name');
     input.style.cssText =
         'width:100%;box-sizing:border-box;padding:10px 12px;font-size:0.9rem;' +
@@ -156,7 +156,7 @@ function _profileDialogActions() {
     var cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.setAttribute('data-i18n', 'Cancel');
-    cancel.textContent = 'Cancel';
+    cancel.textContent = 'Cancel'; cancel.setAttribute("data-i18n", "Cancel");
     cancel.style.cssText =
         'padding:8px 14px;font-size:0.85rem;border-radius:8px;cursor:pointer;' +
         'background:transparent;color:var(--fg-3,#8b93a7);' +
@@ -165,7 +165,7 @@ function _profileDialogActions() {
     var create = document.createElement('button');
     create.type = 'button';
     create.setAttribute('data-i18n', 'Create profile');
-    create.textContent = 'Create profile';
+    create.textContent = 'Create profile'; create.setAttribute("data-i18n", "Create profile");
     create.style.cssText =
         'padding:8px 16px;font-size:0.85rem;border-radius:8px;cursor:pointer;' +
         'background:var(--violet,#7c5cff);color:#fff;border:1px solid transparent;font-weight:600;';
@@ -210,7 +210,7 @@ async function _submitProfileDialog(view) {
     }
     create.disabled = true;
     create.setAttribute('data-i18n', 'Creating…');
-    create.textContent = 'Creating…';
+    create.textContent = 'Creating…'; create.setAttribute("data-i18n", "Creating…");
     err.removeAttribute('data-i18n');
     err.textContent = '';
     var res = await _postCreateProfile(name);
@@ -224,11 +224,11 @@ async function _submitProfileDialog(view) {
         }
         create.disabled = false;
         create.setAttribute('data-i18n', 'Create profile');
-        create.textContent = 'Create profile';
+        create.textContent = 'Create profile'; create.setAttribute("data-i18n", "Create profile");
         return;
     }
     _closeProfileDialog(view);
-    showToast('Profile "' + name + '" created');
+    showToast('Profile "' + name + '" created', undefined, ['Profile "{0}" created', name]);
     _afterProfileMutation();
 }
 
@@ -258,7 +258,7 @@ function openCreateProfileModal() {
 
 async function deleteProfile(name) {
     if (name === 'default') {
-        showToast('Cannot delete the default profile');
+        showToast('Cannot delete the default profile', undefined, true);
         return;
     }
     var confirmed = await confirmDestructive({
@@ -274,16 +274,16 @@ async function deleteProfile(name) {
         });
         var data = await response.json();
         if (!response.ok) {
-            showToast(data.detail || 'Failed to delete profile');
+            showToast(data.detail || 'Failed to delete profile', undefined, !data.detail);
             return;
         }
-        showToast(data.message || 'Profile deleted');
+        showToast(data.message || 'Profile deleted', undefined, !data.message);
         loadProfiles();
         loadProfilesTable();
         loadStats();
     } catch (error) {
         console.error('Error deleting profile:', error);
-        showToast('Error deleting profile');
+        showToast('Error deleting profile', undefined, true);
     }
 }
 
@@ -332,12 +332,12 @@ async function loadProfilesTable() {
             if (p.name === active) {
                 var badge = document.createElement('span');
                 badge.className = 'badge bg-success';
-                badge.textContent = 'Active';
+                badge.textContent = 'Active'; badge.setAttribute("data-i18n", "Active");
                 statusCell.appendChild(badge);
             } else {
                 var switchBtn = document.createElement('button');
                 switchBtn.className = 'btn btn-sm btn-outline-primary';
-                switchBtn.textContent = 'Switch';
+                switchBtn.textContent = 'Switch'; switchBtn.setAttribute("data-i18n", "Switch");
                 switchBtn.addEventListener('click', (function(n) {
                     return function() { switchProfile(n); };
                 })(p.name));
@@ -349,7 +349,7 @@ async function loadProfilesTable() {
             if (p.name !== 'default') {
                 var delBtn = document.createElement('button');
                 delBtn.className = 'btn btn-sm btn-outline-danger btn-delete-profile';
-                delBtn.title = 'Delete profile';
+                delBtn.title = 'Delete profile'; delBtn.setAttribute("data-i18n-title", "Delete profile");
                 var delIcon = document.createElement('i');
                 delIcon.className = 'bi bi-trash';
                 delBtn.appendChild(delIcon);
@@ -360,7 +360,7 @@ async function loadProfilesTable() {
             } else {
                 var protectedBadge = document.createElement('span');
                 protectedBadge.className = 'badge bg-secondary';
-                protectedBadge.textContent = 'Protected';
+                protectedBadge.textContent = 'Protected'; protectedBadge.setAttribute("data-i18n", "Protected");
                 actionsCell.appendChild(protectedBadge);
             }
             row.appendChild(actionsCell);
@@ -391,13 +391,13 @@ async function switchProfile(profileName) {
             // profile. Piecemeal per-pane refresh (the legacy loadX pile) left
             // stale cross-profile data in any pane that wasn't re-fetched, and
             // the OD dashboard's panes aren't driven by those legacy loaders.
-            showToast('Switched to profile: ' + profileName + ' — refreshing…');
+            showToast('Switched to profile: ' + profileName + ' — refreshing…', undefined, ['Switched to profile: {0} — refreshing…', profileName]);
             setTimeout(function () {
                 try { window.location.reload(); } catch (e) { /* headless/jsdom */ }
             }, 350);
             return true;
         } else {
-            showToast(data.detail || 'Daemon did not acknowledge the requested profile');
+            showToast(data.detail || 'Daemon did not acknowledge the requested profile', undefined, !data.detail);
             // Restore the selector from daemon runtime truth after any failure
             // or mismatched acknowledgement.
             loadProfiles();
@@ -405,7 +405,7 @@ async function switchProfile(profileName) {
         }
     } catch (error) {
         console.error('Error switching profile:', error);
-        showToast('Error switching profile');
+        showToast('Error switching profile', undefined, true);
         loadProfiles();
         return false;
     }

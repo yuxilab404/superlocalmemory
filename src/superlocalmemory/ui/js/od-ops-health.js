@@ -112,46 +112,46 @@
       /* Header */
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">' +
         '<div>' +
-          '<h2 style="font-size:20px;margin-bottom:4px">Operations Health</h2>' +
-          '<p style="font-size:13px;opacity:0.7;margin:0">Stuck ingestion, failed projections, writer stalls — visible here first. OWNER or ADMIN access required.</p>' +
+          '<h2 style="font-size:20px;margin-bottom:4px" data-i18n="Operations Health">Operations Health</h2>' +
+          '<p style="font-size:13px;opacity:0.7;margin:0" data-i18n="Stuck ingestion, failed projections, writer stalls — visible here first. OWNER or ADMIN access required.">Stuck ingestion, failed projections, writer stalls — visible here first. OWNER or ADMIN access required.</p>' +
         '</div>' +
-        '<button id="oh-refresh-btn" style="padding:6px 14px;border-radius:6px;border:1px solid var(--bs-secondary,#6c757d);background:transparent;color:inherit;cursor:pointer">&#x21bb; Refresh</button>' +
+        '<button id="oh-refresh-btn" style="padding:6px 14px;border-radius:6px;border:1px solid var(--bs-secondary,#6c757d);background:transparent;color:inherit;cursor:pointer"><span data-i18n="↻ Refresh">&#x21bb; Refresh</span></button>' +
       '</div>' +
 
       /* Health banner (error state) */
       '<div id="oh-banner-error" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(220,53,69,0.15);border:1px solid rgba(220,53,69,0.4);margin-bottom:14px;font-size:13px">' +
-        '&#x26a0; <span id="oh-banner-text">Failures detected.</span>' +
-        '<span style="opacity:0.6;margin-left:8px">Resolve below or run <code>slm ops list</code>.</span>' +
+        '&#x26a0; <span id="oh-banner-text"><span data-i18n="Failures detected.">Failures detected.</span></span>' +
+        '<span style="opacity:0.6;margin-left:8px"><span data-i18n="Resolve below or run">Resolve below or run</span> <code>slm ops list</code>.</span>' +
       '</div>' +
 
       /* Health banner (ok state) */
       '<div id="oh-banner-ok" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(25,135,84,0.15);border:1px solid rgba(25,135,84,0.4);margin-bottom:14px;font-size:13px">' +
-        '&#x2713; All operations healthy &mdash; no failures detected.' +
+        '<span data-i18n="✓ All operations healthy — no failures detected.">&#x2713; All operations healthy &mdash; no failures detected.</span>' +
       '</div>' +
 
       /* Writer stall warning */
       '<div id="oh-stall-banner" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.5);margin-bottom:14px;font-size:13px">' +
-        '&#x23f3; <strong>Writer stalled</strong> &mdash; operation <code id="oh-stall-op">?</code> inflight for <span id="oh-stall-age">?</span>s. Other team members may experience slow writes.' +
+        '&#x23f3; <strong data-i18n="Writer stalled">Writer stalled</strong> <span data-i18n="— operation">&mdash; operation</span> <code id="oh-stall-op">?</code> <span data-i18n="inflight for">inflight for</span> <span id="oh-stall-age">?</span><span data-i18n="s. Other team members may experience slow writes.">s. Other team members may experience slow writes.</span>' +
       '</div>' +
 
       /* KPI strip */
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">' +
         '<div style="border:1px solid var(--bs-border-color,rgba(255,255,255,0.12));border-radius:8px;padding:12px;text-align:center">' +
           '<div id="oh-kpi-dlq" style="font-size:22px;font-weight:600">-</div>' +
-          '<div style="font-size:12px;opacity:0.6">Dead-letter</div>' +
+          '<div style="font-size:12px;opacity:0.6" data-i18n="Dead-letter">Dead-letter</div>' +
         '</div>' +
         '<div style="border:1px solid var(--bs-border-color,rgba(255,255,255,0.12));border-radius:8px;padding:12px;text-align:center">' +
           '<div id="oh-kpi-degraded" style="font-size:22px;font-weight:600">-</div>' +
-          '<div style="font-size:12px;opacity:0.6">Degraded</div>' +
+          '<div style="font-size:12px;opacity:0.6" data-i18n="Degraded">Degraded</div>' +
         '</div>' +
         '<div style="border:1px solid var(--bs-border-color,rgba(255,255,255,0.12));border-radius:8px;padding:12px;text-align:center">' +
           '<div id="oh-kpi-exhausted" style="font-size:22px;font-weight:600">-</div>' +
-          '<div style="font-size:12px;opacity:0.6">Exhausted</div>' +
+          '<div style="font-size:12px;opacity:0.6" data-i18n="Exhausted">Exhausted</div>' +
         '</div>' +
       '</div>' +
 
       /* Table wrap */
-      '<div id="oh-table-wrap"><p style="opacity:0.5;font-size:13px">Click Refresh or navigate to this tab to load.</p></div>' +
+      '<div id="oh-table-wrap"><p style="opacity:0.5;font-size:13px" data-i18n="Click Refresh or navigate to this tab to load.">Click Refresh or navigate to this tab to load.</p></div>' +
 
       '</div>'
     );
@@ -205,7 +205,7 @@
    * --------------------------------------------------------------------- */
   function _load() {
     var wrap = $id('oh-table-wrap');
-    if (wrap) wrap.innerHTML = '<p style="opacity:0.5;font-size:13px">Loading…</p>';
+    if (wrap) wrap.innerHTML = '<p style="opacity:0.5;font-size:13px" data-i18n="Loading…">Loading…</p>';
 
     _get('/operations/failed').then(function (res) {
       if (res.status === 403) { _renderPermissionDenied(); return; }
@@ -229,7 +229,7 @@
   function _renderPermissionDenied() {
     _hide('oh-banner-error'); _hide('oh-banner-ok');
     var w = $id('oh-table-wrap');
-    if (w) w.innerHTML = '<p style="color:#ffc107;font-size:13px">&#x1f512; Permission denied. This panel requires <strong>OWNER</strong> or <strong>ADMIN</strong> role.</p>';
+    if (w) w.innerHTML = '<p style="color:#ffc107;font-size:13px"><span data-i18n="🔒 Permission denied. This panel requires">&#x1f512; Permission denied. This panel requires</span> <strong>OWNER</strong> <span data-i18n="or">or</span> <strong>ADMIN</strong> <span data-i18n="role.">role.</span></p>';
     _set('oh-kpi-dlq', '-'); _set('oh-kpi-degraded', '-'); _set('oh-kpi-exhausted', '-');
   }
 
@@ -300,7 +300,7 @@
 
   function _renderTable(entries) {
     if (!entries || entries.length === 0) {
-      return '<p style="opacity:0.5;font-size:13px">No failed operations.</p>';
+      return '<p style="opacity:0.5;font-size:13px" data-i18n="No failed operations.">No failed operations.</p>';
     }
     var style = 'width:100%;border-collapse:collapse;font-size:13px';
     var thStyle = 'padding:8px 10px;text-align:left;opacity:0.6;border-bottom:1px solid rgba(255,255,255,0.1)';
@@ -313,9 +313,9 @@
       var kind = _esc(e.kind || '-');
       var err = _detailHtml(e);
       var btns =
-        '<button class="oh-action" data-op="' + opId + '" data-act="retry" style="margin-right:4px;padding:3px 8px;border-radius:4px;border:1px solid;cursor:pointer;font-size:12px">Retry</button>' +
-        '<button class="oh-action" data-op="' + opId + '" data-act="force_reconcile" style="margin-right:4px;padding:3px 8px;border-radius:4px;border:1px solid;cursor:pointer;font-size:12px">Reconcile</button>' +
-        '<button class="oh-action" data-op="' + opId + '" data-act="cancel" style="padding:3px 8px;border-radius:4px;border:1px solid rgba(220,53,69,0.5);color:#f66;cursor:pointer;font-size:12px">Cancel</button>';
+        '<button class="oh-action" data-op="' + opId + '" data-act="retry" style="margin-right:4px;padding:3px 8px;border-radius:4px;border:1px solid;cursor:pointer;font-size:12px" data-i18n="Retry">Retry</button>' +
+        '<button class="oh-action" data-op="' + opId + '" data-act="force_reconcile" style="margin-right:4px;padding:3px 8px;border-radius:4px;border:1px solid;cursor:pointer;font-size:12px" data-i18n="Reconcile">Reconcile</button>' +
+        '<button class="oh-action" data-op="' + opId + '" data-act="cancel" style="padding:3px 8px;border-radius:4px;border:1px solid rgba(220,53,69,0.5);color:#f66;cursor:pointer;font-size:12px" data-i18n="Cancel">Cancel</button>';
       return '<tr><td style="' + tdStyle + '"><code style="font-size:11px">' + opId + '</code></td>' +
         '<td style="' + tdStyle + '">' + cat + '</td>' +
         '<td style="' + tdStyle + '">' + kind + '</td>' +

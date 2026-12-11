@@ -54,7 +54,7 @@
       var item = el('div');
       // Stat label ("Last backup", "Next scheduled", "Backup format") is
       // informational — --fg-3 (2.91:1/4.02:1) is under WCAG AA (4.5:1).
-      item.appendChild(el('div', { text: s.lbl },
+      item.appendChild(el('div', { text: s.lbl, 'data-i18n': s.lbl },
         { fontSize:'11px', color:'var(--fg-2)' }));
       item.appendChild(el('div', { id: P + '-' + s.id, text:'…' },
         { fontSize:'16px', fontWeight:'650', marginTop:'2px' }));
@@ -68,16 +68,16 @@
     var nowBtn = el('button', { type:'button', id: P + '-btn-now' });
     nowBtn.className = 'btn primary';
     if (typeof window.slmIcon === 'function') {
-      nowBtn.innerHTML = window.slmIcon('cloud') + ' Back up now';
+      nowBtn.innerHTML = window.slmIcon('cloud') + ' <span data-i18n="Back up now">Back up now</span>';
     } else {
-      nowBtn.textContent = 'Back up now';
+      nowBtn.textContent = 'Back up now'; nowBtn.setAttribute("data-i18n", "Back up now");
     }
     nowBtn.addEventListener('click', doBackupNow.bind(null, root));
     btnGroup.appendChild(nowBtn);
 
     var exportBtn = el('button', { type:'button' });
     exportBtn.className = 'btn ghost';
-    exportBtn.textContent = 'Export recovery archive';
+    exportBtn.textContent = 'Export recovery archive'; exportBtn.setAttribute("data-i18n", "Export recovery archive");
     exportBtn.addEventListener('click', function () {
       doExport(exportBtn);
     });
@@ -110,7 +110,8 @@
         icEl.innerHTML = window.slmIcon(k.icon);
         lbl.appendChild(icEl);
       }
-      lbl.appendChild(document.createTextNode(' ' + k.lbl));
+      lbl.appendChild(document.createTextNode(' '));
+      lbl.appendChild(el('span', { text: k.lbl, 'data-i18n': k.lbl }));
       tile.appendChild(lbl);
       var val = el('div', { id: P + '-' + k.id, text:'—' });
       val.className = 'value num';
@@ -191,7 +192,9 @@
 
     // Info area
     var info = el('div', null, { flex:'1' });
-    info.appendChild(el('b', { text: prov.label }));
+    var name = el('b', { text: prov.label });
+    if (prov.id === 's3') name.setAttribute('data-i18n', prov.label);
+    info.appendChild(name);
     var detailEl = el('div');
     // Sync status / provider hint text is informational, not decorative
     // (2.91:1/4.09:1 under --fg-3, under WCAG AA 4.5:1).
@@ -212,6 +215,7 @@
       detailEl.textContent = statusText + (repoOrBucket ? ' · ' + repoOrBucket : '');
     } else {
       detailEl.textContent = prov.hint;
+      detailEl.setAttribute('data-i18n', prov.hint);
     }
     info.appendChild(detailEl);
     row.appendChild(info);
@@ -221,7 +225,7 @@
     if (dest) {
       var syncBtn = el('button', { type:'button' });
       syncBtn.className = 'btn sm ghost';
-      syncBtn.textContent = 'Sync all';
+      syncBtn.textContent = 'Sync all'; syncBtn.setAttribute("data-i18n", "Sync all");
       syncBtn.addEventListener('click', function () {
         doSync(root);
       });
@@ -229,7 +233,7 @@
 
       var discBtn = el('button', { type:'button' });
       discBtn.className = 'btn sm';
-      discBtn.textContent = 'Disconnect';
+      discBtn.textContent = 'Disconnect'; discBtn.setAttribute("data-i18n", "Disconnect");
       discBtn.addEventListener('click', function () {
         doDisconnect(root, dest.id || dest.dest_id || prov.id);
       });
@@ -238,7 +242,8 @@
       var connBtn = el('button', { type:'button' });
       connBtn.className = 'btn sm primary';
       connBtn.textContent = prov.id === 's3' ? 'Unavailable' : 'Connect';
-      if (prov.id === 's3') { connBtn.disabled = true; detailEl.textContent = 'S3 / WebDAV backup is not available in this release.'; }
+      connBtn.setAttribute('data-i18n', connBtn.textContent);
+      if (prov.id === 's3') { connBtn.disabled = true; detailEl.textContent = 'S3 / WebDAV backup is not available in this release.'; detailEl.setAttribute("data-i18n", "S3 / WebDAV backup is not available in this release."); }
       connBtn.addEventListener('click', function () {
         openOAuth(root, prov.oauthPath, prov.label);
       });
@@ -258,15 +263,15 @@
     // Scope items — matching design's 4 items with toggle switches
     var scopeItems = [
       { id:'scope-mem',   lbl:'Memories',
-        sub:'<span class="mono">memory.db</span> · facts & conversations', on: true },
+        sub:'<span class="mono">memory.db</span> <span data-i18n="· facts & conversations">· facts & conversations</span>', on: true },
       { id:'scope-learn', lbl:'Learning data',
-        sub:'<span class="mono">learning.db</span> · ranking model', on: true },
+        sub:'<span class="mono">learning.db</span> <span data-i18n="· ranking model">· ranking model</span>', on: true },
       { id:'scope-audit', lbl:'Audit & code data',
-        sub:'<span class="mono">audit_chain.db · code_graph.db</span> · when present', on: true },
+        sub:'<span class="mono">audit_chain.db · code_graph.db</span> <span data-i18n="· when present">· when present</span>', on: true },
       { id:'scope-media', lbl:'Pictures & documents', sub:'media.db and original files, when present', on:true },
       { id:'scope-settings', lbl:'Settings', sub:'Configuration with credentials excluded', on:true },
       { id:'scope-pending', lbl:'Pending operations',
-        sub:'<span class="mono">pending.db</span> · when present', on: true }
+        sub:'<span class="mono">pending.db</span> <span data-i18n="· when present">· when present</span>', on: true }
     ];
 
     scopeItems.forEach(function (item) {
@@ -274,7 +279,7 @@
       row.className = 'bk-ctl';
 
       var labelGroup = el('div');
-      labelGroup.appendChild(el('b', { text: item.lbl }));
+      labelGroup.appendChild(el('b', { text: item.lbl, 'data-i18n': item.lbl }));
       var subEl = el('div');
       // Also informational (the file names and what each db holds), same
       // reason as detailEl above — includes the nested .mono filenames,
@@ -282,6 +287,7 @@
       subEl.className = 'muted-info';
       subEl.style.fontSize = '12.5px';
       subEl.innerHTML = item.sub;
+      if (!subEl.children.length) subEl.setAttribute('data-i18n', item.sub);
       labelGroup.appendChild(subEl);
       row.appendChild(labelGroup);
 
@@ -290,7 +296,7 @@
       sw.setAttribute('role', 'switch');
       sw.setAttribute('aria-checked', String(item.on));
       sw.disabled = true;
-      sw.title = 'Managed database scope is fixed in this release';
+      sw.title = 'Managed database scope is fixed in this release'; sw.setAttribute("data-i18n-title", "Managed database scope is fixed in this release");
       row.appendChild(sw);
       c.body.appendChild(row);
     });
@@ -298,7 +304,7 @@
     // Schedule row — matching design
     var schedRow = el('div');
     schedRow.className = 'bk-ctl';
-    schedRow.appendChild(el('b', { text: 'Schedule' }));
+    schedRow.appendChild(el('b', { text: 'Schedule', "data-i18n": "Schedule" }));
 
     var segs = ['Manual', 'Daily', 'Weekly'];
     var segWrap = el('div');
@@ -306,6 +312,7 @@
     segs.forEach(function (s) {
       var b = el('button', { type:'button', id: P + '-seg-' + s.toLowerCase() });
       b.textContent = s;
+      b.setAttribute('data-i18n', s);
       if (s === 'Daily') b.className = 'active';
       b.addEventListener('click', function () {
         segs.forEach(function (t) {
@@ -363,6 +370,7 @@
     ['All', 'Cloud', 'Local'].forEach(function (f) {
       var b = el('button', { type:'button', id: P + '-hist-' + f.toLowerCase() });
       b.textContent = f;
+      b.setAttribute('data-i18n', f);
       if (f === 'All') b.className = 'active';
       b.addEventListener('click', function () {
         ['all','cloud','local'].forEach(function (k) {
@@ -385,7 +393,7 @@
     var wrap = q(root, 'history-wrap'); if (!wrap) return;
     if (!backups || backups.length === 0) {
       wrap.innerHTML = '<div style="padding:28px;text-align:center;color:var(--fg-2);' +
-        'font-size:13px">No backups yet. Click "Back up now" to create your first snapshot.</div>';
+        'font-size:13px" data-i18n="No backups yet. Click &quot;Back up now&quot; to create your first snapshot.">No backups yet. Click "Back up now" to create your first snapshot.</div>';
       return;
     }
     var table = el('table');
@@ -395,7 +403,8 @@
     var thead = el('thead');
     var headTr = el('tr');
     ['When', 'Scope', 'Size', 'Destination', 'Status', ''].forEach(function (h) {
-      var th = el('th', { text: h });
+      var th = el('th');
+      if (h) slmSetLabel(th, h);
       headTr.appendChild(th);
     });
     thead.appendChild(headTr);
@@ -410,7 +419,10 @@
       tr.appendChild(tdWhen);
       // Scope
       var tdScope = el('td');
-      tdScope.textContent = fmtScope(bk);
+      var scope = fmtScope(bk);
+      if (['Memories · Learning · Config', 'Memories', 'Learning data', 'Config & profiles'].includes(scope)) {
+        slmSetLabel(tdScope, scope);
+      } else tdScope.textContent = scope;
       tr.appendChild(tdScope);
       // Size
       var tdSize = el('td'); tdSize.className = 'num';
@@ -419,7 +431,8 @@
       // Destination
       var tdDest = el('td'); tdDest.className = 'mono';
       tdDest.style.fontSize = '12px';
-      tdDest.textContent = fmtDest(bk);
+      if (bk.destination || bk.dest) tdDest.textContent = fmtDest(bk);
+      else slmSetLabel(tdDest, ['local · {0}', '~/.slm/backups']);
       tr.appendChild(tdDest);
       // Status badge
       var tdStatus = el('td');
@@ -428,7 +441,11 @@
       statusBadge.className = 'badge ' +
         (statusTxt === 'Complete' || statusTxt === 'ok' ? 'ok' :
          statusTxt === 'Partial' ? 'warn' : 'danger');
-      statusBadge.innerHTML = '<span class="dot"></span>' + esc(statusTxt);
+      statusBadge.innerHTML = '<span class="dot"></span>';
+      var statusLabel = el('span');
+      if (['Complete', 'Partial', 'Failed', 'ok'].includes(statusTxt)) slmSetLabel(statusLabel, statusTxt);
+      else statusLabel.textContent = statusTxt;
+      statusBadge.appendChild(statusLabel);
       tdStatus.appendChild(statusBadge);
       tr.appendChild(tdStatus);
       // Preview is verified by the server before a typed offline restore.

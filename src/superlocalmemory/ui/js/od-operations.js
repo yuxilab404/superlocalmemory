@@ -127,7 +127,7 @@
         '<div class="card kpi">' +
           '<div class="label">' +
             '<span class="badge ' + s.cls + '" style="padding:1px 8px">' +
-              '<span class="dot"></span>' + esc(s.label) +
+              '<span class="dot"></span><span data-i18n="' + esc(s.label) + '">' + esc(s.label) + '</span>' +
             '</span>' +
           '</div>' +
           '<div class="value num" style="font-size:24px">' + fmtNum(count) + '</div>' +
@@ -149,7 +149,7 @@
 
     if (ageKeys.length === 0) {
       ageTbody.innerHTML =
-        '<tr><td colspan="4" class="muted-info" style="text-align:center;padding:16px">' +
+        '<tr><td colspan="4" class="muted-info" style="text-align:center;padding:16px" data-i18n="No age data available yet.">' +
         'No age data available yet.</td></tr>';
       return;
     }
@@ -182,7 +182,7 @@
 
     if (trans.length === 0) {
       transTbody.innerHTML =
-        '<tr><td colspan="4" class="muted-info" style="text-align:center;padding:16px">' +
+        '<tr><td colspan="4" class="muted-info" style="text-align:center;padding:16px" data-i18n="No recent transitions. Transitions appear here when memories change lifecycle state.">' +
         'No recent transitions. Transitions appear here when memories change lifecycle state.' +
         '</td></tr>';
       return;
@@ -211,7 +211,7 @@
   function populateLifecycle(lc) {
     if (!lc) {
       var stEl = document.getElementById('od-lc-states');
-      if (stEl) stEl.innerHTML = '<p class="muted">Lifecycle data unavailable.</p>';
+      if (stEl) stEl.innerHTML = '<p class="muted" data-i18n="Lifecycle data unavailable.">Lifecycle data unavailable.</p>';
       return;
     }
     populateLifecycleStates(lc);
@@ -234,7 +234,7 @@
     if (previewBtn) {
       previewBtn.addEventListener('click', function () {
         previewBtn.disabled = true;
-        previewBtn.textContent = 'Running…';
+        previewBtn.textContent = 'Running…'; previewBtn.setAttribute("data-i18n", "Running…");
 
         fetch('/api/lifecycle/compact', {
           method: 'POST',
@@ -259,7 +259,7 @@
               var details = (data.transitions || []).slice(0, 10);
               if (details.length === 0) {
                 detailEl.innerHTML =
-                  '<p class="muted" style="font-size:13px">' +
+                  '<p class="muted" style="font-size:13px" data-i18n="No compaction needed — all memories in optimal states.">' +
                   'No compaction needed — all memories in optimal states.</p>';
               } else {
                 detailEl.innerHTML = details.map(function (d) {
@@ -280,14 +280,14 @@
             }
           })
           .catch(function (err) {
-            if (summaryEl) summaryEl.textContent = 'Preview failed. Check console.';
+            if (summaryEl) { summaryEl.textContent = 'Preview failed. Check console.'; summaryEl.setAttribute("data-i18n", "Preview failed. Check console."); }
             if (typeof console !== 'undefined') {
               console.error('[od-ops] compact preview error:', err);
             }
           })
           .finally(function () {
             previewBtn.disabled = false;
-            previewBtn.textContent = 'Re-run dry-run';
+            previewBtn.textContent = 'Re-run dry-run'; previewBtn.setAttribute("data-i18n", "Re-run dry-run");
           });
       });
     }
@@ -302,7 +302,7 @@
         }).then(function(confirmed) {
           if (!confirmed) return;
           applyBtn.disabled = true;
-        applyBtn.textContent = 'Running…';
+        applyBtn.textContent = 'Running…'; applyBtn.setAttribute("data-i18n", "Running…");
 
         fetch('/api/lifecycle/compact', {
           method: 'POST',
@@ -324,14 +324,14 @@
             }
           })
           .catch(function (err) {
-            if (summaryEl) summaryEl.textContent = 'Compaction failed. Check console.';
+            if (summaryEl) { summaryEl.textContent = 'Compaction failed. Check console.'; summaryEl.setAttribute("data-i18n", "Compaction failed. Check console."); }
             if (typeof console !== 'undefined') {
               console.error('[od-ops] compact apply error:', err);
             }
           })
           .finally(function () {
             applyBtn.disabled = false;
-            applyBtn.textContent = 'Apply compaction';
+            applyBtn.textContent = 'Apply compaction'; applyBtn.setAttribute("data-i18n", "Apply compaction");
           });
         });
       });
@@ -353,8 +353,8 @@
     }).then(function(confirmed) {
       if (!confirmed) return;
       btn.disabled = true;
-      btn.textContent = 'Restarting…';
-      if (summary) summary.textContent = 'Restart requested — waiting for the daemon to come back…';
+      btn.textContent = 'Restarting…'; btn.setAttribute("data-i18n", "Restarting…");
+      if (summary) { summary.textContent = 'Restart requested — waiting for the daemon to come back…'; summary.setAttribute("data-i18n", "Restart requested — waiting for the daemon to come back…"); }
 
       fetch('/api/daemon/restart', {
         method: 'POST',
@@ -377,15 +377,15 @@
               .then(function (h) {
                 if (h && (h.ready === true || h.engine === 'initialized')) {
                   clearInterval(poll);
-                  if (summary) summary.textContent = 'Daemon back online — reloading…';
+                  if (summary) { summary.textContent = 'Daemon back online — reloading…'; summary.setAttribute("data-i18n", "Daemon back online — reloading…"); }
                   setTimeout(function () { window.location.reload(); }, 600);
                 }
               })
               .catch(function () { /* daemon still down mid-restart — keep polling */ });
             if (tries > 30) {  // ~30s ceiling
               clearInterval(poll);
-              if (summary) summary.textContent =
-                'Daemon is taking longer than expected. Refresh the page in a moment.';
+              if (summary) { summary.textContent =
+                'Daemon is taking longer than expected. Refresh the page in a moment.'; summary.setAttribute("data-i18n", "Daemon is taking longer than expected. Refresh the page in a moment."); }
               btn.disabled = false; btn.textContent = label;
             }
           }, 1000);
@@ -393,7 +393,7 @@
         .catch(function () {
           // The connection often drops as the daemon stops — that's expected;
           // start polling for it to come back.
-          if (summary) summary.textContent = 'Daemon restarting — waiting for it to come back…';
+          if (summary) { summary.textContent = 'Daemon restarting — waiting for it to come back…'; summary.setAttribute("data-i18n", "Daemon restarting — waiting for it to come back…"); }
           var tries = 0;
           var poll = setInterval(function () {
             tries += 1;
@@ -433,7 +433,7 @@
     if (!ctlEl) return;
 
     if (!trustStats) {
-      ctlEl.innerHTML = '<p class="muted">Trust data unavailable.</p>';
+      ctlEl.innerHTML = '<p class="muted" data-i18n="Trust data unavailable.">Trust data unavailable.</p>';
       return;
     }
 
@@ -448,8 +448,8 @@
       return (
         '<div class="od-ops-ctl">' +
           '<div>' +
-            '<b>' + esc(label) + '</b>' +
-            '<div class="muted-info" style="font-size:12.5px">' + esc(sublabel) + '</div>' +
+            '<b data-i18n="' + esc(label) + '">' + esc(label) + '</b>' +
+            '<div class="muted-info" style="font-size:12.5px" data-i18n="' + esc(sublabel) + '">' + esc(sublabel) + '</div>' +
           '</div>' +
           control +
         '</div>'
@@ -459,7 +459,7 @@
     // Switch is display-only (no write endpoint) — disabled + lower opacity.
     // enforcement: if mode is "silent collection" / off / disabled → switch is OFF.
     var enfSwitch = '<button class="switch' + (isEnforced ? ' on' : '') +
-      '" disabled aria-label="read-only" style="cursor:not-allowed;opacity:0.7"></button>';
+      '" disabled aria-label="read-only" style="cursor:not-allowed;opacity:0.7" data-i18n-aria-label="read-only"></button>';
 
     // Design shows only 4 ctl rows — no stats summary block above them.
     ctlEl.innerHTML = (
@@ -510,7 +510,7 @@
     var selectedTab = selected && selected.dataset.odTab;
 
     container.innerHTML =
-      '<div style="color:var(--fg-2);text-align:center;padding:48px 0">' +
+      '<div style="color:var(--fg-2);text-align:center;padding:48px 0" data-i18n="Loading operations data…">' +
       'Loading operations data…</div>';
 
     // Reset audit row cache on each render
@@ -581,7 +581,7 @@
 
     }).catch(function (err) {
       container.innerHTML =
-        '<div style="color:var(--danger);text-align:center;padding:48px 0">' +
+        '<div style="color:var(--danger);text-align:center;padding:48px 0" data-i18n="Failed to load operations data. Check the daemon is running on port 8765.">' +
         'Failed to load operations data. Check the daemon is running on port 8765.</div>';
       if (typeof console !== 'undefined') {
         console.error('[od-ops] render error:', err);

@@ -14,6 +14,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = text;
     return n;
   }
@@ -45,7 +46,7 @@
     var r = row(list, 'Memory ' + String(f.fact_id).slice(0, 12) + ' (' + f.kind + '): used ' +
       f.uses + ' of ' + f.deliveries + ' times', status);
     if (typeof window.odOpenMemory === 'function') {
-      var b = el('button', 'btn ghost', 'Open');
+      var b = el('button', 'btn ghost', ['Open']);
       b.style.whiteSpace = 'nowrap';
       b.style.flexShrink = '0';
       b.addEventListener('click', function (e) { e.preventDefault(); window.odOpenMemory(String(f.fact_id)); });
@@ -80,7 +81,7 @@
         'Settings (Help SLM measure what works) or with slm measurement on.'));
 
     var use = d.use || {};
-    list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'How often memories are used'));
+    list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['How often memories are used']));
     row(list, use.rate == null ? 'Not enough deliveries yet to say.'
       : 'When a memory is given, the agent acts on it ' + pct(use.rate) + ' of the time. ' +
         use.never_used + ' of ' + use.facts_delivered + ' memories given were never used.');
@@ -88,11 +89,11 @@
       memoryRow(list, f, pct(f.low) + ' to ' + pct(f.high));
     });
     if ((use.rarely_used || []).length) {
-      list.appendChild(el('p', 'dash-card-meta', 'Given often, rarely used (clearly below the usual rate):'));
+      list.appendChild(el('p', 'dash-card-meta', ['Given often, rarely used (clearly below the usual rate):']));
       use.rarely_used.slice(0, 5).forEach(function (f) { memoryRow(list, f, 'under ' + pct(f.high)); });
     }
 
-    list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'Does memory help?'));
+    list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['Does memory help?']));
     list.appendChild(el('p', 'dash-card-meta', 'Compared at random, never by guess. "Helps" or ' +
       '"Hurts" appears only when the range that stays valid however often you look excludes zero.'));
     (d.effects || []).filter(function (e) {
@@ -104,7 +105,7 @@
 
     var learners = (d.learning || {}).learners || [];
     if (learners.length) {
-      list.appendChild(el('p', 'dash-card-lead truth-certs-title', 'Is SLM still learning?'));
+      list.appendChild(el('p', 'dash-card-lead truth-certs-title', ['Is SLM still learning?']));
       learners.forEach(function (x) {
         var words = STATE[x.state] || [x.state, ''];
         row(list, x.learns.charAt(0).toUpperCase() + x.learns.slice(1) + ' (' + x.reason + ')',
@@ -124,21 +125,21 @@
     card.id = 'od-memory-outcomes';
     card.style.marginTop = '16px';
     var head = el('div', 'card-head');
-    head.appendChild(el('h3', null, 'What memory did for you'));
+    head.appendChild(el('h3', null, ['What memory did for you']));
     card.appendChild(head);
     var pad = el('div', 'card-pad dash-kv');
-    pad.appendChild(el('p', 'dash-card-meta', 'Which memories your agents used, and whether memory ' +
-      'measurably helps. It only reads; nothing is changed.'));
+    pad.appendChild(el('p', 'dash-card-meta', ['Which memories your agents used, and whether memory ' +
+      'measurably helps. It only reads; nothing is changed.']));
     var list = el('div', 'truth-checks');
-    var run = el('button', 'btn primary', 'Show');
+    var run = el('button', 'btn primary', ['Show']);
     run.addEventListener('click', function (e) {
       e.preventDefault();
       run.disabled = true;
-      list.textContent = 'Reading…';
+      list.textContent = 'Reading…'; list.setAttribute("data-i18n", "Reading…");
       fetch('/api/outcomes/health', { credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (d) { render(list, d); },
-              function () { list.textContent = 'The report could not be read. Try again in a moment.'; })
+              function () { list.textContent = 'The report could not be read. Try again in a moment.'; list.setAttribute("data-i18n", "The report could not be read. Try again in a moment."); })
         .then(function () { run.disabled = false; });
     });
     pad.appendChild(run);

@@ -34,7 +34,7 @@ document.addEventListener('click', function(e) {
             var head = document.createElement('div');
             head.className = 'mb-2';
             var h = document.createElement('strong');
-            h.textContent = 'Atomic fact';
+            h.textContent = 'Atomic fact'; h.setAttribute("data-i18n", "Atomic fact");
             head.appendChild(h);
             head.appendChild(document.createTextNode(
                 ' · ' + (data.fact_type || '-') +
@@ -47,7 +47,7 @@ document.addEventListener('click', function(e) {
                 var src = document.createElement('div');
                 src.className = 'text-muted small mt-2';
                 var srcLabel = document.createElement('strong');
-                srcLabel.textContent = 'From memory: ';
+                srcLabel.textContent = 'From memory: '; srcLabel.setAttribute("data-i18n", "From memory: ");
                 src.appendChild(srcLabel);
                 var srcText = String(data.source_memory_content);
                 src.appendChild(document.createTextNode(
@@ -66,7 +66,7 @@ document.addEventListener('click', function(e) {
                 var ent = document.createElement('div');
                 ent.className = 'mt-2';
                 var entLabel = document.createElement('strong');
-                entLabel.textContent = 'Entities: ';
+                entLabel.textContent = 'Entities: '; entLabel.setAttribute("data-i18n", "Entities: ");
                 ent.appendChild(entLabel);
                 ent.appendChild(document.createTextNode(data.entities.join(', ')));
                 body.appendChild(ent);
@@ -84,7 +84,7 @@ document.addEventListener('click', function(e) {
                 codeWrap.className = 'mt-2';
 
                 var codeLabel = document.createElement('strong');
-                codeLabel.textContent = 'Code referenced:';
+                codeLabel.textContent = 'Code referenced:'; codeLabel.setAttribute("data-i18n", "Code referenced:");
                 codeWrap.appendChild(codeLabel);
 
                 var list = document.createElement('ul');
@@ -114,7 +114,7 @@ document.addEventListener('click', function(e) {
                         var stale = document.createElement('span');
                         stale.className = 'badge bg-warning text-dark ms-1';
                         stale.style.fontSize = '0.65rem';
-                        stale.textContent = 'code changed';
+                        stale.textContent = 'code changed'; stale.setAttribute("data-i18n", "code changed");
                         li.appendChild(stale);
                     }
 

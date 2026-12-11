@@ -23,6 +23,7 @@
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
+    if (Array.isArray(text)) { e.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) e.textContent = String(text);
     return e;
   }
@@ -48,19 +49,20 @@
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.appendChild(el('span', 'od-star-glyph', '★'));
-    a.appendChild(document.createTextNode(' ' + label));
+    a.appendChild(document.createTextNode(' '));
+    a.appendChild(el('span', null, [label]));
     return a;
   }
 
   function buildCard() {
     var card = el('div', 'card card-pad od-star-ask');
     card.setAttribute('role', 'region');
-    card.setAttribute('aria-label', 'Star SuperLocalMemory on GitHub');
-    card.appendChild(el('p', 'od-star-text', TEXT));
+    card.setAttribute('aria-label', 'Star SuperLocalMemory on GitHub'); card.setAttribute("data-i18n-aria-label", "Star SuperLocalMemory on GitHub");
+    card.appendChild(el('p', 'od-star-text', [TEXT]));
     var actions = el('div', 'od-star-actions');
     var star = starLink('btn sm primary', 'Star on GitHub');
     star.addEventListener('click', function () { closeCard(card); });
-    var later = el('button', 'btn sm ghost', 'Dismiss');
+    var later = el('button', 'btn sm ghost', ['Dismiss']);
     later.type = 'button';
     later.addEventListener('click', function () { closeCard(card); });
     actions.appendChild(star);

@@ -97,15 +97,15 @@
     return (
       // Page header
       '<div class="page-head">' +
-        '<h2>System health</h2>' +
-        '<p>Math layers, the connected-agent stream and daemon status — ' +
+        '<h2 data-i18n="System health">System health</h2>' +
+        '<p data-i18n="Math layers, the connected-agent stream and daemon status — click any card to drill down. A running daemon is not evidence of learning: the Learning card reports what reported outcomes have actually changed.">Math layers, the connected-agent stream and daemon status — ' +
         'click any card to drill down. A running daemon is not evidence of learning: ' +
         'the Learning card reports what reported outcomes have actually changed.</p>' +
       '</div>' +
 
       // KPI strip: 4 status cards (Daemon, Memory DB, Math layers, Mesh broker)
       '<section class="kpi-strip kpi-5" style="margin-bottom:16px" id="od-h-status">' +
-        '<div class="card kpi"><div class="muted-info" style="font-size:12px;padding:20px">Loading status…</div></div>' +
+        '<div class="card kpi"><div class="muted-info" style="font-size:12px;padding:20px" data-i18n="Loading status…">Loading status…</div></div>' +
       '</section>' +
 
       // Two-column: Math health + Trust signals
@@ -113,27 +113,27 @@
 
         '<div class="card">' +
           '<div class="card-head">' +
-            '<h3>Math-layer health</h3>' +
-            '<span class="sub">Scoring layers · Consistency · Lifecycle</span>' +
+            '<h3 data-i18n="Math-layer health">Math-layer health</h3>' +
+            '<span class="sub" data-i18n="Scoring layers · Consistency · Lifecycle">Scoring layers · Consistency · Lifecycle</span>' +
           '</div>' +
           '<div class="card-pad" id="od-h-math">' +
-            '<div class="muted-info" style="text-align:center;padding:20px">Loading…</div>' +
+            '<div class="muted-info" style="text-align:center;padding:20px" data-i18n="Loading…">Loading…</div>' +
           '</div>' +
         '</div>' +
 
         '<div class="card">' +
           '<div class="card-head">' +
-            '<h3>Trust signals</h3>' +
-            '<span class="sub" id="od-h-trust-mode">loading…</span>' +
+            '<h3 data-i18n="Trust signals">Trust signals</h3>' +
+            '<span class="sub" id="od-h-trust-mode"><span data-i18n="loading…">loading…</span></span>' +
           '</div>' +
           '<div class="card-pad">' +
             '<div style="display:flex;gap:24px;margin-bottom:16px">' +
               '<div>' +
-                '<div class="muted-info" style="font-size:11px">Avg trust score</div>' +
+                '<div class="muted-info" style="font-size:11px" data-i18n="Avg trust score">Avg trust score</div>' +
                 '<div class="num" style="font-size:24px;font-weight:700" id="od-h-trust-avg">—</div>' +
               '</div>' +
               '<div>' +
-                '<div class="muted-info" style="font-size:11px">Total signals</div>' +
+                '<div class="muted-info" style="font-size:11px" data-i18n="Total signals">Total signals</div>' +
                 '<div class="num" style="font-size:24px;font-weight:700" id="od-h-trust-total">—</div>' +
               '</div>' +
             '</div>' +
@@ -146,29 +146,29 @@
       // Connected agents card (full-width)
       '<div class="card" style="margin-top:16px">' +
         '<div class="card-head">' +
-          '<h3>Connected local apps</h3>' +
-          '<span class="sub">initialized MCP processes on this computer</span>' +
+          '<h3 data-i18n="Connected local apps">Connected local apps</h3>' +
+          '<span class="sub" data-i18n="initialized MCP processes on this computer">initialized MCP processes on this computer</span>' +
           '<div class="spacer"></div>' +
           // pulse class + explicit dot color as in design
-          '<a class="badge neutral" href="#apps-pane">Manage apps</a>' +
+          '<a class="badge neutral" href="#apps-pane" data-i18n="Manage apps">Manage apps</a>' +
         '</div>' +
         '<div class="card-pad">' +
           // Summary stats row: 4 metrics
           '<div style="display:flex;gap:24px;margin-bottom:16px;flex-wrap:wrap" id="od-h-agent-stats">' +
             '<div>' +
-              '<div class="muted-info" style="font-size:11px">Confirmed connections</div>' +
+              '<div class="muted-info" style="font-size:11px" data-i18n="Confirmed connections">Confirmed connections</div>' +
               '<div class="num" style="font-size:22px;font-weight:700" id="od-h-agent-total">—</div>' +
             '</div>' +
             '<div>' +
-              '<div class="muted-info" style="font-size:11px">Reconnect needed</div>' +
+              '<div class="muted-info" style="font-size:11px" data-i18n="Reconnect needed">Reconnect needed</div>' +
               '<div class="num" style="font-size:22px;font-weight:700" id="od-h-agent-active">—</div>' +
             '</div>' +
             '<div>' +
-              '<div class="muted-info" style="font-size:11px">Total writes</div>' +
+              '<div class="muted-info" style="font-size:11px" data-i18n="Total writes">Total writes</div>' +
               '<div class="num" style="font-size:22px;font-weight:700" id="od-h-agent-writes">—</div>' +
             '</div>' +
             '<div>' +
-              '<div class="muted-info" style="font-size:11px">Total recalls</div>' +
+              '<div class="muted-info" style="font-size:11px" data-i18n="Total recalls">Total recalls</div>' +
               '<div class="num" style="font-size:22px;font-weight:700" id="od-h-agent-recalls">—</div>' +
             '</div>' +
           '</div>' +
@@ -176,15 +176,15 @@
           // Protocol, Trust, Writes, Recalls — no per-agent endpoint; display '—'
           '<table class="tbl" id="od-h-agents-tbl">' +
             '<thead><tr>' +
-              '<th>App</th>' +
-              '<th>Protocol</th>' +
-              '<th>Version</th>' +
-              '<th>Tools</th>' +
-              '<th>Status</th>' +
-              '<th>Connected since</th>' +
+              '<th data-i18n="App">App</th>' +
+              '<th data-i18n="Protocol">Protocol</th>' +
+              '<th data-i18n="Version">Version</th>' +
+              '<th data-i18n="Tools">Tools</th>' +
+              '<th data-i18n="Status">Status</th>' +
+              '<th data-i18n="Connected since">Connected since</th>' +
             '</tr></thead>' +
             '<tbody id="od-h-agents-body">' +
-              '<tr><td colspan="6" class="muted-info" style="text-align:center;padding:24px">Loading…</td></tr>' +
+              '<tr><td colspan="6" class="muted-info" style="text-align:center;padding:24px" data-i18n="Loading…">Loading…</td></tr>' +
             '</tbody>' +
           '</table>' +
         '</div>' +
@@ -196,11 +196,11 @@
       // Rendered by od-components.js → window.odRenderComponents.
       '<div class="card" style="margin-top:16px">' +
         '<div class="card-head">' +
-          '<h3>System Health — Components</h3>' +
-          '<span class="sub">models &amp; dependencies · self-healing</span>' +
+          '<h3 data-i18n="System Health — Components">System Health — Components</h3>' +
+          '<span class="sub" data-i18n="models &amp; dependencies · self-healing">models &amp; dependencies · self-healing</span>' +
         '</div>' +
         '<div class="card-pad" id="od-h-components">' +
-          '<div class="muted-info" style="text-align:center;padding:20px">Loading…</div>' +
+          '<div class="muted-info" style="text-align:center;padding:20px" data-i18n="Loading…">Loading…</div>' +
         '</div>' +
       '</div>'
     );
@@ -221,22 +221,32 @@
    * Learning card from /api/learning/readiness. Separate from liveness: a
    * healthy daemon with no settled outcome says "Not demonstrated".
    */
+  function healthCopy(source, values, english) {
+    var span = document.createElement('span');
+    span.textContent = english || source;
+    span.setAttribute('data-i18n', source);
+    if (values) span.setAttribute('data-i18n-args', JSON.stringify(values));
+    return span.outerHTML;
+  }
+
   function learningCard(d) {
     if (!d || d.available === false) {
-      return { cls: 'neutral', value: 'Unknown', detail: 'learning state unavailable' };
+      return { cls: 'neutral', value: 'Unknown', detail: healthCopy('learning state unavailable') };
     }
     var settled = Number(d.settled_from_outcomes || 0);
     var labelled = Number(d.labelled_outcomes || 0);
     var status = String(d.status || 'collecting');
     var model = d.active_model ? 'model active' : 'no trained model';
     if (status === 'testing') model = 'candidate model under live test';
-    var detail = esc(String(settled)) + ' outcome-settled recall(s) · ' +
-      esc(String(labelled)) + ' labelled outcome(s) · ' + esc(model);
+    var detail = settled + ' outcome-settled recall(s) · ' + labelled + ' labelled outcome(s) · ' + model;
+    var message = '{0} outcome-settled recall(s) · {1} labelled outcome(s) · {2}';
+    var args = [settled, labelled, [model]];
     if (!d.learning_demonstrated) {
       return { cls: 'warn', value: 'Not demonstrated',
-               detail: detail + ' · report outcomes with the recall query_id' };
+               detail: healthCopy(message + ' · report outcomes with the recall query_id', args,
+                 detail + ' · report outcomes with the recall query_id') };
     }
-    return { cls: 'ok', value: 'Demonstrated', detail: detail };
+    return { cls: 'ok', value: 'Demonstrated', detail: healthCopy(message, args, detail) };
   }
 
   function populateKpiStrip(healthData, statsData, mathData, learningData) {
@@ -264,14 +274,14 @@
     // daemon's real port (it was hard-coded to 8765).
     var livePort = (window.location && window.location.port) || '';
     var daemonDetail = healthData
-      ? (livePort ? 'port ' + esc(livePort) + ' · ' : '') +
-        'v' + esc(String(healthData.version || '?'))
-      : 'daemon unreachable';
+      ? (livePort ? healthCopy('port {0} · v{1}', [livePort, String(healthData.version || '?')],
+        'port ' + livePort + ' · v' + String(healthData.version || '?')) : 'v' + esc(String(healthData.version || '?')))
+      : healthCopy('daemon unreachable');
     if (healthData && healthData.projection && healthData.projection.behind) {
       // The graph copy being behind is not a daemon fault, and it does change
       // what a search returns, so it belongs on the card the operator reads.
-      daemonDetail += ' · graph copy ' + esc(String(healthData.projection.depth || 0))
-        + ' behind';
+      var depth = Number(healthData.projection.depth || 0);
+      daemonDetail += healthCopy(' · graph copy {0} behind', [depth], ' · graph copy ' + depth + ' behind');
       if (daemonCls === 'ok') daemonCls = 'neutral';
     }
 
@@ -281,7 +291,7 @@
       : null;
     var dbCls = dbMb !== null ? 'ok' : 'neutral';
     var dbVal = dbMb !== null ? 'Healthy' : 'Unknown';
-    var dbDetail = dbMb !== null ? 'memory.db · ' + esc(dbMb) + ' MB' : 'stats unavailable';
+    var dbDetail = dbMb !== null ? 'memory.db · ' + esc(dbMb) + ' MB' : healthCopy('stats unavailable');
 
     // Card 3: Math layers — from /api/v3/math/health
     var mathLayerCount = (mathData && mathData.health)
@@ -289,13 +299,13 @@
     var mathOverall = mathData ? String(mathData.overall || '') : '';
     var mathCls = statusClass(mathOverall);
     var mathVal = mathCls === 'ok' ? 'Active' : (mathOverall ? esc(mathOverall) : 'Unknown');
-    var mathDetail = esc(String(mathLayerCount)) + ' / 3 layers online';
+    var mathDetail = healthCopy('{0} / 3 layers online', [mathLayerCount], mathLayerCount + ' / 3 layers online');
 
     // Card 4: Mesh broker. There is no endpoint for this yet, so the card says
     // so rather than implying something was measured and came back unknown.
     var meshCls = 'neutral';
     var meshVal = 'Not set up';
-    var meshDetail = 'coordinating several machines is not configured here';
+    var meshDetail = healthCopy('coordinating several machines is not configured here');
 
     var learn = learningCard(learningData);
 
@@ -303,15 +313,15 @@
       { label: 'Daemon',       cls: daemonCls, value: daemonVal, detail: daemonDetail },
       { label: 'Learning',     cls: learn.cls, value: learn.value, detail: learn.detail },
       { label: 'Memory DB',    cls: dbCls,     value: dbVal,     detail: dbDetail },
-      { label: 'Math layers',  cls: mathCls,   value: mathVal,   detail: mathDetail },
+      { label: 'Math layers',  cls: mathCls,   value: mathVal,   detail: mathDetail, raw: mathCls !== 'ok' && Boolean(mathOverall) },
       { label: 'Mesh broker',  cls: meshCls,   value: meshVal,   detail: meshDetail },
     ];
 
     strip.innerHTML = CARDS.map(function (c) {
       return (
         '<div class="card kpi" style="cursor:pointer">' +
-          '<div class="label">' + safeIcon('health') + ' ' + esc(c.label) + '</div>' +
-          '<div class="value" style="font-size:20px;color:' + statusColor(c.cls) + '">' + c.value + '</div>' +
+          '<div class="label">' + safeIcon('health') + ' ' + healthCopy(c.label) + '</div>' +
+          '<div class="value" style="font-size:20px;color:' + statusColor(c.cls) + '">' + (c.raw ? c.value : healthCopy(c.value)) + '</div>' +
           '<div class="muted-info" style="font-size:12px;margin-top:4px">' + c.detail + '</div>' +
         '</div>'
       );
@@ -330,7 +340,7 @@
     if (!el) return;
 
     if (!mathData || !mathData.health || Object.keys(mathData.health).length === 0) {
-      el.innerHTML = '<p class="muted" style="padding:8px 0">Math health data unavailable.</p>';
+      el.innerHTML = '<p class="muted" style="padding:8px 0" data-i18n="Math health data unavailable.">Math health data unavailable.</p>';
       return;
     }
 
@@ -425,12 +435,17 @@
     var barsEl  = document.getElementById('od-h-signals');
 
     if (!trustStats) {
-      if (modeEl)  modeEl.textContent  = 'trust data unavailable';
-      if (barsEl)  barsEl.innerHTML    = '<p class="muted">Could not load trust data.</p>';
+      if (modeEl)  { modeEl.textContent  = 'trust data unavailable'; modeEl.setAttribute("data-i18n", "trust data unavailable"); }
+      if (barsEl)  barsEl.innerHTML    = '<p class="muted" data-i18n="Could not load trust data.">Could not load trust data.</p>';
       return;
     }
 
-    if (modeEl) modeEl.textContent = 'enforcement: ' + (trustStats.enforcement || 'unknown');
+    if (modeEl) {
+      var enforcement = trustStats.enforcement || 'unknown';
+      modeEl.setAttribute('data-i18n', 'enforcement: {0}');
+      modeEl.setAttribute('data-i18n-args', JSON.stringify([enforcement]));
+      modeEl.textContent = 'enforcement: ' + enforcement;
+    }
 
     if (avgEl) {
       avgEl.textContent = trustStats.avg_trust_score != null
@@ -448,7 +463,7 @@
 
     if (keys.length === 0) {
       barsEl.innerHTML =
-        '<p class="muted" style="font-size:13px">No trust signals recorded yet. ' +
+        '<p class="muted" style="font-size:13px" data-i18n="No trust signals recorded yet. Signals accumulate as agents write and recall memories.">No trust signals recorded yet. ' +
         'Signals accumulate as agents write and recall memories.</p>';
       return;
     }
@@ -515,10 +530,11 @@
     var agents = (agentsData && agentsData.apps) || [];
 
     if (agents.length === 0) {
+      var message = agentsData ? 'No local apps connected.' : 'Local app status unavailable.';
       tbody.innerHTML =
         '<tr><td colspan="6" class="muted-info" style="text-align:center;padding:24px">' +
-        (agentsData ? 'No local apps connected.' : 'Local app status unavailable.') +
-        ' <a href="#apps-pane">Connect an app or refresh its status</a>' +
+        '<span data-i18n="' + message + '">' + message + '</span>' +
+        ' <a href="#apps-pane" data-i18n="Connect an app or refresh its status">Connect an app or refresh its status</a>' +
         '</td></tr>';
       return;
     }
@@ -553,7 +569,7 @@
     if (!container) return;
 
     container.innerHTML =
-      '<div style="color:var(--fg-2);text-align:center;padding:48px 0">' +
+      '<div style="color:var(--fg-2);text-align:center;padding:48px 0" data-i18n="Loading health data…">' +
       'Loading health data…</div>';
 
     Promise.all([
@@ -596,7 +612,7 @@
     }).catch(function (err) {
       container.innerHTML =
         '<div style="color:var(--danger);text-align:center;padding:48px 0">' +
-        'Failed to load health data. <button id="od-health-retry" class="btn secondary">Retry health check</button></div>';
+        '<span data-i18n="Failed to load health data.">Failed to load health data.</span> <button id="od-health-retry" class="btn secondary"><span data-i18n="Retry health check">Retry health check</span></button></div>';
       document.getElementById('od-health-retry').addEventListener('click', function () { odRenderHealth(container); });
       if (typeof console !== 'undefined') {
         console.error('[od-health] render error:', err);

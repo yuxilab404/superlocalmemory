@@ -55,6 +55,9 @@
       var v = props[k];
       if (v === null || v === undefined || v === false) return;
       if (k === 'text') node.textContent = String(v);
+      else if (k === 'label') slmSetLabel(node, v);
+      else if (k === 'labelTitle') slmSetLabel(node, v, 'title');
+      else if (k === 'labelA11y') slmSetLabel(node, v, 'aria-label');
       else if (k === 'class') node.className = v;
       else if (k === 'style') node.setAttribute('style', v);
       else node.setAttribute(k, v === true ? '' : String(v));
@@ -69,8 +72,8 @@
   function card(id, title, sub) {
     return el('section', { class: 'card', id: id, style: 'margin-bottom:16px', 'aria-labelledby': id + '-h' }, [
       el('div', { class: 'card-head' }, [
-        el('h3', { id: id + '-h', text: title }),
-        sub ? el('span', { class: 'sub', text: sub }) : null,
+        el('h3', { id: id + '-h', label: title }),
+        sub ? el('span', { class: 'sub', label: sub }) : null,
       ]),
       el('div', { class: 'card-pad', 'data-body': '', id: id + '-body' }),
     ]);
@@ -81,7 +84,7 @@
     children.forEach(function (c) { if (c) node.appendChild(c); });
   }
   function note(text, extra) {
-    return el('p', { class: 'ac-note', style: 'font-size:13px;color:var(--fg-2);margin:0' + (extra || ''), text: text });
+    return el('p', { class: 'ac-note', style: 'font-size:13px;color:var(--fg-2);margin:0' + (extra || ''), label: text });
   }
   function fmtMs(v) {
     return (typeof v === 'number' && isFinite(v)) ? Math.round(v).toLocaleString('en-US') + ' ms' : '—';
@@ -92,12 +95,13 @@
     var parts = [];
     if (isMs(retrieval)) {
       var inner = [];
-      if (isMs(embed)) inner.push('waiting for the embedding model ' + fmtMs(embed));
-      if (isMs(rerank)) inner.push('ranking ' + fmtMs(rerank));
-      parts.push('Finding memories ' + fmtMs(retrieval) + (inner.length ? ' (' + inner.join(', ') + ')' : ''));
+      if (isMs(embed)) inner.push(['waiting for the embedding model {0}', fmtMs(embed)]);
+      if (isMs(rerank)) inner.push(['ranking {0}', fmtMs(rerank)]);
+      var detail = inner.length === 2 ? [' ({0}, {1})', inner[0], inner[1]] : inner.length ? [' ({0})', inner[0]] : '';
+      parts.push(['Finding memories {0}{1}', fmtMs(retrieval), detail]);
     }
-    if (isMs(judge)) parts.push('answer check ' + fmtMs(judge));
-    return parts.join('; ');
+    if (isMs(judge)) parts.push(['answer check {0}', fmtMs(judge)]);
+    return parts.length === 2 ? ['{0}; {1}', parts[0], parts[1]] : parts[0] || '';
   }
   function pct(v) { return (v * 100).toFixed(v < 0.1 ? 1 : 0) + '%'; }
 
@@ -110,18 +114,18 @@
   }
 
   // ── status card ──────────────────────────────────────────────────────────
-  function statusLines(s) {
+  function statusLines(s, asLabels) {
     var jev = s.jev || {};
     var laya = s.laya || {};
     var provider = jev.provider === 'openrouter' ? 'OpenRouter' : 'TypeSafe';
-    var summary = typeof window.answerCheckSummaryText === 'function' ? window.answerCheckSummaryText(s) : null;
+    var summary = typeof window.answerCheckSummaryText === 'function' ? window.answerCheckSummaryText(s, true) : null;
     var lines = [];
     if (s.active === 'laya') lines.push('On this Mac — memory text never leaves it.');
-    if (s.active === 'jev') lines.push('Online via ' + provider + ' — the question and the top memories are sent there.');
+    if (s.active === 'jev') lines.push(['Online via {0} — the question and the top memories are sent there.', provider]);
     if (s.mode === 'jev' && !jev.consent) {
       lines.push('Jev is chosen, but consent was not given, so nothing is checked and nothing is sent.');
     } else if (s.mode === 'jev' && jev.key_problem) {
-      lines.push(String(jev.key_problem));
+      lines.push(['{0}', String(jev.key_problem)]);
     } else if (s.mode === 'jev' && !jev.has_key) {
       lines.push('Jev is chosen, but no key is saved yet, so nothing is checked.');
     }
@@ -130,19 +134,22 @@
     }
     if (laya.state === 'installing') lines.push('Setting up the on-device model…');
     if (laya.state === 'failed') {
-      lines.push('The on-device check needs attention: ' + String(laya.error || laya.step || 'it is not ready') +
-        ' Fix it in Settings.');
+      lines.push(['The on-device check needs attention: {0} Fix it in Settings.',
+        laya.error || laya.step ? String(laya.error || laya.step) : ['it is not ready']]);
     }
     if (s.jev && s.jev.rerank && s.jev.rerank.enabled && s.active !== 'jev') {
       lines.push('Reordering with Jev is off while Jev isn’t chosen; it comes back when you choose Jev.');
     }
-    if (s.mode === 'jev') lines.push('Consent: ' + (jev.consent ? 'given' : 'not given'));
-    if (s.active === 'jev') lines.push('Reordering: ' + (jev.rerank && jev.rerank.active ? 'on' : 'off'));
-    var headline = summary || (s.active === 'off' || !s.active ? 'Off' : String(s.active));
+    if (s.mode === 'jev') lines.push(['Consent: {0}', [jev.consent ? 'given' : 'not given']]);
+    if (s.active === 'jev') lines.push(['Reordering: {0}', [jev.rerank && jev.rerank.active ? 'on' : 'off']]);
+    var headline = summary || (s.active === 'off' || !s.active ? 'Off' : ['{0}', String(s.active)]);
     if (s.active === 'off' && laya.state === 'not_installed' && !jev.has_key) {
       headline = 'Answer check is not set up';
     }
-    return { headline: headline, lines: lines };
+    if (asLabels) return { headline: headline, lines: lines };
+    return { headline: slmFormatLabel(headline, 'en'), lines: lines.map(function (line) {
+      return slmFormatLabel(line, 'en');
+    }) };
   }
 
   function goToSettings() {
@@ -168,16 +175,16 @@
       fill(b, [note('Could not read which answer check runs.'), settingsButton()]);
       return;
     }
-    var info = statusLines(s);
+    var info = statusLines(s, true);
     fill(b, [
-      el('p', { class: 'ac-status-headline', style: 'font-size:16px;font-weight:650;margin:0 0 6px', text: info.headline }),
+      el('p', { class: 'ac-status-headline', style: 'font-size:16px;font-weight:650;margin:0 0 6px', label: info.headline }),
       info.lines.length ? el('ul', { class: 'ac-status-lines', style: 'margin:0 0 12px;padding-left:18px;font-size:13px' },
-        info.lines.map(function (t) { return el('li', { text: t }); })) : null,
+        info.lines.map(function (t) { return el('li', { label: t }); })) : null,
       settingsButton(),
     ]);
   }
   function settingsButton() {
-    var btn = el('button', { type: 'button', class: 'btn sm ac-settings-link', text: 'Change in Settings' });
+    var btn = el('button', { type: 'button', class: 'btn sm ac-settings-link', label: 'Change in Settings' });
     btn.addEventListener('click', goToSettings);
     return btn;
   }
@@ -185,18 +192,18 @@
   // ── stats ──────────────────────────────────────────────────────────────────
   function tile(label, value, sub, extra) {
     return el('div', { class: 'kpi ac-tile', style: 'position:relative' }, [
-      el('div', { class: 'label', text: label }),
+      el('div', { class: 'label', label: label }),
       el('div', { class: 'value', text: value }),
-      sub ? el('div', { style: 'font-size:12px;color:var(--fg-2);margin-top:4px', text: sub }) : null,
+      sub ? el('div', { style: 'font-size:12px;color:var(--fg-2);margin-top:4px', label: sub }) : null,
       extra || null,
     ]);
   }
 
   function controls(c) {
-    var seg = el('div', { class: 'seg ac-window', role: 'group', 'aria-label': 'Time window' });
+    var seg = el('div', { class: 'seg ac-window', role: 'group', labelA11y: 'Time window' });
     ['24h', '7d', '30d'].forEach(function (w) {
       var b = el('button', { type: 'button', 'data-window': w, 'aria-pressed': String(c.window === w),
-                             class: c.window === w ? 'active' : '', text: w });
+                             class: c.window === w ? 'active' : '', label: w });
       b.addEventListener('click', function () { c.window = w; loadSummary(c); });
       seg.appendChild(b);
     });
@@ -205,7 +212,7 @@
     box.addEventListener('change', function () { c.includeDashboard = box.checked; loadSummary(c); });
     return el('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px' }, [
       seg, el('label', { for: 'ac-include-dashboard', style: 'font-size:12.5px;display:flex;gap:6px;align-items:center' },
-        [box, 'Include dashboard tests'])]);
+        [box, el('span', { label: 'Include dashboard tests' })])]);
   }
 
   function renderStats(c, s) {
@@ -220,16 +227,16 @@
     }
     var rateValue = ab.enough && typeof ab.rate === 'number' ? pct(ab.rate) : '—';
     var rateSub = ab.enough
-      ? 'of ' + ab.n + ' checked answers' + (ab.ci95 ? ' · 95% range ' + pct(ab.ci95[0]) + '–' + pct(ab.ci95[1]) : '')
-      : 'Not enough checks yet (' + (ab.n || 0) + ' of ' + (ab.min_sample || 20) + ' needed)';
+      ? ['of {0} checked answers{1}', ab.n, ab.ci95 ? [' · 95% range {0}–{1}', pct(ab.ci95[0]), pct(ab.ci95[1])] : '']
+      : ['Not enough checks yet ({0} of {1} needed)', ab.n || 0, ab.min_sample || 20];
     var nc = counts.not_checked || {};
     var ncTotal = Object.keys(nc).reduce(function (a, k) { return a + (nc[k] || 0); }, 0);
     var NC_LABEL = { off: 'answer check off', time: 'out of time', shared: 'shared memory', busy: 'judge busy',
                      loading: 'judge loading', unavailable: 'judge unavailable' };
     var breakdown = el('details', { style: 'font-size:12px;margin-top:6px' }, [
-      el('summary', { text: 'Why' }),
+      el('summary', { label: 'Why' }),
       el('ul', { style: 'margin:4px 0 0;padding-left:16px' }, Object.keys(NC_LABEL).map(function (k) {
-        return el('li', { text: NC_LABEL[k] + ': ' + (nc[k] || 0) });
+        return el('li', { label: ['{0}: {1}', [NC_LABEL[k]], nc[k] || 0] });
       })),
     ]);
     fill(b, [
@@ -247,11 +254,11 @@
   function bar(label, value, tip) {
     var v = typeof value === 'number' ? value : null;
     var width = v === null ? 0 : Math.min(100, 100 * v / CEILING_MS);
-    var aria = label + ': ' + (v === null ? 'no data' : fmtMs(v)) + ' of the 3,000 ms limit' +
-      (tip ? '. ' + tip : '');
-    return el('div', { class: 'ac-bar-row', title: tip || null, style: 'display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;margin:6px 0' }, [
-      el('span', { style: 'font-size:12.5px', text: label }),
-      el('div', { role: 'img', 'aria-label': aria, class: 'ac-bar',
+    var aria = ['{0}: {1} of the 3,000 ms limit{2}', [label], v === null ? ['no data'] : fmtMs(v),
+      tip ? ['. {0}', tip] : ''];
+    return el('div', { class: 'ac-bar-row', labelTitle: tip || null, style: 'display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;margin:6px 0' }, [
+      el('span', { style: 'font-size:12.5px', label: label }),
+      el('div', { role: 'img', labelA11y: aria, class: 'ac-bar',
         style: 'position:relative;height:10px;border-radius:5px;background:var(--card-2);border:1px solid var(--border)' }, [
         el('span', { style: 'position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:' +
           (v !== null && v > CEILING_MS ? 'var(--danger)' : 'var(--violet)') + ';width:' + width.toFixed(1) + '%' }),
@@ -274,16 +281,16 @@
     var recent = lat.recent_total_ms || [];
     if (recent.length >= 2 && typeof window.slmSpark === 'function') {
       spark = el('div', { class: 'ac-spark', 'aria-hidden': 'true', style: 'margin-top:8px',
-        title: tipP50 ? 'Typical recall: ' + tipP50 : null });
+        labelTitle: tipP50 ? ['Typical recall: {0}', tipP50] : null });
       spark.innerHTML = window.slmSpark(recent.map(Number), { w: 320, h: 48 }); // numbers only
     }
     fill(b, [
       note('Time inside the recall pipeline — what the 3-second limit measures.', ';margin-bottom:8px'),
-      bar('Total, typical (p50)', total.p50, tipP50 ? 'Typical: ' + tipP50 : ''),
-      bar('Total, slow (p95)', total.p95, tipP95 ? 'Slow: ' + tipP95 : ''),
+      bar('Total, typical (p50)', total.p50, tipP50 ? ['Typical: {0}', tipP50] : ''),
+      bar('Total, slow (p95)', total.p95, tipP95 ? ['Slow: {0}', tipP95] : ''),
       bar('Check, typical (p50)', judge.p50),
       bar('Check, slow (p95)', judge.p95),
-      el('p', { class: 'ac-over', style: 'font-size:12.5px;margin:8px 0 0', text: 'Over the limit: ' + (lat.over_ceiling || 0) }),
+      el('p', { class: 'ac-over', style: 'font-size:12.5px;margin:8px 0 0', label: ['Over the limit: {0}', lat.over_ceiling || 0] }),
       spark,
     ]);
   }
@@ -297,9 +304,9 @@
 
   function timeCell(it) {
     var split = stageText(it.retrieval_ms, it.embed_ms, it.rerank_ms, it.judge_ms);
-    return el('td', { title: split || null }, [
-      el('span', { text: fmtMs(it.total_ms) + (it.over_ceiling ? ' (over the limit)' : '') }),
-      split ? el('span', { class: 'ac-split', style: 'display:block;font-size:11.5px;color:var(--fg-2)', text: split }) : null,
+    return el('td', { labelTitle: split || null }, [
+      el('span', { label: ['{0}{1}', fmtMs(it.total_ms), it.over_ceiling ? [' (over the limit)'] : ''] }),
+      split ? el('span', { class: 'ac-split', style: 'display:block;font-size:11.5px;color:var(--fg-2)', label: split }) : null,
     ]);
   }
 
@@ -310,9 +317,9 @@
     return el('tr', { 'data-id': it.id }, [
       el('td', { text: when && !isNaN(when) ? when.toLocaleString() : '—' }),
       el('td', {}, [
-        el('span', { class: 'badge ' + tone, text: outcomeText(it.outcome) }),
-        it.origin === 'dashboard' ? el('span', { class: 'badge neutral', style: 'margin-left:6px', text: 'Dashboard test' }) : null,
-        VIEW_ORIGIN_TEXT[it.origin] ? el('span', { class: 'badge neutral', style: 'margin-left:6px', text: VIEW_ORIGIN_TEXT[it.origin] }) : null,
+        el('span', { class: 'badge ' + tone, label: outcomeText(it.outcome) }),
+        it.origin === 'dashboard' ? el('span', { class: 'badge neutral', style: 'margin-left:6px', label: 'Dashboard test' }) : null,
+        VIEW_ORIGIN_TEXT[it.origin] ? el('span', { class: 'badge neutral', style: 'margin-left:6px', label: VIEW_ORIGIN_TEXT[it.origin] }) : null,
       ]),
       el('td', { text: it.judge === 'laya' ? 'Laya' : it.judge === 'jev' ? 'Jev' : '—' }),
       el('td', { text: typeof it.answer_confidence === 'number' ? it.answer_confidence.toFixed(2) : '—' }),
@@ -324,15 +331,15 @@
   function renderFeed(c) {
     var b = body(c.sections.feed);
     var table = el('table', { class: 'table ac-feed', style: 'width:100%;font-size:12.5px;border-collapse:collapse' }, [
-      el('caption', { style: 'text-align:left;font-size:12px;color:var(--fg-2);caption-side:top', text: 'Recent checks, newest first' }),
+      el('caption', { style: 'text-align:left;font-size:12px;color:var(--fg-2);caption-side:top', label: 'Recent checks, newest first' }),
       el('thead', {}, [el('tr', {}, ['When', 'Outcome', 'Judge', 'Confidence', 'Results', 'Time'].map(function (h) {
-        return el('th', { scope: 'col', style: 'text-align:left;padding:4px 6px', text: h });
+        return el('th', { scope: 'col', style: 'text-align:left;padding:4px 6px', label: h });
       }))]),
       el('tbody', {}, c.feed.map(row)),
     ]);
     var older = null;
     if (c.nextCursor) {
-      older = el('button', { type: 'button', class: 'btn sm ghost ac-older', text: 'Load older' });
+      older = el('button', { type: 'button', class: 'btn sm ghost ac-older', label: 'Load older' });
       older.addEventListener('click', function () { loadOlder(c); });
     }
     // Six columns do not fit a phone. The table scrolls sideways inside its
@@ -354,34 +361,35 @@
     var since = rec.since_start || {};
     var lost = (since.dropped_before_save || 0);
     fill(foot, [
-      note('Kept on this machine for ' + rec.retention_days + ' days. Saved ' + (since.saved || 0) +
-           ' since the daemon started. Questions and memories are never kept here.'),
+      note(['Kept on this machine for {0} days. Saved {1} since the daemon started. Questions and memories are never kept here.',
+        rec.retention_days, since.saved || 0]),
       (lost > 0 || since.save_failures > 0)
         ? el('p', { class: 'ac-not-saved', style: 'font-size:12.5px;color:var(--warn);margin:4px 0 0',
-            text: (lost || since.save_failures) + ' checks were not saved (the history was busy). Your recalls were not affected.' })
+            label: ['{0} checks were not saved (the history was busy). Your recalls were not affected.', lost || since.save_failures] })
         : null,
       (since.erased_unsaved > 0)
         ? el('p', { class: 'ac-erased', style: 'font-size:12.5px;color:var(--fg-2);margin:4px 0 0',
-            text: since.erased_unsaved + ' checks were not saved because their history was erased first.' })
+            label: ['{0} checks were not saved because their history was erased first.', since.erased_unsaved] })
         : null,
     ]);
   }
 
   function clearControl(c) {
     if (c.clearDenied) {
-      return el('p', { class: 'ac-clear-denied', style: 'font-size:12.5px;color:var(--fg-2);margin:8px 0 0', text: 'Not allowed for your role' });
+      return el('p', { class: 'ac-clear-denied', style: 'font-size:12.5px;color:var(--fg-2);margin:8px 0 0', label: 'Not allowed for your role' });
     }
-    var btn = el('button', { type: 'button', class: 'btn sm ac-clear', style: 'margin-top:8px', text: 'Clear history' });
+    var btn = el('button', { type: 'button', class: 'btn sm ac-clear', style: 'margin-top:8px', label: 'Clear history' });
     btn.addEventListener('click', function () { clearHistory(c); });
     return btn;
   }
 
   function clearHistory(c) {
     var ask = typeof window.confirmDestructive === 'function'
-      ? window.confirmDestructive({ title: 'Clear answer-check history', target: 'This workspace’s answer-check history',
+      ? window.confirmDestructive({ localize: ['title', 'target', 'consequence', 'confirmLabel'],
+          title: 'Clear answer-check history', target: 'This workspace’s answer-check history',
           consequence: 'Removes the saved outcomes and timings of recent checks. Your memories are not touched.',
           confirmationText: 'CLEAR', confirmLabel: 'Clear history' })
-      : Promise.resolve(window.confirm('Clear this workspace’s answer-check history?'));
+      : Promise.resolve(window.confirm(slmFormatLabel('Clear this workspace’s answer-check history?')));
     return ask.then(function (yes) {
       if (!yes) return;
       return getJSON(API + '/history', { method: 'DELETE' }).then(function (r) {
@@ -392,7 +400,7 @@
   }
 
   function announce(c, n) {
-    if (n > 0) c.live.textContent = n === 1 ? '1 new check' : n + ' new checks';
+    if (n > 0) slmSetLabel(c.live, n === 1 ? '1 new check' : ['{0} new checks', n]);
   }
 
   function mergeFeed(c, items, prepend) {
@@ -421,10 +429,10 @@
     var target = body(c.sections[key]);
     if (typeof window.showPaneError === 'function' && typeof window.paneErrorMessage === 'function') {
       target.textContent = '';
-      window.showPaneError(target.id, window.paneErrorMessage(status || 0), retry);
+      window.showPaneError(target.id, window.paneErrorMessage(status || 0, true), retry);
       return;
     }
-    var btn = el('button', { type: 'button', class: 'btn sm pane-error-retry', text: 'Retry' });
+    var btn = el('button', { type: 'button', class: 'btn sm pane-error-retry', label: 'Retry' });
     btn.addEventListener('click', retry);
     fill(target, [el('div', { class: 'pane-error', role: 'alert' }, [
       note('Could not load this part of the tab.', ';margin-bottom:8px'), btn])]);
@@ -563,8 +571,8 @@
     fill(body(c.sections.status), [note('Loading…')]);
     var root = el('div', { class: 'ac-root', id: 'od-answercheck-root' }, [
       el('div', { class: 'page-head', style: 'margin-bottom:16px' }, [
-        el('h2', { style: 'font-size:20px;margin-bottom:6px', text: 'Answer Check' }),
-        el('p', { style: 'font-size:13.5px;max-width:760px', text: 'Before your agent uses what SLM found, a second ' +
+        el('h2', { style: 'font-size:20px;margin-bottom:6px', label: 'Answer Check' }),
+        el('p', { style: 'font-size:13.5px;max-width:760px', label: 'Before your agent uses what SLM found, a second ' +
           'model checks whether it actually answers the question. When it does not, SLM says so instead of ' +
           'handing over a confident wrong answer.' }),
       ]),

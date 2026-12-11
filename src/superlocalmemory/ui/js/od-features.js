@@ -14,6 +14,11 @@
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
+    if (Array.isArray(text)) {
+      e.setAttribute('data-i18n', text[0]);
+      if (text.length > 1) e.setAttribute('data-i18n-args', JSON.stringify(text.slice(1)));
+      text = text[0].replace(/\{(\d+)\}/g, function (match, index) { return text[Number(index) + 1]; });
+    }
     if (text != null) e.textContent = String(text);
     return e;
   }
@@ -64,7 +69,7 @@
   function cardShell(title, sub) {
     var card = el('div', 'card card-pad');
     var head = el('div', 'card-head');
-    head.appendChild(el('h3', null, title));
+    head.appendChild(el('h3', null, [title]));
     card.appendChild(head);
     if (sub) card.appendChild(el('p', 'muted', sub));
     return card;
@@ -88,11 +93,12 @@
 
   function startEnable(host, opts, msg, m) {
     confirmThen({
+      localize: ['title', 'target', 'confirmLabel', 'consequence'],
       title: 'Turn on images and documents', target: 'Images and documents',
-      consequence: 'Installs ' + mediaSize(m) + '. Everything stays on this computer.',
+      consequence: ['Installs {0}. Everything stays on this computer.', mediaSize(m)],
       confirmLabel: 'Turn on',
     }, function () {
-      msg.textContent = 'Starting…';
+      msg.textContent = 'Starting…'; msg.setAttribute("data-i18n", "Starting…");
       api('POST', '/api/v3/features/media/enable', { yes: true }).then(function (res) {
         if (res.data && res.data.media) return render(host, res.data.media, opts);
         msg.textContent = failText(res, 'Could not turn on images and documents.');
@@ -137,23 +143,24 @@
   }
 
   function installingCard(m) {
-    var card = cardShell('Setting up images and documents', m.words || 'This can take several minutes.');
+    var card = cardShell('Setting up images and documents', m.words || ['This can take several minutes.']);
     card.appendChild(progressBar(m));
-    card.appendChild(el('p', 'muted', m.step || 'Working…'));
+    card.appendChild(el('p', 'muted', m.step || ['Working…']));
     return card;
   }
 
   function failedCard(host, m, opts) {
     var card = cardShell('Setup did not finish');
-    card.appendChild(el('p', null, m.step || m.error || 'Setup did not finish.'));
+    card.appendChild(el('p', null, m.step || m.error || ['Setup did not finish.']));
     var msg = messageLine(card);
-    card.appendChild(button('Try again', 'btn sm primary', function () { startEnable(host, opts, msg, m); }));
+    card.appendChild(button(['Try again'], 'btn sm primary', function () { startEnable(host, opts, msg, m); }));
     return card;
   }
 
   function startDisable(host, opts, box, msg) {
     var remove = !!box.checked;
     confirmThen({
+      localize: ['title', 'target', 'confirmLabel', 'consequence'],
       title: 'Turn off images and documents', target: 'Images and documents',
       consequence: remove ? 'Turns off and deletes the downloaded files. Saved memories stay.'
         : 'Turns off. The downloaded files and saved memories stay.',
@@ -167,18 +174,20 @@
   }
 
   function onCard(host, opts, m) {
-    var sub = (m.words || 'Ready') + '. Everything stays on this computer.';
-    if (m.restart_required) sub += ' It uses less memory after SuperLocalMemory next restarts.';
+    var sub = m.words
+      ? ['{0}. Everything stays on this computer.', String(m.words)]
+      : ['Ready. Everything stays on this computer.'];
+    if (m.restart_required) sub[0] += ' It uses less memory after SuperLocalMemory next restarts.';
     var card = cardShell('Images and documents are on', sub);
     var label = el('label', 'muted');
     var box = el('input');
     box.type = 'checkbox';
     box.checked = false;
     label.appendChild(box);
-    label.appendChild(el('span', null, ' Also remove the downloaded files'));
+    label.appendChild(el('span', null, [' Also remove the downloaded files']));
     card.appendChild(label);
     var msg = messageLine(card);
-    card.appendChild(button('Turn off', 'btn sm', function () { startDisable(host, opts, box, msg); }));
+    card.appendChild(button(['Turn off'], 'btn sm', function () { startDisable(host, opts, box, msg); }));
     return card;
   }
 
@@ -249,8 +258,8 @@
   function tile(title, chip) {
     var t = el('div', 'od-whatsnew-tile');
     var head = el('div', 'od-whatsnew-tile-head');
-    head.appendChild(el('h4', null, title));
-    if (chip) head.appendChild(el('span', 'badge ok', chip));
+    head.appendChild(el('h4', null, [title]));
+    if (chip) head.appendChild(el('span', 'badge ok', [chip]));
     t.appendChild(head);
     return t;
   }
@@ -265,14 +274,14 @@
     var on = isOn(m);
     var t = tile('Images & documents', on ? 'On' : '');
     if (on) {
-      t.appendChild(el('p', 'muted', 'Pictures and PDFs are remembered, and they stay on this computer.'));
-      t.appendChild(button(OPEN_MEDIA, 'btn sm primary', function () { goTo('media-pane'); }));
+      t.appendChild(el('p', 'muted', ['Pictures and PDFs are remembered, and they stay on this computer.']));
+      t.appendChild(button([OPEN_MEDIA], 'btn sm primary', function () { goTo('media-pane'); }));
     } else if (m.enabled && m.env_state === 'installing') {
       t.appendChild(el('p', 'muted', m.words || ('Setting up: ' + (m.step || 'working') + ' (' + percentText(m) + ').')));
-      t.appendChild(button(OPEN_MEDIA, 'btn sm', function () { goTo('media-pane'); }));
+      t.appendChild(button([OPEN_MEDIA], 'btn sm', function () { goTo('media-pane'); }));
     } else if (m.enabled && m.env_state === 'ready') {
-      t.appendChild(el('p', 'muted', 'Almost done. Restart SuperLocalMemory to finish; the button is on the next page.'));
-      t.appendChild(button(OPEN_MEDIA, 'btn sm primary', function () { goTo('media-pane'); }));
+      t.appendChild(el('p', 'muted', ['Almost done. Restart SuperLocalMemory to finish; the button is on the next page.']));
+      t.appendChild(button([OPEN_MEDIA], 'btn sm primary', function () { goTo('media-pane'); }));
     } else {
       var auto = m.mode === 'auto' && !m.opted_out;
       t.appendChild(el('p', 'muted', m.opted_out ? 'Turned off by you.' : (auto && m.words ? m.words
@@ -289,12 +298,12 @@
   function botsTile(apps) {
     var t = tile('Bot messages');
     if (apps > 0) {
-      var line = apps === 1 ? '1 app is ready to message your other bots.' : apps + ' apps can message each other.';
+      var line = [apps === 1 ? '{0} app is ready to message your other bots.' : '{0} apps can message each other.', apps];
       t.appendChild(el('p', 'muted', line));
-      t.appendChild(button('Open Bot messages', 'btn sm primary', function () { goTo('botmsg-pane'); }));
+      t.appendChild(button(['Open Bot messages'], 'btn sm primary', function () { goTo('botmsg-pane'); }));
     } else {
-      t.appendChild(el('p', 'muted', 'Let the AI apps you connect leave each other messages. You choose which apps may.'));
-      t.appendChild(button('Set up bot messages', 'btn sm primary', function () { goTo('apps-pane'); }));
+      t.appendChild(el('p', 'muted', ['Let the AI apps you connect leave each other messages. You choose which apps may.']));
+      t.appendChild(button(['Set up bot messages'], 'btn sm primary', function () { goTo('apps-pane'); }));
     }
     return t;
   }
@@ -313,14 +322,14 @@
       rememberWhatsNew();
       host.textContent = '';
     });
-    close.setAttribute('aria-label', 'Dismiss');
+    close.setAttribute('aria-label', 'Dismiss'); close.setAttribute("data-i18n-aria-label", "Dismiss");
     card.appendChild(close);
-    card.appendChild(el('h3', null, 'New in SuperLocalMemory'));
+    card.appendChild(el('h3', null, ['New in SuperLocalMemory']));
     var tiles = el('div', 'od-whatsnew-tiles');
     tiles.appendChild(mediaTile(m));
     tiles.appendChild(botsTile(apps));
     card.appendChild(tiles);
-    if (developerLine(m)) card.appendChild(el('p', 'muted od-whatsnew-dev', 'For developers: slm media enable'));
+    if (developerLine(m)) card.appendChild(el('p', 'muted od-whatsnew-dev', ['For developers: slm media enable']));
     host.appendChild(card);
     if (m.enabled && m.env_state === 'installing') pollWhatsNew(host, token);
   }

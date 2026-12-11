@@ -100,7 +100,7 @@
     var h = window.odAppsUi.h;
     var path = '/api/v3/connections/' + encodeURIComponent(connectionId) + '/abilities';
     var box = h('div', { className: 'apps-abilities', 'data-abilities': '', hidden: true });
-    var note = h('p', { className: 'apps-note', text: 'Each app must also be approved for this when it signs in. Changes apply on its next request.' });
+    var note = h('p', { className: 'apps-note', text: 'Each app must also be approved for this when it signs in. Changes apply on its next request.', "data-i18n": "Each app must also be approved for this when it signs in. Changes apply on its next request." });
     var inputs = {};
     function show(state) {
       ABILITIES.forEach(function (item) { inputs[item[0]].checked = state[item[0]] === true; });
@@ -110,15 +110,15 @@
       inputs[item[0]] = input;
       input.addEventListener('change', function () {
         var wanted = input.checked;
-        input.disabled = true; note.textContent = 'Saving…';
+        input.disabled = true; note.textContent = 'Saving…'; note.setAttribute("data-i18n", "Saving…");
         call(path, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ profile_id: profile, ability: item[0], allow: wanted })
         }).then(function (state) {
           if (!state || state.connection_id !== connectionId) throw new Error('unconfirmed change');
-          show(state); note.textContent = 'Saved. Each app must also be approved for this when it signs in.';
+          show(state); note.textContent = 'Saved. Each app must also be approved for this when it signs in.'; note.setAttribute("data-i18n", "Saved. Each app must also be approved for this when it signs in.");
         }).catch(function () {
-          input.checked = !wanted; note.textContent = 'That could not be changed. Nothing was changed; try again.';
+          input.checked = !wanted; note.textContent = 'That could not be changed. Nothing was changed; try again.'; note.setAttribute("data-i18n", "That could not be changed. Nothing was changed; try again.");
         }).finally(function () { input.disabled = false; });
       });
       box.appendChild(h('label', { className: 'apps-ability' }, [input, h('span', { text: ' ' + item[1] })]));
@@ -138,25 +138,25 @@
     // ---- 1. This computer ---------------------------------------------------
     var computerTitleId = ui.nextId('apps-computer-title');
     var pill = h('span', { className: 'apps-pill is-off', 'data-computer-status': '' });
-    var pillText = h('span', { text: 'Off' }); pill.appendChild(pillText);
-    var linkedValue = h('dd', { className: 'apps-fact-value', text: 'Not linked yet' });
+    var pillText = h('span', { text: 'Off', "data-i18n": "Off" }); pill.appendChild(pillText);
+    var linkedValue = h('dd', { className: 'apps-fact-value', text: 'Not linked yet', "data-i18n": "Not linked yet" });
     var profileValue = h('dd', { className: 'apps-fact-value', text: '—' });
-    var status = h('p', { className: 'apps-status', role: 'status', 'aria-live': 'polite', text: 'Checking whether internet access is available…' });
+    var status = h('p', { className: 'apps-status', role: 'status', 'aria-live': 'polite', text: 'Checking whether internet access is available…', "data-i18n": "Checking whether internet access is available…" });
     var accessLine = h('p', { className: 'apps-access', role: 'status', 'aria-live': 'polite', 'data-access-line': '' }); accessLine.hidden = true;
-    var list = h('ul', { className: 'apps-conn-rows', 'aria-label': 'Connections on this computer' });
-    var refresh = h('button', { type: 'button', className: 'btn ghost sm' }, [ui.icon('refresh', 15), h('span', { text: 'Refresh status' })]);
+    var list = h('ul', { className: 'apps-conn-rows', 'aria-label': 'Connections on this computer', "data-i18n-aria-label": "Connections on this computer" });
+    var refresh = h('button', { type: 'button', className: 'btn ghost sm' }, [ui.icon('refresh', 15), h('span', { text: 'Refresh status', "data-i18n": "Refresh status" })]);
     var computerPanel = h('div', { className: 'apps-panel apps-computer' }, [
       h('div', { className: 'apps-computer-head' }, [
         h('div', { className: 'apps-avatar is-device', 'aria-hidden': 'true' }, [ui.icon('monitor', 20)]),
         h('div', { className: 'apps-computer-title' }, [
           h('strong', { text: 'SuperLocalMemory' }),
-          h('span', { className: 'apps-host', text: 'Running on this computer' })
+          h('span', { className: 'apps-host', text: 'Running on this computer', "data-i18n": "Running on this computer" })
         ]),
         pill
       ]),
       h('dl', { className: 'apps-facts' }, [
-        h('div', { className: 'apps-fact' }, [h('dt', { text: 'GitHub sign-in' }), linkedValue]),
-        h('div', { className: 'apps-fact' }, [h('dt', { text: 'Memory profile' }), profileValue])
+        h('div', { className: 'apps-fact' }, [h('dt', { text: 'GitHub sign-in', "data-i18n": "GitHub sign-in" }), linkedValue]),
+        h('div', { className: 'apps-fact' }, [h('dt', { text: 'Memory profile', "data-i18n": "Memory profile" }), profileValue])
       ]),
       status,
       accessLine,
@@ -165,8 +165,8 @@
     ]);
     var computer = h('section', { className: 'apps-section', 'aria-labelledby': computerTitleId }, [
       h('div', { className: 'apps-section-head' }, [h('div', { className: 'apps-section-headtext' }, [
-        h('h3', { id: computerTitleId, className: 'apps-section-title', text: 'This computer' }),
-        h('p', { className: 'apps-section-sub', text: 'The link between your memory and the apps you add. Nothing leaves this computer until you approve an app.' })
+        h('h3', { id: computerTitleId, className: 'apps-section-title', text: 'This computer', "data-i18n": "This computer" }),
+        h('p', { className: 'apps-section-sub', text: 'The link between your memory and the apps you add. Nothing leaves this computer until you approve an app.', "data-i18n": "The link between your memory and the apps you add. Nothing leaves this computer until you approve an app." })
       ])]),
       computerPanel
     ]);
@@ -182,7 +182,7 @@
     var cardItems = {};
     APP_CARDS.forEach(function (entry) {
       var label = HOSTS[entry.host];
-      var button = h('button', { type: 'button', className: 'btn secondary sm', 'data-client': entry.host, 'aria-label': 'Set up ' + label }, [h('span', { text: 'Set up' })]);
+      var button = h('button', { type: 'button', className: 'btn secondary sm', 'data-client': entry.host, 'aria-label': 'Set up ' + label }, [h('span', { text: 'Set up', "data-i18n": "Set up" })]);
       button.disabled = true;
       button.addEventListener('click', function () { openFlow(entry.host); });
       var item = h('li', { className: 'apps-app-card' }, [
@@ -194,8 +194,8 @@
     });
 
     var flowTitle = h('h4', { id: 'apps-flow-title', className: 'apps-flow-title', tabindex: '-1', text: 'Set up an app' });
-    var closeFlow = h('button', { type: 'button', className: 'btn ghost sm', 'aria-label': 'Close setup' }, [ui.icon('close', 16), h('span', { text: 'Close' })]);
-    var journey = h('ol', { className: 'apps-steps', 'aria-label': 'Setup steps' });
+    var closeFlow = h('button', { type: 'button', className: 'btn ghost sm', 'aria-label': 'Close setup', "data-i18n-aria-label": "Close setup" }, [ui.icon('close', 16), h('span', { text: 'Close', "data-i18n": "Close" })]);
+    var journey = h('ol', { className: 'apps-steps', 'aria-label': 'Setup steps', "data-i18n-aria-label": "Setup steps" });
     ['Choose app', 'Link this computer', 'Check connection', 'Add to your app'].forEach(function (step, index) {
       journey.appendChild(h('li', { className: 'apps-step' }, [h('span', { className: 'apps-step-num', 'aria-hidden': 'true', text: String(index + 1) }), h('span', { className: 'apps-step-label', text: step })]));
     });
@@ -208,12 +208,12 @@
       return h('label', { className: 'apps-check' }, [input, h('span', { className: 'apps-check-text' }, [h('span', { className: 'apps-check-title', text: title }), h('span', { className: 'apps-check-hint', text: hint })])]);
     }
     var perms = h('fieldset', { className: 'apps-perms' }, [
-      h('legend', { className: 'apps-perms-legend', text: 'What this app can do' }),
+      h('legend', { className: 'apps-perms-legend', text: 'What this app can do', "data-i18n": "What this app can do" }),
       check(consent, 'Turn on internet access for this app', 'It stays off until you approve it here. Reading your memories is always included.'),
       check(write, 'Allow saving memories (recommended)', 'Lets the app remember new things for you. Leave it off to keep the app read-only.'),
       check(session, 'Allow session tools', 'Lets the app open and close memory sessions so it can keep track of a conversation.')
     ]);
-    var submit = h('button', { type: 'submit', className: 'btn primary', text: 'Link this computer with GitHub' });
+    var submit = h('button', { type: 'submit', className: 'btn primary', text: 'Link this computer with GitHub', "data-i18n": "Link this computer with GitHub" });
     submit.disabled = true;
     form.append(perms, h('div', { className: 'apps-form-actions' }, [submit]));
     var links = h('div', { className: 'apps-links' });
@@ -222,11 +222,11 @@
       h('div', { className: 'apps-flow-head' }, [flowTitle, closeFlow]),
       journey, help, form, links, instructions
     ]);
-    var addTitle = h('h3', { id: 'apps-add-title', className: 'apps-section-title', tabindex: '-1', text: 'Add an app' });
+    var addTitle = h('h3', { id: 'apps-add-title', className: 'apps-section-title', tabindex: '-1', text: 'Add an app', "data-i18n": "Add an app" });
     var add = h('section', { id: 'apps-add', className: 'apps-section', 'aria-labelledby': 'apps-add-title' }, [
       h('div', { className: 'apps-section-head' }, [h('div', { className: 'apps-section-headtext' }, [
         addTitle,
-        h('p', { className: 'apps-section-sub', text: 'Choose an app to connect. You approve each one before it can see anything.' })
+        h('p', { className: 'apps-section-sub', text: 'Choose an app to connect. You approve each one before it can see anything.', "data-i18n": "Choose an app to connect. You approve each one before it can see anything." })
       ])]),
       grid, flow
     ]);
@@ -245,11 +245,11 @@
     var details = h('details', { className: 'apps-tech' }, [
       h('summary', { className: 'apps-tech-summary' }, [
         ui.icon('chevron', 16),
-        h('span', { className: 'apps-tech-title', text: 'Technical details' }),
-        h('span', { className: 'apps-tech-sub', text: 'For developers' })
+        h('span', { className: 'apps-tech-title', text: 'Technical details', "data-i18n": "Technical details" }),
+        h('span', { className: 'apps-tech-sub', text: 'For developers', "data-i18n": "For developers" })
       ]),
       h('div', { className: 'apps-tech-body' }, [
-        h('p', { className: 'apps-section-sub', text: 'Most apps only ask for the server URL. Some also ask for the OAuth metadata URL.' }),
+        h('p', { className: 'apps-section-sub', text: 'Most apps only ask for the server URL. Some also ask for the OAuth metadata URL.', "data-i18n": "Most apps only ask for the server URL. Some also ask for the OAuth metadata URL." }),
         urlField('MCP server URL', MCP_URL),
         urlField('OAuth metadata URL', OAUTH_URL),
         historyMount
@@ -274,7 +274,9 @@
       Array.from(list.querySelectorAll('[data-sign-in-action]')).forEach(function (action) { if (action.tagName === 'A') action.hidden = blocked; else action.disabled = blocked; });
     }
     function setPill(kind, label) {
-      pill.className = 'apps-pill is-' + kind; pillText.textContent = label;
+      pill.className = 'apps-pill is-' + kind;
+      pillText.textContent = label;
+      pillText.setAttribute('data-i18n', label);
     }
     function selectedClient() {
       var name = selectedHost && HOSTS[selectedHost];
@@ -344,25 +346,25 @@
         h('h4', { className: 'apps-instructions-title', text: 'Add SuperLocalMemory to ' + (connection.host === 'other_mcp' ? 'your app' : HOSTS[connection.host]) }),
         steps
       ]);
-      var endpoint = h('input', { type: 'text', readonly: true, className: 'apps-input', 'aria-label': 'MCP server URL' });
+      var endpoint = h('input', { type: 'text', readonly: true, className: 'apps-input', 'aria-label': 'MCP server URL', "data-i18n-aria-label": "MCP server URL" });
       endpoint.value = connection.mcp_url;
       box.appendChild(h('div', { className: 'apps-url-field' }, [
-        h('span', { className: 'apps-url-label', text: 'MCP server URL' }),
+        h('span', { className: 'apps-url-label', text: 'MCP server URL', "data-i18n": "MCP server URL" }),
         h('div', { className: 'apps-url-row' }, [endpoint, ui.copyButton('Copy', function () { return connection.mcp_url; }, endpoint)])
       ]));
       if (connection.host === 'composio' || connection.host === 'muse') {
-        var oauth = h('input', { type: 'text', readonly: true, className: 'apps-input', 'aria-label': 'OAuth metadata URL' });
+        var oauth = h('input', { type: 'text', readonly: true, className: 'apps-input', 'aria-label': 'OAuth metadata URL', "data-i18n-aria-label": "OAuth metadata URL" });
         oauth.value = OAUTH_URL;
         box.appendChild(h('div', { className: 'apps-url-field' }, [
-          h('span', { className: 'apps-url-label', text: 'OAuth metadata URL' }),
+          h('span', { className: 'apps-url-label', text: 'OAuth metadata URL', "data-i18n": "OAuth metadata URL" }),
           h('div', { className: 'apps-url-row' }, [oauth, ui.copyButton('Copy', function () { return OAUTH_URL; }, oauth)])
         ]));
       }
-      var guide = h('textarea', { readonly: true, className: 'apps-input apps-agent-guide', rows: 5, 'aria-label': 'Instructions for the app' });
+      var guide = h('textarea', { readonly: true, className: 'apps-input apps-agent-guide', rows: 5, 'aria-label': 'Instructions for the app', "data-i18n-aria-label": "Instructions for the app" });
       guide.value = AGENT_INSTRUCTIONS;
       box.appendChild(h('div', { className: 'apps-url-field' }, [
-        h('span', { className: 'apps-url-label', text: 'Instructions for the app' }),
-        h('p', { className: 'apps-section-sub', text: 'Paste these into the app’s instructions so it knows when to recall and what to save.' }),
+        h('span', { className: 'apps-url-label', text: 'Instructions for the app', "data-i18n": "Instructions for the app" }),
+        h('p', { className: 'apps-section-sub', text: 'Paste these into the app’s instructions so it knows when to recall and what to save.', "data-i18n": "Paste these into the app’s instructions so it knows when to recall and what to save." }),
         h('div', { className: 'apps-url-row' }, [guide, ui.copyButton('Copy instructions', function () { return AGENT_INSTRUCTIONS; }, guide)])
       ]));
       return box;
@@ -403,16 +405,17 @@
         var needsAttention = currentConnections.some(function (c) { return c && (c.sign_in_state === 'expired' || c.state === 'pending' && c.transport_state === 'authorization_required' || c.state === 'cancelled' && c.cleanup_pending); });
         var step = live.length ? 3 : currentConnections.some(function (c) { return c && c.state === 'pending' && c.transport_state && c.transport_state !== 'authorization_required'; }) ? 2 : pendingConnections.length ? 1 : 0;
         status.textContent = unavailable ? 'Connected apps are not available on this computer right now.' : attempt ? 'A pending request was restored. Review it and confirm internet access to retry.' : 'Internet access is off. It only turns on when you approve an app.';
-        if (!unavailable && step === 3) status.textContent = 'Web access is on. Apps you approve can reach your memory while this computer is online.';
-        else if (!unavailable && step === 2) status.textContent = 'GitHub sign-in is done. Checking the connection from this computer…';
-        else if (!unavailable && currentConnections.some(function (c) { return c && c.sign_in_state === 'expired'; })) status.textContent = 'A sign-in link expired. Use Restart sign-in to continue with the same permissions.';
-        else if (!unavailable && step === 1) status.textContent = 'Waiting for GitHub sign-in. Finish the page that opened, or retry the same request below.';
+        status.setAttribute('data-i18n', status.textContent);
+        if (!unavailable && step === 3) { status.textContent = 'Web access is on. Apps you approve can reach your memory while this computer is online.'; status.setAttribute("data-i18n", "Web access is on. Apps you approve can reach your memory while this computer is online."); }
+        else if (!unavailable && step === 2) { status.textContent = 'GitHub sign-in is done. Checking the connection from this computer…'; status.setAttribute("data-i18n", "GitHub sign-in is done. Checking the connection from this computer…"); }
+        else if (!unavailable && currentConnections.some(function (c) { return c && c.sign_in_state === 'expired'; })) { status.textContent = 'A sign-in link expired. Use Restart sign-in to continue with the same permissions.'; status.setAttribute("data-i18n", "A sign-in link expired. Use Restart sign-in to continue with the same permissions."); }
+        else if (!unavailable && step === 1) { status.textContent = 'Waiting for GitHub sign-in. Finish the page that opened, or retry the same request below.'; status.setAttribute("data-i18n", "Waiting for GitHub sign-in. Finish the page that opened, or retry the same request below."); }
         var access = unavailable ? null : accessOf(currentConnections);
         var accessKind = access ? access.access_state : '';
         accessLine.textContent = access ? accessMessage(access) : '';
         accessLine.hidden = !access;
         accessLine.className = 'apps-access' + (access && accessKind !== 'renews_automatically' ? ' is-warn' : '');
-        if (accessKind === 'ended' || accessKind === 'sign_in_required') status.textContent = 'Web access is not working right now.';
+        if (accessKind === 'ended' || accessKind === 'sign_in_required') { status.textContent = 'Web access is not working right now.'; status.setAttribute("data-i18n", "Web access is not working right now."); }
         if (unavailable) setPill(metadata ? 'off' : 'warn', metadata ? 'Off' : 'Needs attention');
         else if (accessKind === 'ended' || accessKind === 'sign_in_required') setPill('warn', 'Needs attention');
         else if (accessKind === 'ending_soon' && live.length) setPill('warn', 'Ending soon');
@@ -421,7 +424,9 @@
         else if (pendingConnections.length) setPill('work', 'Connecting');
         else setPill('off', 'Off');
         var linked = live.length > 0 || step === 2;
-        linkedValue.textContent = linked ? 'Linked' : 'Not linked yet'; linkedValue.className = 'apps-fact-value' + (linked ? ' is-ok' : '');
+        linkedValue.textContent = linked ? 'Linked' : 'Not linked yet';
+        linkedValue.setAttribute('data-i18n', linkedValue.textContent);
+        linkedValue.className = 'apps-fact-value' + (linked ? ' is-ok' : '');
         profileValue.textContent = metadata && typeof metadata.current_profile === 'string' && metadata.current_profile ? metadata.current_profile : '—';
         pendingStep = pendingConnections.length ? (step === 2 || currentConnections.some(function (c) { return c && c.state === 'pending' && c.transport_state && c.transport_state !== 'authorization_required'; }) ? 2 : 1) : 0;
         updateSteps();
@@ -430,7 +435,7 @@
         if (nextList !== listSignature) {
         list.textContent = ''; instructions.textContent = '';
         var historyDetails = h('details', { className: 'apps-history-details' }); var historyRows = h('ul', { className: 'apps-conn-rows' }); var historyCount = 0;
-        var historySummary = h('summary', { text: 'Past connections' });
+        var historySummary = h('summary', { text: 'Past connections', "data-i18n": "Past connections" });
         historyDetails.appendChild(historySummary); historyDetails.appendChild(historyRows);
         var readyNow = {};
         (metadata && Array.isArray(metadata.connections) ? metadata.connections : []).forEach(function (connection) {
@@ -460,7 +465,7 @@
           if (ready) {
             readyNow[connection.connection_id] = true;
             instructions.appendChild(buildInstructions(connection));
-            var show = h('button', { type: 'button', className: 'btn secondary sm', text: 'How to add an app' });
+            var show = h('button', { type: 'button', className: 'btn secondary sm', text: 'How to add an app', "data-i18n": "How to add an app" });
             show.addEventListener('click', function () { flowOpen = true; flowDismissed = false; selectedHost = connection.host; form.hidden = true; syncFlow(); flowTitle.focus({ preventScroll: true }); if (typeof flow.scrollIntoView === 'function') flow.scrollIntoView({ block: 'start' }); });
             actions.appendChild(show);
           }
@@ -469,19 +474,19 @@
           }
           if (connection.state === 'pending' && connection.sign_in_state === 'required' && CONNECTION_ID.test(connection.connection_id)) {
             var continuation = safeSignIn('https://auth.superlocalmemory.com/owner-login?connection_id=' + connection.connection_id, connection.connection_id);
-            var resume = h('a', { className: 'btn primary sm', text: 'Continue sign-in', 'data-sign-in-action': '', target: '_blank', rel: 'noopener noreferrer' });
+            var resume = h('a', { className: 'btn primary sm', text: 'Continue sign-in', "data-i18n": "Continue sign-in", 'data-sign-in-action': '', target: '_blank', rel: 'noopener noreferrer' });
             if (continuation) resume.href = continuation;
             resume.addEventListener('click', function (event) { if (busy || unavailable || !metadata || metadata.current_profile !== rowProfile) event.preventDefault(); }); actions.appendChild(resume);
             var transient = links.querySelector('a');
             if (transient && transient.href === continuation) links.textContent = '';
           }
           if ((connection.state === 'pending' && connection.verified !== true || connection.state === 'cancelled' && connection.cleanup_pending) && CONNECTION_ID.test(connection.connection_id) && Number.isSafeInteger(connection.version)) {
-            var restart = h('button', { type: 'button', className: 'btn secondary sm', text: 'Restart sign-in', 'data-sign-in-action': '' }); actions.appendChild(restart);
+            var restart = h('button', { type: 'button', className: 'btn secondary sm', text: 'Restart sign-in', "data-i18n": "Restart sign-in", 'data-sign-in-action': '' }); actions.appendChild(restart);
             restart.addEventListener('click', function () {
               if (busy || unavailable || !metadata || metadata.current_profile !== rowProfile) return;
               var profile = rowProfile; var popup = null;
               try { popup = window.open('about:blank', '_blank'); if (popup) popup.opener = null; } catch (_) {}
-              busy = true; controls(); restart.disabled = true; status.textContent = 'Restarting sign-in with the same approved permissions…'; links.textContent = '';
+              busy = true; controls(); restart.disabled = true; status.textContent = 'Restarting sign-in with the same approved permissions…'; status.setAttribute("data-i18n", "Restarting sign-in with the same approved permissions…"); links.textContent = '';
               call('/api/v3/connections/' + connection.connection_id + '/restart', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ profile_id: profile, expected_version: connection.version, remote_opt_in: true })
@@ -491,10 +496,10 @@
                 if (!url) throw new Error('unconfirmed restart sign-in');
                 if (attempt && attempt.connectionId === connection.connection_id) { window.sessionStorage.removeItem(storageKey); attempt = null; }
                 if (popup) popup.location.replace(url);
-                var link = h('a', { className: 'btn secondary sm', text: 'Continue sign-in', target: '_blank', rel: 'noopener noreferrer' }); link.href = url; links.appendChild(link); links.hidden = false;
-                status.textContent = 'Fresh sign-in link ready. Complete GitHub sign-in in the page that opened.';
+                var link = h('a', { className: 'btn secondary sm', text: 'Continue sign-in', "data-i18n": "Continue sign-in", target: '_blank', rel: 'noopener noreferrer' }); link.href = url; links.appendChild(link); links.hidden = false;
+                status.textContent = 'Fresh sign-in link ready. Complete GitHub sign-in in the page that opened.'; status.setAttribute("data-i18n", "Fresh sign-in link ready. Complete GitHub sign-in in the page that opened.");
                 schedulePoll(1500);
-              }).catch(function () { if (popup) popup.close(); status.textContent = 'Restart could not be confirmed. Retry Restart sign-in; your approved permissions are unchanged.'; }).finally(function () { busy = false; controls(); });
+              }).catch(function () { if (popup) popup.close(); status.textContent = 'Restart could not be confirmed. Retry Restart sign-in; your approved permissions are unchanged.'; status.setAttribute("data-i18n", "Restart could not be confirmed. Retry Restart sign-in; your approved permissions are unchanged."); }).finally(function () { busy = false; controls(); });
             });
           }
           if ((connection.state === 'pending' || ready || active) && CONNECTION_ID.test(connection.connection_id) && Number.isSafeInteger(connection.version) && connection.version >= 0) {
@@ -510,7 +515,7 @@
                 if (!result || result.connection_id !== connection.connection_id || result.state !== 'cancelled' || result.verified !== false || typeof result.cleanup_pending !== 'boolean') throw new Error('unconfirmed cancellation');
                 if (attempt && attempt.connectionId === connection.connection_id) { window.sessionStorage.removeItem(storageKey); attempt = null; links.textContent = ''; form.hidden = true; consent.checked = false; }
                 return load();
-              }).catch(function () { status.textContent = 'Cancellation could not be confirmed. Refresh status and retry.'; }).finally(function () { busy = false; cancel.disabled = false; controls(); });
+              }).catch(function () { status.textContent = 'Cancellation could not be confirmed. Refresh status and retry.'; status.setAttribute("data-i18n", "Cancellation could not be confirmed. Refresh status and retry."); }).finally(function () { busy = false; cancel.disabled = false; controls(); });
             };
             cancel.addEventListener('click', function () {
               if (busy) return;
@@ -542,36 +547,36 @@
         }
         if (appsList) appsList.odSetConnections(unavailable ? [] : live.map(function (c) { return c.connection_id; }), unavailable ? '' : metadata.current_profile);
         if (metadata && Array.isArray(metadata.connections) && metadata.connections.some(function (connection) { return connection && connection.state === 'pending'; })) schedulePoll(1500);
-      }).catch(function () { if (attempt && attempt.acknowledged) schedulePoll(10000); metadata = null; unavailable = true; controls(); setPill('warn', 'Needs attention'); status.textContent = 'Could not check your connections. Use Refresh status to try again.'; accessLine.textContent = ''; accessLine.hidden = true; if (appsList) appsList.odSetUnavailable(); }).finally(function () { loading = false; refresh.disabled = false; if (refreshRequested && !disposed) { refreshRequested = false; load(); } });
+      }).catch(function () { if (attempt && attempt.acknowledged) schedulePoll(10000); metadata = null; unavailable = true; controls(); setPill('warn', 'Needs attention'); status.textContent = 'Could not check your connections. Use Refresh status to try again.'; status.setAttribute("data-i18n", "Could not check your connections. Use Refresh status to try again."); accessLine.textContent = ''; accessLine.hidden = true; if (appsList) appsList.odSetUnavailable(); }).finally(function () { loading = false; refresh.disabled = false; if (refreshRequested && !disposed) { refreshRequested = false; load(); } });
     }
     refresh.addEventListener('click', function () { if (!busy) load(); });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       if (busy || unavailable || !metadata) return;
-      if (!selectedHost) { status.textContent = 'Choose an app to set up first.'; return; }
-      if (!consent.checked) { status.textContent = 'Please turn on internet access to continue.'; consent.focus(); return; }
+      if (!selectedHost) { status.textContent = 'Choose an app to set up first.'; status.setAttribute("data-i18n", "Choose an app to set up first."); return; }
+      if (!consent.checked) { status.textContent = 'Please turn on internet access to continue.'; status.setAttribute("data-i18n", "Please turn on internet access to continue."); consent.focus(); return; }
       var payload = JSON.stringify({ host: selectedHost, profile_id: metadata.current_profile, remote_opt_in: true, permissions: { read: true, write: write.checked, correction: false, session: session.checked } });
       if (attempt && attempt.payload !== payload) {
-        if (!attempt.acknowledged) { status.textContent = 'Retry the pending request before changing its settings.'; return; }
+        if (!attempt.acknowledged) { status.textContent = 'Retry the pending request before changing its settings.'; status.setAttribute("data-i18n", "Retry the pending request before changing its settings."); return; }
         attempt = null;
       }
       if (!attempt) attempt = { key: operationKey(), payload: payload };
-      try { saveAttempt(); } catch (_) { status.textContent = 'Browser storage is unavailable. Connection was not requested.'; return; }
+      try { saveAttempt(); } catch (_) { status.textContent = 'Browser storage is unavailable. Connection was not requested.'; status.setAttribute("data-i18n", "Browser storage is unavailable. Connection was not requested."); return; }
       var signInWindow = null;
       try { signInWindow = window.open('about:blank', '_blank'); if (signInWindow) signInWindow.opener = null; } catch (_) { signInWindow = null; }
-      busy = true; controls(); links.textContent = ''; status.textContent = 'Requesting your connection…';
+      busy = true; controls(); links.textContent = ''; status.textContent = 'Requesting your connection…'; status.setAttribute("data-i18n", "Requesting your connection…");
       call('/api/v3/connections/initiate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attempt.key }, body: payload }).then(function (result) {
         if (!result || result.state !== 'pending' || typeof result.connection_id !== 'string' || !result.connection_id || result.connection_id.length > 256) throw new Error('unconfirmed connection receipt');
         attempt.acknowledged = true; attempt.connectionId = result.connection_id; saveAttempt();
         flowOpen = true; flowDismissed = false; syncFlow();
         // A request acknowledgement is not proof of a live authorized connection.
-        status.textContent = 'Connection requested. Waiting for sign-in and verification.';
+        status.textContent = 'Connection requested. Waiting for sign-in and verification.'; status.setAttribute("data-i18n", "Connection requested. Waiting for sign-in and verification.");
         var url = result && safeSignIn(result.authorization_url, result.connection_id);
         if (url) {
           if (signInWindow) { try { signInWindow.location.replace(url); } catch (_) { signInWindow.close(); } }
-          var link = h('a', { className: 'btn secondary sm', text: 'Continue sign-in', target: '_blank', rel: 'noopener noreferrer' }); link.href = url; links.appendChild(link); } else if (signInWindow) signInWindow.close();
+          var link = h('a', { className: 'btn secondary sm', text: 'Continue sign-in', "data-i18n": "Continue sign-in", target: '_blank', rel: 'noopener noreferrer' }); link.href = url; links.appendChild(link); } else if (signInWindow) signInWindow.close();
         schedulePoll(1500);
-      }).catch(function () { if (signInWindow) signInWindow.close(); status.textContent = 'Connection request could not be confirmed. Retry the same request.'; }).finally(function () { busy = false; controls(); });
+      }).catch(function () { if (signInWindow) signInWindow.close(); status.textContent = 'Connection request could not be confirmed. Retry the same request.'; status.setAttribute("data-i18n", "Connection request could not be confirmed. Retry the same request."); }).finally(function () { busy = false; controls(); });
     });
     function refreshConnectionScope() {
       refreshRevision += 1; unavailable = true; links.hidden = true; controls();

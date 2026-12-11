@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(join(here, '../../src/superlocalmemory/ui/js/od-wiki.js'), 'utf8');
+const CORE = readFileSync(join(here, '../../src/superlocalmemory/ui/js/core.js'), 'utf8');
 const HTML = `<!DOCTYPE html><html><body>
   <a class="nav-link" data-tab="memories-pane" href="#">Memories</a>
   <input id="recall-lab-query"><button id="recall-lab-search">Search</button>
@@ -38,7 +39,9 @@ const FULL = {
 
 function page({ flag = 'off', pages = [PAGE], pending = 0, fail = null, full = FULL, sync = null }, calls) {
   const d = new JSDOM(HTML, { runScripts: 'outside-only', url: 'http://localhost:8765/' });
+  d.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   d.window.fetch = (url, init) => {
+    if (url === '/internal/token') return reply(200, { token: 'wiki-fixture' });
     calls.push({ url, method: (init && init.method) || 'GET', body: init && init.body ? JSON.parse(init.body) : null });
     if (init && init.method === 'POST') {
       if (fail) return reply(fail.status, fail.body);
@@ -49,6 +52,7 @@ function page({ flag = 'off', pages = [PAGE], pending = 0, fail = null, full = F
     return reply(200, { success: true, flag, pages, status: { dir: '/w/default', pages: pages.length,
                                                               pending_sets: pending } });
   };
+  d.window.eval(CORE);
   d.window.eval(SRC);
   return d;
 }
@@ -157,7 +161,9 @@ describe('Living wiki card', () => {
 
   it('hides itself when the pages cannot be read', async () => {
     const d = new JSDOM(HTML, { runScripts: 'outside-only', url: 'http://localhost:8765/' });
+    d.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
     d.window.fetch = () => reply(403, { detail: 'local only' });
+    d.window.eval(CORE);
     d.window.eval(SRC);
     await d.window.SLMWiki.reload(); await flush();
     assert.equal(d.window.document.getElementById('dash-wiki-card').hidden, true);

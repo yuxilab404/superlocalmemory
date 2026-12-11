@@ -33,6 +33,7 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
+    if (Array.isArray(text)) { n.setAttribute('data-i18n', text[0]); text = text[0]; }
     if (text != null) n.textContent = String(text);
     return n;
   }
@@ -95,7 +96,7 @@
         when(d.undone_at)));
     } else if (d.can_undo) {
       var actions = el('div', 'truth-actions');
-      var b = el('button', 'btn sm ghost', 'Undo');
+      var b = el('button', 'btn sm ghost', ['Undo']);
       b.type = 'button';
       b.addEventListener('click', function (e) { e.preventDefault(); undo(row, d, b); });
       actions.appendChild(b);

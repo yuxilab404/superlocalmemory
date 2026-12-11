@@ -42,7 +42,7 @@ async function exportAll(format) {
     if (category) url += '&category=' + encodeURIComponent(category);
     if (project) url += '&project_name=' + encodeURIComponent(project);
     if (typeof showToast === 'function') {
-        showToast('Preparing ' + format.toUpperCase() + ' export...');
+        showToast('Preparing ' + format.toUpperCase() + ' export...', undefined, ['Preparing {0} export...', format.toUpperCase()]);
     }
     // Fetch rather than navigate: a failed export is reported, not shown as a
     // raw JSON error page, and a finished one says what it saved.
@@ -77,7 +77,7 @@ async function exportAll(format) {
 
 function exportSearchResults() {
     if (!lastSearchResults || lastSearchResults.length === 0) {
-        showToast('No search results to export');
+        showToast('No search results to export', undefined, true);
         return;
     }
     var content = JSON.stringify({

@@ -13,7 +13,7 @@ function initEventStream() {
         _eventSource.onopen = function() {
             var badge = document.getElementById('event-connection-status');
             if (badge) {
-                badge.textContent = 'Connected';
+                badge.textContent = 'Connected'; badge.setAttribute("data-i18n", "Connected");
                 badge.className = 'badge bg-success me-2';
             }
         };
@@ -27,7 +27,7 @@ function initEventStream() {
         _eventSource.onerror = function() {
             var badge = document.getElementById('event-connection-status');
             if (badge) {
-                badge.textContent = 'Reconnecting...';
+                badge.textContent = 'Reconnecting...'; badge.setAttribute("data-i18n", "Reconnecting...");
                 badge.className = 'badge bg-warning me-2';
             }
         };
@@ -44,7 +44,7 @@ function initEventStream() {
         console.log('SSE not available:', err);
         var badge = document.getElementById('event-connection-status');
         if (badge) {
-            badge.textContent = 'Unavailable';
+            badge.textContent = 'Unavailable'; badge.setAttribute("data-i18n", "Unavailable");
             badge.className = 'badge bg-secondary me-2';
         }
     }
@@ -156,7 +156,7 @@ function clearEventStream() {
         placeholder.appendChild(pIcon);
         var pText = document.createElement('p');
         pText.className = 'mt-2';
-        pText.textContent = 'Event stream cleared. Waiting for new events...';
+        pText.textContent = 'Event stream cleared. Waiting for new events...'; pText.setAttribute("data-i18n", "Event stream cleared. Waiting for new events...");
         placeholder.appendChild(pText);
         container.appendChild(placeholder);
     }
